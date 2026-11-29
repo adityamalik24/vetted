@@ -1,0 +1,5 @@
+backend/.venv
+backend/state
+web/node_modules
+web/dist
+**/__pycache__

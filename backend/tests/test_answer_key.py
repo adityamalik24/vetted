@@ -1,0 +1,59 @@
+"""Runs every generated submission through the pipeline and checks it against answer_key.csv."""
+import csv
+import json
+import os
+import tempfile
+
+os.environ["VETTED_STATE_DIR"] = tempfile.mkdtemp(prefix="vetted-test-")
+
+import pytest  # noqa: E402
+
+from app import pipeline, registry  # noqa: E402
+from app.config import DATA_DIR  # noqa: E402
+
+KEY = {r["submission_id"]: r for r in csv.DictReader(open(DATA_DIR / "answer_key.csv"))}
+INDEX = list(csv.DictReader(open(DATA_DIR / "submissions/index.csv")))
+
+
+def _run(folder, prior=None):
+    sub = json.loads((DATA_DIR / folder / "submission.json").read_text())
+    return sub, pipeline.run(sub, DATA_DIR / folder, registry.policy(), lambda t, p: None, prior=prior)
+
+
+@pytest.mark.parametrize("row", INDEX, ids=[r["submission_id"] for r in INDEX])
+def test_matches_answer_key(row):
+    sub, res = _run(row["folder"])
+    d, k = res["decision"], KEY[sub["submission_id"]]
+    assert d["status"] == k["expected_status"]
+    assert d["primary_reason"] == k["primary_reason"]
+
+
+def test_vendor_asks_one_per_item():
+    _, res = _run("submissions/V07")
+    asks = res["decision"]["vendor_asks"]
+    assert [a["doc"] for a in asks] == ["cancelled_cheque", "msme_certificate"]
+
+
+def test_vendor_messages_never_name_the_other_firm():
+    from app import messages
+    sub, res = _run("submissions/V04")
+    subject, body = messages.vendor_template(sub, res["decision"], None)
+    assert "Sunrise" not in subject + body
+
+
+def test_resubmission_reuses_unchanged_checks():
+    v1, r1 = _run("submissions/V07")
+    v2 = json.loads((DATA_DIR / "submissions/V07/resubmission/submission.json").read_text())
+    changed = pipeline.changed_inputs(v1, v2, DATA_DIR / "submissions/V07", DATA_DIR / "submissions/V07/resubmission")
+    prior = {"findings": {f["id"]: f for f in r1["findings"]}, "changed": changed, "reads": r1["reads"]}
+    _, r2 = _run("submissions/V07/resubmission", prior=prior)
+    assert r2["decision"]["status"] == "approved"
+    rerun = {f["id"] for f in r2["findings"] if not f["reused"]}
+    assert {"doc.cancelled_cheque", "doc.msme_certificate", "bank.holder", "reg.msme"} <= rerun
+    assert "reg.gst" not in rerun and "doc.gst_certificate" not in rerun
+
+
+@pytest.mark.parametrize("msme_type,days", [("Micro", 45), ("Small", 45), ("Medium", 60), (None, 60)])
+def test_45_day_rule_covers_only_micro_and_small(msme_type, days):
+    d = pipeline.decide([], registry.policy(), msme_type)
+    assert d["status"] == "approved" and d["payment_terms_days"] == days

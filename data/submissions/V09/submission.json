@@ -1,0 +1,56 @@
+{
+  "submission_id": "SUB-V09",
+  "version": 1,
+  "submitted_at": "2026-11-23T09:54:00+05:30",
+  "buyer": "Halcyon Retail Private Limited",
+  "vendor": {
+    "legal_name": "Harjeet Singh (Prop. Shakti Steel Fabricators)",
+    "trade_name": "Shakti Steel Fabricators",
+    "constitution": "Proprietorship",
+    "pan": "IRMPS6040R",
+    "gstin": "03IRMPS6040R1ZX",
+    "cin": null,
+    "llpin": null,
+    "msme_declared": false,
+    "msme_number": null,
+    "registered_address": {
+      "line1": "Plot 88, Focal Point Phase 5",
+      "city": "Ludhiana",
+      "state": "Punjab",
+      "pincode": "141003"
+    },
+    "goods_or_services": "Steel racks and display fixtures"
+  },
+  "contact": {
+    "name": "Harjeet Singh",
+    "designation": "Proprietor",
+    "email": "shaktisteel@mail.example",
+    "phone": "+91-00000-19269"
+  },
+  "bank": {
+    "account_holder_name": "Shakti Steel Fabricators",
+    "account_number": "906331566350764",
+    "ifsc": "XBCB0613815",
+    "bank_name": "Bharat Commerce Bank",
+    "branch": "Ludhiana Focal Point",
+    "account_type": "Current"
+  },
+  "declarations": {
+    "related_party_with_buyer": false,
+    "information_is_true": true
+  },
+  "documents": [
+    {
+      "type": "gst_certificate",
+      "file": "documents/gst_certificate.jpg"
+    },
+    {
+      "type": "pan_card",
+      "file": "documents/pan_card.png"
+    },
+    {
+      "type": "cancelled_cheque",
+      "file": "documents/cancelled_cheque.png"
+    }
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  "submission_id": "SUB-V04",
+  "version": 1,
+  "submitted_at": "2026-11-20T18:17:00+05:30",
+  "buyer": "Halcyon Retail Private Limited",
+  "vendor": {
+    "legal_name": "Orion Office Supplies",
+    "trade_name": "Orion Office Supplies",
+    "constitution": "Partnership Firm",
+    "pan": "MXQFO2250X",
+    "gstin": "07QIOFS3999N1Z4",
+    "cin": null,
+    "llpin": null,
+    "msme_declared": false,
+    "msme_number": null,
+    "registered_address": {
+      "line1": "B-41, Okhla Industrial Area Phase 2",
+      "city": "New Delhi",
+      "state": "Delhi",
+      "pincode": "110020"
+    },
+    "goods_or_services": "Office stationery and printer consumables"
+  },
+  "contact": {
+    "name": "Kunal Bhatia",
+    "designation": "Partner",
+    "email": "kunal@orionoffice.example",
+    "phone": "+91-00000-74073"
+  },
+  "bank": {
+    "account_holder_name": "Orion Office Supplies",
+    "account_number": "323911724001216",
+    "ifsc": "XIUB0670650",
+    "bank_name": "Indraprastha Urban Bank",
+    "branch": "New Delhi Okhla",
+    "account_type": "Current"
+  },
+  "declarations": {
+    "related_party_with_buyer": false,
+    "information_is_true": true
+  },
+  "documents": [
+    {
+      "type": "gst_certificate",
+      "file": "documents/gst_certificate.png"
+    },
+    {
+      "type": "pan_card",
+      "file": "documents/pan_card.png"
+    },
+    {
+      "type": "cancelled_cheque",
+      "file": "documents/cancelled_cheque.png"
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+fastapi
+uvicorn[standard]
+pymupdf
+pillow
+opencv-python-headless
+pytesseract
+rapidfuzz
+anthropic
+python-multipart

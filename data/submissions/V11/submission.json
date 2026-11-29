@@ -1,0 +1,56 @@
+{
+  "submission_id": "SUB-V11",
+  "version": 1,
+  "submitted_at": "2026-11-27T15:23:00+05:30",
+  "buyer": "Halcyon Retail Private Limited",
+  "vendor": {
+    "legal_name": "Shree Ganesh Enterprises",
+    "trade_name": "Shree Ganesh Enterprises",
+    "constitution": "Partnership Firm",
+    "pan": "ZQPFS6897G",
+    "gstin": "08ZQPFS6897G1ZO",
+    "cin": null,
+    "llpin": null,
+    "msme_declared": false,
+    "msme_number": null,
+    "registered_address": {
+      "line1": "E-112, VKI Area Road No. 9",
+      "city": "Jaipur",
+      "state": "Rajasthan",
+      "pincode": "302013"
+    },
+    "goods_or_services": "Housekeeping consumables and paper products"
+  },
+  "contact": {
+    "name": "Mahesh Agarwal",
+    "designation": "Partner",
+    "email": "sge.jaipur@mail.example",
+    "phone": "+91-00000-93091"
+  },
+  "bank": {
+    "account_holder_name": "Shree Ganesh Enterprises",
+    "account_number": "930290130064268",
+    "ifsc": "XBCB0577623",
+    "bank_name": "Bharat Commerce Bank",
+    "branch": "Jaipur VKI Area",
+    "account_type": "Current"
+  },
+  "declarations": {
+    "related_party_with_buyer": false,
+    "information_is_true": true
+  },
+  "documents": [
+    {
+      "type": "gst_certificate",
+      "file": "documents/gst_certificate.png"
+    },
+    {
+      "type": "pan_card",
+      "file": "documents/pan_card.png"
+    },
+    {
+      "type": "cancelled_cheque",
+      "file": "documents/cancelled_cheque.jpg"
+    }
+  ]
+}

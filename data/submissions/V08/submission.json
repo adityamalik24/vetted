@@ -1,0 +1,60 @@
+{
+  "submission_id": "SUB-V08",
+  "version": 1,
+  "submitted_at": "2026-11-24T12:18:00+05:30",
+  "buyer": "Halcyon Retail Private Limited",
+  "vendor": {
+    "legal_name": "Nimbus Software Labs Private Limited",
+    "trade_name": "Nimbus Software Labs",
+    "constitution": "Private Limited Company",
+    "pan": "XPCPA5365P",
+    "gstin": "09NPECN8898H1ZF",
+    "cin": "U62011UP2020PTC163970",
+    "llpin": null,
+    "msme_declared": false,
+    "msme_number": null,
+    "registered_address": {
+      "line1": "Tower B, 9th Floor, Sector 62",
+      "city": "Noida",
+      "state": "Uttar Pradesh",
+      "pincode": "201301"
+    },
+    "goods_or_services": "Point-of-sale software licences and support"
+  },
+  "contact": {
+    "name": "Ritika Agarwal",
+    "designation": "Director",
+    "email": "finance@nimbuslabs.example",
+    "phone": "+91-00000-52762"
+  },
+  "bank": {
+    "account_holder_name": "Nimbus Software Labs Pvt Ltd",
+    "account_number": "614430556416044",
+    "ifsc": "XIUB0790580",
+    "bank_name": "Indraprastha Urban Bank",
+    "branch": "Noida Sector 62",
+    "account_type": "Current"
+  },
+  "declarations": {
+    "related_party_with_buyer": false,
+    "information_is_true": true
+  },
+  "documents": [
+    {
+      "type": "gst_certificate",
+      "file": "documents/gst_certificate.png"
+    },
+    {
+      "type": "pan_card",
+      "file": "documents/pan_card.png"
+    },
+    {
+      "type": "incorporation_certificate",
+      "file": "documents/incorporation_certificate.png"
+    },
+    {
+      "type": "cancelled_cheque",
+      "file": "documents/cancelled_cheque.png"
+    }
+  ]
+}

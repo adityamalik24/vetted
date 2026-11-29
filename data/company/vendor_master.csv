@@ -1,0 +1,30 @@
+vendor_id,legal_name,constitution,pan,gstin,bank_account_number,ifsc,contact_name,contact_email,msme_type,status,onboarded_on
+VND-0007,Bluewave Polymers Private Limited,Private Limited Company,DHNCB4695U,27DHNCB4695U1ZX,202042067488889,XDSB0818716,Pooja Das,accounts@bluewavepolymers.example,Micro,Active,2025-06-23
+VND-0011,Priya Khan (Prop. Bluewave Enterprises),Proprietorship,UDFPK5424H,09UDFPK5424H1Z0,122047941545507,XBCB0432359,Priya Khan,accounts@bluewaveenterprises.example,Micro,Active,2025-12-13
+VND-0015,Arjun Khan (Prop. Evergreen Polymers),Proprietorship,MMLPK4524T,29MMLPK4524T1ZT,960595306201362,XDSB0849926,Arjun Khan,accounts@evergreenpolymers.example,,Active,2022-03-14
+VND-0019,Harmony Industries LLP,Limited Liability Partnership,ZJIFH8121Z,29ZJIFH8121Z1Z0,38437964962613,XDSB0640529,Aarav Nair,accounts@harmonyindustries.example,Micro,Active,2023-08-11
+VND-0023,Ruby Displays Private Limited,Private Limited Company,VSECR8288M,24VSECR8288M1Z2,602314037053350,XDSB0807744,Arjun Menon,accounts@rubydisplays.example,Medium,Active,2024-12-15
+VND-0027,Crescent Cold Chain Private Limited,Private Limited Company,OGICC9991X,36OGICC9991X1ZE,892558176822181,XBCB0774979,Rakesh Nair,accounts@crescentcoldchain.example,Micro,Active,2024-02-11
+VND-0031,Summit Polymers Private Limited,Private Limited Company,TZUCS9031J,29TZUCS9031J1ZM,23929941131450,XBCB0777470,Farhan Khan,accounts@summitpolymers.example,Medium,Active,2024-08-16
+VND-0035,Usha Singh (Prop. Polaris Polymers),Proprietorship,GIHPS3072P,07GIHPS3072P1ZG,791901833497887,XIUB0222153,Usha Singh,accounts@polarispolymers.example,,Active,2023-04-21
+VND-0039,Pioneer Foods Private Limited,Private Limited Company,IAOCP5841E,03IAOCP5841E1Z8,819658976483147,XIUB0549887,Rakesh Menon,accounts@pioneerfoods.example,Medium,Active,2023-08-10
+VND-0043,Silverline Technologies Private Limited,Private Limited Company,IJSCS8504U,03IJSCS8504U1ZN,372150031155425,XDSB0534460,Imran Nair,accounts@silverlinetechnologies.example,,Active,2023-07-22
+VND-0047,Prism Enterprises,Partnership Firm,VSVFP3943J,19VSVFP3943J1ZU,683859477015886,XDSB0780582,Karthik Patel,accounts@prismenterprises.example,,Active,2025-11-27
+VND-0051,Saraswati Agencies Private Limited,Private Limited Company,LTQCS3725Q,06LTQCS3725Q1Z7,275171205259992,XBCB0924525,Farhan Kapoor,accounts@saraswatiagencies.example,,Active,2023-01-27
+VND-0055,Kabir Kapoor (Prop. Bluewave Traders),Proprietorship,TETPK9541I,06TETPK9541I1ZE,244755366386419,XDSB0383975,Kabir Kapoor,accounts@bluewavetraders.example,,Active,2024-05-13
+VND-0059,Kiran Enterprises Private Limited,Private Limited Company,OODCK7940Y,07OODCK7940Y1Z8,482150728561553,XBCB0148517,Kabir Das,accounts@kiranenterprises.example,,Active,2022-09-03
+VND-0063,Aarav Menon (Prop. Evergreen Hygiene Products),Proprietorship,NLRPM8228G,06NLRPM8228G1ZC,510570042283689,XKMB0833149,Aarav Menon,accounts@evergreenhygieneproducts.example,,Active,2022-09-27
+VND-0067,Prism Foods Private Limited,Private Limited Company,SURCP8233N,03SURCP8233N1Z7,33257243719221,XKMB0517785,Lata Chatterjee,accounts@prismfoods.example,,Blocked,2023-04-04
+VND-0071,Harmony Traders Private Limited,Private Limited Company,JXYCH3004J,32JXYCH3004J1ZZ,588476699613530,XBCB0221138,Lata Sharma,accounts@harmonytraders.example,Micro,Active,2025-09-06
+VND-0075,Metro Textiles Private Limited,Private Limited Company,RUQCM9850H,07RUQCM9850H1Z8,201038423731532,XBCB0551791,Farhan Khan,accounts@metrotextiles.example,Medium,Active,2022-06-10
+VND-0079,Lata Iyer (Prop. Bluewave Hygiene Products),Proprietorship,UUKPI6948G,36UUKPI6948G1ZO,768173010248960,XBCB0543576,Lata Iyer,accounts@bluewavehygieneproducts.example,,Active,2022-11-24
+VND-0083,Sneha Pillai (Prop. Navya Traders),Proprietorship,CTLPP7617Y,06CTLPP7617Y1ZA,57920952308696,XDSB0119121,Sneha Pillai,accounts@navyatraders.example,Small,Active,2024-10-04
+VND-0087,Ruby Industries LLP,Limited Liability Partnership,RLHFR5522P,06RLHFR5522P1ZO,336341324250713,XBCB0590423,Usha Menon,accounts@rubyindustries.example,Medium,Active,2024-04-06
+VND-0091,Varun Nair (Prop. Delta Industries),Proprietorship,AXJPN3228M,24AXJPN3228M1Z7,755157775883485,XBCB0655633,Varun Nair,accounts@deltaindustries.example,Micro,Active,2022-07-22
+VND-0095,Sapphire Enterprises Private Limited,Private Limited Company,QHBCS1815J,29QHBCS1815J1ZH,200831101127685,XKMB0604200,Aarav Chatterjee,accounts@sapphireenterprises.example,,Active,2025-01-15
+VND-0099,Saraswati Technologies Private Limited,Private Limited Company,MINCS9732N,19MINCS9732N1ZJ,896994515149345,XKMB0555222,Rakesh Nair,accounts@saraswatitechnologies.example,Small,Active,2024-05-23
+VND-0103,Usha Rao (Prop. Pioneer Displays),Proprietorship,NLZPR9804F,09NLZPR9804F1ZV,243509981432836,XIUB0165476,Usha Rao,accounts@pioneerdisplays.example,Micro,Active,2023-11-24
+VND-0107,Omkar Displays Private Limited,Private Limited Company,EAPCO6999I,08EAPCO6999I1Z8,744502208986401,XBCB0843839,Farhan Iyer,accounts@omkardisplays.example,Medium,Active,2022-08-08
+VND-0111,Polaris Industries Private Limited,Private Limited Company,HYNCP4597Y,32HYNCP4597Y1ZG,354473278294100,XKMB0527370,Jaya Kapoor,accounts@polarisindustries.example,Small,Active,2025-08-12
+VND-0115,Trident Hygiene Products LLP,Limited Liability Partnership,QEHFT6335Z,09QEHFT6335Z1Z7,808428953931992,XIUB0570630,Zoya Gupta,accounts@tridenthygieneproducts.example,,Active,2022-03-25
+VND-0117,Sandeep Rao (Prop. Prime Housekeeping Services),Proprietorship,LDGPR7738E,36LDGPR7738E1ZX,950895201049766,XKMB0507637,Sandeep Rao,primehk@mail.example,,Active,2024-02-09

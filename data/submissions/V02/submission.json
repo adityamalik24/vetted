@@ -1,0 +1,60 @@
+{
+  "submission_id": "SUB-V02",
+  "version": 1,
+  "submitted_at": "2026-11-27T11:56:00+05:30",
+  "buyer": "Halcyon Retail Private Limited",
+  "vendor": {
+    "legal_name": "Anand Raghavan (Prop. Lakshmi Electricals)",
+    "trade_name": "Lakshmi Electricals",
+    "constitution": "Proprietorship",
+    "pan": "RXYPR9042Y",
+    "gstin": "33RXYPR9042Y1ZC",
+    "cin": null,
+    "llpin": null,
+    "msme_declared": true,
+    "msme_number": "MSME-TN-00-8400346",
+    "registered_address": {
+      "line1": "No. 22, Industrial Estate Road, Guindy",
+      "city": "Chennai",
+      "state": "Tamil Nadu",
+      "pincode": "600032"
+    },
+    "goods_or_services": "Electrical fittings, cabling and installation"
+  },
+  "contact": {
+    "name": "Anand Raghavan",
+    "designation": "Proprietor",
+    "email": "lakshmielectricals@mail.example",
+    "phone": "+91-00000-31807"
+  },
+  "bank": {
+    "account_holder_name": "Anand Raghavan",
+    "account_number": "124774657373809",
+    "ifsc": "XDSB0102728",
+    "bank_name": "Deccan Sahakari Bank",
+    "branch": "Chennai Guindy",
+    "account_type": "Savings"
+  },
+  "declarations": {
+    "related_party_with_buyer": false,
+    "information_is_true": true
+  },
+  "documents": [
+    {
+      "type": "gst_certificate",
+      "file": "documents/gst_certificate.png"
+    },
+    {
+      "type": "pan_card",
+      "file": "documents/pan_card.jpg"
+    },
+    {
+      "type": "cancelled_cheque",
+      "file": "documents/cancelled_cheque.jpg"
+    },
+    {
+      "type": "msme_certificate",
+      "file": "documents/msme_certificate.png"
+    }
+  ]
+}

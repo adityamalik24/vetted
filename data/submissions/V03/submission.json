@@ -1,0 +1,60 @@
+{
+  "submission_id": "SUB-V03",
+  "version": 1,
+  "submitted_at": "2026-11-19T12:33:00+05:30",
+  "buyer": "Halcyon Retail Private Limited",
+  "vendor": {
+    "legal_name": "Brightline Logistics Private Limited",
+    "trade_name": "Brightline Logistics",
+    "constitution": "Private Limited Company",
+    "pan": "JDOCB1188V",
+    "gstin": "06JDOCB1188V1ZA",
+    "cin": "U52291HR2021PTC357051",
+    "llpin": null,
+    "msme_declared": false,
+    "msme_number": null,
+    "registered_address": {
+      "line1": "Unit 7, Udyog Vihar Phase 4",
+      "city": "Gurugram",
+      "state": "Haryana",
+      "pincode": "122015"
+    },
+    "goods_or_services": "Last-mile delivery and warehousing"
+  },
+  "contact": {
+    "name": "Neha Sethi",
+    "designation": "Director",
+    "email": "ops@brightlinelogistics.example",
+    "phone": "+91-00000-34711"
+  },
+  "bank": {
+    "account_holder_name": "Brightline Logistics Pvt Ltd",
+    "account_number": "906601624201234",
+    "ifsc": "XIUB0506357",
+    "bank_name": "Indraprastha Urban Bank",
+    "branch": "Gurugram Udyog Vihar",
+    "account_type": "Savings"
+  },
+  "declarations": {
+    "related_party_with_buyer": false,
+    "information_is_true": true
+  },
+  "documents": [
+    {
+      "type": "gst_certificate",
+      "file": "documents/gst_certificate.png"
+    },
+    {
+      "type": "pan_card",
+      "file": "documents/pan_card.png"
+    },
+    {
+      "type": "incorporation_certificate",
+      "file": "documents/incorporation_certificate.png"
+    },
+    {
+      "type": "cancelled_cheque",
+      "file": "documents/cancelled_cheque.png"
+    }
+  ]
+}

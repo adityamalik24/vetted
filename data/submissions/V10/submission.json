@@ -1,0 +1,60 @@
+{
+  "submission_id": "SUB-V10",
+  "version": 1,
+  "submitted_at": "2026-11-23T18:48:00+05:30",
+  "buyer": "Halcyon Retail Private Limited",
+  "vendor": {
+    "legal_name": "Zenith Infra Projects Private Limited",
+    "trade_name": "Zenith Infra Projects",
+    "constitution": "Private Limited Company",
+    "pan": "MNGCZ5823I",
+    "gstin": "24MNGCZ5823I1Z0",
+    "cin": "U41001GJ2017PTC104863",
+    "llpin": null,
+    "msme_declared": false,
+    "msme_number": null,
+    "registered_address": {
+      "line1": "701, Shapath Hexa, SG Highway",
+      "city": "Ahmedabad",
+      "state": "Gujarat",
+      "pincode": "380015"
+    },
+    "goods_or_services": "Store fit-out and civil works"
+  },
+  "contact": {
+    "name": "Hitesh Patel",
+    "designation": "Director",
+    "email": "accounts@zenithinfra.example",
+    "phone": "+91-00000-47615"
+  },
+  "bank": {
+    "account_holder_name": "Zenith Infra Projects Pvt Ltd",
+    "account_number": "516019892614258",
+    "ifsc": "XKMB0771711",
+    "bank_name": "Konkan Mercantile Bank",
+    "branch": "Ahmedabad SG Highway",
+    "account_type": "Current"
+  },
+  "declarations": {
+    "related_party_with_buyer": false,
+    "information_is_true": true
+  },
+  "documents": [
+    {
+      "type": "gst_certificate",
+      "file": "documents/gst_certificate.png"
+    },
+    {
+      "type": "pan_card",
+      "file": "documents/pan_card.png"
+    },
+    {
+      "type": "incorporation_certificate",
+      "file": "documents/incorporation_certificate.png"
+    },
+    {
+      "type": "cancelled_cheque",
+      "file": "documents/cancelled_cheque.png"
+    }
+  ]
+}

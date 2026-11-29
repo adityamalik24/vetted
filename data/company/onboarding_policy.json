@@ -1,0 +1,69 @@
+{
+  "buyer": "Halcyon Retail Private Limited",
+  "today": "2026-11-30",
+  "statuses": {
+    "approved": "All required checks pass.",
+    "pending": "Something the vendor can fix, or something a person must review. Always says what is needed.",
+    "rejected": "Hard evidence only: inactive registration, struck-off company, or a document that contradicts the registry."
+  },
+  "required_documents": {
+    "Private Limited Company": [
+      "gst_certificate",
+      "pan_card",
+      "incorporation_certificate",
+      "cancelled_cheque"
+    ],
+    "Limited Liability Partnership": [
+      "gst_certificate",
+      "pan_card",
+      "incorporation_certificate",
+      "cancelled_cheque"
+    ],
+    "Partnership Firm": [
+      "gst_certificate",
+      "pan_card",
+      "cancelled_cheque"
+    ],
+    "Proprietorship": [
+      "gst_certificate",
+      "pan_card",
+      "cancelled_cheque"
+    ],
+    "if_msme_declared": [
+      "msme_certificate"
+    ]
+  },
+  "pan_fourth_letter": {
+    "Private Limited Company": "C",
+    "Limited Liability Partnership": "F",
+    "Partnership Firm": "F",
+    "Proprietorship": "P"
+  },
+  "bank_account_holder_must_match": {
+    "Private Limited Company": "the company's legal name",
+    "Limited Liability Partnership": "the LLP's legal name",
+    "Partnership Firm": "the firm's legal name",
+    "Proprietorship": "the trade name or the proprietor's own name"
+  },
+  "name_match": {
+    "ignore_words": [
+      "m/s",
+      "messrs",
+      "pvt",
+      "private",
+      "ltd",
+      "limited",
+      "llp"
+    ],
+    "min_similarity": 92,
+    "max_edits": 2,
+    "bank_names_may_be_truncated": true
+  },
+  "msme_payment_terms_days": 45,
+  "duplicate_checks": [
+    "pan",
+    "gstin",
+    "bank_account_number+ifsc"
+  ],
+  "never_reveal_registry_values_to_vendor": true
+}

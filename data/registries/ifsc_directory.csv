@@ -1,0 +1,83 @@
+ifsc,bank,branch,city,state,micr
+XBCB0118646,Bharat Commerce Bank,Hyderabad Main,Hyderabad,Telangana,310967373
+XBCB0126622,Bharat Commerce Bank,Kolkata Main,Kolkata,West Bengal,634649635
+XBCB0148517,Bharat Commerce Bank,New Delhi Main,New Delhi,Delhi,336149873
+XBCB0209341,Bharat Commerce Bank,Kochi Main,Kochi,Kerala,274252509
+XBCB0221138,Bharat Commerce Bank,Kochi Main,Kochi,Kerala,834451362
+XBCB0311323,Bharat Commerce Bank,Hyderabad Main,Hyderabad,Telangana,727923134
+XBCB0398193,Bharat Commerce Bank,Bengaluru Main,Bengaluru,Karnataka,631702634
+XBCB0432359,Bharat Commerce Bank,Noida Main,Noida,Uttar Pradesh,275325341
+XBCB0468500,Bharat Commerce Bank,Ludhiana Main,Ludhiana,Punjab,614922373
+XBCB0481990,Bharat Commerce Bank,Kolkata Main,Kolkata,West Bengal,313100911
+XBCB0530827,Bharat Commerce Bank,Coimbatore Main,Coimbatore,Tamil Nadu,448965929
+XBCB0543576,Bharat Commerce Bank,Hyderabad Main,Hyderabad,Telangana,706835901
+XBCB0551791,Bharat Commerce Bank,New Delhi Main,New Delhi,Delhi,103810534
+XBCB0562988,Bharat Commerce Bank,Hyderabad Main,Hyderabad,Telangana,217731230
+XBCB0577623,Bharat Commerce Bank,Jaipur VKI Area,Jaipur,Rajasthan,246929551
+XBCB0590423,Bharat Commerce Bank,Faridabad Main,Faridabad,Haryana,478432338
+XBCB0613815,Bharat Commerce Bank,Ludhiana Focal Point,Ludhiana,Punjab,994437418
+XBCB0655633,Bharat Commerce Bank,Ahmedabad Main,Ahmedabad,Gujarat,672955344
+XBCB0669530,Bharat Commerce Bank,Pune Bhosari,Pune,Maharashtra,913369390
+XBCB0703995,Bharat Commerce Bank,Nagpur Main,Nagpur,Maharashtra,610375415
+XBCB0738874,Bharat Commerce Bank,Lucknow Main,Lucknow,Uttar Pradesh,777458181
+XBCB0774979,Bharat Commerce Bank,Hyderabad Main,Hyderabad,Telangana,715678427
+XBCB0777470,Bharat Commerce Bank,Bengaluru Main,Bengaluru,Karnataka,924847994
+XBCB0786205,Bharat Commerce Bank,Bengaluru Peenya,Bengaluru,Karnataka,469735750
+XBCB0804975,Bharat Commerce Bank,Bengaluru Main,Bengaluru,Karnataka,294853723
+XBCB0843839,Bharat Commerce Bank,Jaipur Main,Jaipur,Rajasthan,974269710
+XBCB0850977,Bharat Commerce Bank,Surat Main,Surat,Gujarat,653188575
+XBCB0852998,Bharat Commerce Bank,Mumbai Main,Mumbai,Maharashtra,146876859
+XBCB0921782,Bharat Commerce Bank,Ahmedabad Main,Ahmedabad,Gujarat,298828516
+XBCB0924525,Bharat Commerce Bank,Faridabad Main,Faridabad,Haryana,193747295
+XDSB0101933,Deccan Sahakari Bank,Gurugram Main,Gurugram,Haryana,807669553
+XDSB0102728,Deccan Sahakari Bank,Chennai Guindy,Chennai,Tamil Nadu,316111770
+XDSB0119121,Deccan Sahakari Bank,Faridabad Main,Faridabad,Haryana,352558473
+XDSB0129574,Deccan Sahakari Bank,Mysuru Main,Mysuru,Karnataka,246981523
+XDSB0266399,Deccan Sahakari Bank,Jaipur Main,Jaipur,Rajasthan,622107423
+XDSB0383975,Deccan Sahakari Bank,Gurugram Main,Gurugram,Haryana,605634880
+XDSB0534460,Deccan Sahakari Bank,Ludhiana Main,Ludhiana,Punjab,516153435
+XDSB0571742,Deccan Sahakari Bank,Ludhiana Main,Ludhiana,Punjab,851873216
+XDSB0572532,Deccan Sahakari Bank,Mysuru Bandipalya,Mysuru,Karnataka,798923761
+XDSB0640529,Deccan Sahakari Bank,Bengaluru Main,Bengaluru,Karnataka,667322893
+XDSB0658328,Deccan Sahakari Bank,Ludhiana Main,Ludhiana,Punjab,866981777
+XDSB0683401,Deccan Sahakari Bank,Chennai Main,Chennai,Tamil Nadu,584515216
+XDSB0756459,Deccan Sahakari Bank,Ludhiana Main,Ludhiana,Punjab,248449344
+XDSB0763749,Deccan Sahakari Bank,Mysuru Main,Mysuru,Karnataka,695925670
+XDSB0780582,Deccan Sahakari Bank,Kolkata Main,Kolkata,West Bengal,928827289
+XDSB0807744,Deccan Sahakari Bank,Surat Main,Surat,Gujarat,916451584
+XDSB0818716,Deccan Sahakari Bank,Pune Main,Pune,Maharashtra,433807342
+XDSB0831620,Deccan Sahakari Bank,Hyderabad Main,Hyderabad,Telangana,565136844
+XDSB0849926,Deccan Sahakari Bank,Mysuru Main,Mysuru,Karnataka,855582296
+XIUB0165476,Indraprastha Urban Bank,Noida Main,Noida,Uttar Pradesh,127612108
+XIUB0180669,Indraprastha Urban Bank,Kolkata Main,Kolkata,West Bengal,682149650
+XIUB0184170,Indraprastha Urban Bank,Jaipur Main,Jaipur,Rajasthan,493260557
+XIUB0222153,Indraprastha Urban Bank,New Delhi Main,New Delhi,Delhi,578331234
+XIUB0275393,Indraprastha Urban Bank,Gurugram Main,Gurugram,Haryana,531380939
+XIUB0403138,Indraprastha Urban Bank,Noida Main,Noida,Uttar Pradesh,384435262
+XIUB0421366,Indraprastha Urban Bank,Faridabad Main,Faridabad,Haryana,605401331
+XIUB0422265,Indraprastha Urban Bank,Gurugram Main,Gurugram,Haryana,531750664
+XIUB0455986,Indraprastha Urban Bank,Ludhiana Main,Ludhiana,Punjab,892111373
+XIUB0506357,Indraprastha Urban Bank,Gurugram Udyog Vihar,Gurugram,Haryana,310222146
+XIUB0549887,Indraprastha Urban Bank,Ludhiana Main,Ludhiana,Punjab,396810808
+XIUB0570630,Indraprastha Urban Bank,Lucknow Main,Lucknow,Uttar Pradesh,204601260
+XIUB0670650,Indraprastha Urban Bank,New Delhi Okhla,New Delhi,Delhi,515191382
+XIUB0702762,Indraprastha Urban Bank,Jaipur Main,Jaipur,Rajasthan,802796239
+XIUB0790580,Indraprastha Urban Bank,Noida Sector 62,Noida,Uttar Pradesh,272443204
+XIUB0810193,Indraprastha Urban Bank,Chennai Main,Chennai,Tamil Nadu,428253177
+XKMB0323493,Konkan Mercantile Bank,Ludhiana Main,Ludhiana,Punjab,505761446
+XKMB0374436,Konkan Mercantile Bank,Bengaluru Main,Bengaluru,Karnataka,595508557
+XKMB0447498,Konkan Mercantile Bank,Mysuru Main,Mysuru,Karnataka,858912467
+XKMB0507637,Konkan Mercantile Bank,Hyderabad Madhapur,Hyderabad,Telangana,776924257
+XKMB0517785,Konkan Mercantile Bank,Ludhiana Main,Ludhiana,Punjab,516121472
+XKMB0527370,Konkan Mercantile Bank,Kochi Main,Kochi,Kerala,675793828
+XKMB0548805,Konkan Mercantile Bank,Kochi Willingdon Island,Kochi,Kerala,189637620
+XKMB0555222,Konkan Mercantile Bank,Kolkata Main,Kolkata,West Bengal,858455652
+XKMB0604200,Konkan Mercantile Bank,Mysuru Main,Mysuru,Karnataka,898690889
+XKMB0771711,Konkan Mercantile Bank,Ahmedabad SG Highway,Ahmedabad,Gujarat,299631324
+XKMB0773778,Konkan Mercantile Bank,Chennai Main,Chennai,Tamil Nadu,938261701
+XKMB0792999,Konkan Mercantile Bank,Mysuru Main,Mysuru,Karnataka,710852129
+XKMB0799442,Konkan Mercantile Bank,Coimbatore Main,Coimbatore,Tamil Nadu,557587138
+XKMB0824468,Konkan Mercantile Bank,Jaipur Main,Jaipur,Rajasthan,717197329
+XKMB0833149,Konkan Mercantile Bank,Faridabad Main,Faridabad,Haryana,188559450
+XKMB0838533,Konkan Mercantile Bank,Coimbatore Main,Coimbatore,Tamil Nadu,610129498
+XKMB0855751,Konkan Mercantile Bank,Gurugram Main,Gurugram,Haryana,148222504

@@ -1,0 +1,65 @@
+{
+  "submission_id": "SUB-V07-v2",
+  "version": 2,
+  "submitted_at": "2026-11-28T16:05:00+05:30",
+  "buyer": "Halcyon Retail Private Limited",
+  "vendor": {
+    "legal_name": "Greenleaf Organics LLP",
+    "trade_name": "Greenleaf Organics",
+    "constitution": "Limited Liability Partnership",
+    "pan": "NSPFG9404Q",
+    "gstin": "29NSPFG9404Q1Z2",
+    "cin": null,
+    "llpin": "ZAS-4678",
+    "msme_declared": true,
+    "msme_number": "MSME-KA-00-3164241",
+    "registered_address": {
+      "line1": "Shed 3, Peenya 2nd Stage",
+      "city": "Bengaluru",
+      "state": "Karnataka",
+      "pincode": "560058"
+    },
+    "goods_or_services": "Organic produce and cold-pressed oils"
+  },
+  "contact": {
+    "name": "Kavya Hegde",
+    "designation": "Designated Partner",
+    "email": "hello@greenleaforganics.example",
+    "phone": "+91-00000-71544"
+  },
+  "bank": {
+    "account_holder_name": "Greenleaf Organics LLP",
+    "account_number": "700758275678031",
+    "ifsc": "XBCB0786205",
+    "bank_name": "Bharat Commerce Bank",
+    "branch": "Bengaluru Peenya",
+    "account_type": "Current"
+  },
+  "declarations": {
+    "related_party_with_buyer": false,
+    "information_is_true": true
+  },
+  "documents": [
+    {
+      "type": "gst_certificate",
+      "file": "../documents/gst_certificate.png"
+    },
+    {
+      "type": "pan_card",
+      "file": "../documents/pan_card.png"
+    },
+    {
+      "type": "incorporation_certificate",
+      "file": "../documents/incorporation_certificate.png"
+    },
+    {
+      "type": "cancelled_cheque",
+      "file": "documents/cancelled_cheque.png"
+    },
+    {
+      "type": "msme_certificate",
+      "file": "documents/msme_certificate.png"
+    }
+  ],
+  "in_reply_to": "SUB-V07"
+}

@@ -1,0 +1,60 @@
+{
+  "submission_id": "SUB-V06",
+  "version": 1,
+  "submitted_at": "2026-11-25T13:10:00+05:30",
+  "buyer": "Halcyon Retail Private Limited",
+  "vendor": {
+    "legal_name": "Apex Facility Services Private Limited",
+    "trade_name": "Apex Facility Services",
+    "constitution": "Private Limited Company",
+    "pan": "SRPCA2907N",
+    "gstin": "36SRPCA2907N1ZS",
+    "cin": "U81210TS2022PTC365477",
+    "llpin": null,
+    "msme_declared": false,
+    "msme_number": null,
+    "registered_address": {
+      "line1": "4th Floor, Cyber Towers Annexe, Madhapur",
+      "city": "Hyderabad",
+      "state": "Telangana",
+      "pincode": "500081"
+    },
+    "goods_or_services": "Housekeeping and facility management"
+  },
+  "contact": {
+    "name": "Lavanya Reddy",
+    "designation": "Director",
+    "email": "billing@apexfacility.example",
+    "phone": "+91-00000-54073"
+  },
+  "bank": {
+    "account_holder_name": "Apex Facility Services Pvt Ltd",
+    "account_number": "950895201049766",
+    "ifsc": "XKMB0507637",
+    "bank_name": "Konkan Mercantile Bank",
+    "branch": "Hyderabad Madhapur",
+    "account_type": "Current"
+  },
+  "declarations": {
+    "related_party_with_buyer": false,
+    "information_is_true": true
+  },
+  "documents": [
+    {
+      "type": "gst_certificate",
+      "file": "documents/gst_certificate.png"
+    },
+    {
+      "type": "pan_card",
+      "file": "documents/pan_card.png"
+    },
+    {
+      "type": "incorporation_certificate",
+      "file": "documents/incorporation_certificate.png"
+    },
+    {
+      "type": "cancelled_cheque",
+      "file": "documents/cancelled_cheque.png"
+    }
+  ]
+}

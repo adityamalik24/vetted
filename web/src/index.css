@@ -1,0 +1,100 @@
+@import "@fontsource-variable/geist";
+@import "@fontsource-variable/geist-mono";
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Geist Variable", system-ui, -apple-system, sans-serif;
+  --font-mono: "Geist Mono Variable", ui-monospace, SFMono-Regular, monospace;
+
+  /* Neutrals: near-white paper, near-black ink, warm undertones */
+  --color-paper: #fdfdfd;
+  --color-raised: #ffffff;
+  --color-bone: #f4f4f1;
+  --color-linen: #f0edea;
+  --color-ink: #171717;
+  --color-ink-2: #404040;
+  --color-ink-3: #727272;
+  --color-ink-4: #9a9a9a;
+  --color-line: #ededed;
+  --color-line-2: #d9d9d9;
+
+  /* One accent, plus status hues used only for meaning */
+  --color-accent: #005eff;
+  --color-accent-soft: #eaf1ff;
+  --color-good: #2f7a4b;
+  --color-good-soft: #e9f4ec;
+  --color-warn: #a86300;
+  --color-warn-soft: #fbf2e3;
+  --color-bad: #c8443f;
+  --color-bad-soft: #fbecea;
+}
+
+html,
+body {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  font-feature-settings: "ss01", "cv11";
+}
+
+::selection {
+  background: var(--color-accent-soft);
+}
+
+.mono-label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-ink-3);
+}
+
+.caret {
+  display: inline-block;
+  width: 2px;
+  height: 0.95em;
+  margin-left: 3px;
+  vertical-align: -0.08em;
+  background: var(--color-accent);
+  animation: blink 1s steps(1) infinite;
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.rise {
+  animation: rise 0.32s ease-out both;
+}
+
+@keyframes pulse-ring {
+  0% {
+    box-shadow: 0 0 0 0 rgba(0, 94, 255, 0.35);
+  }
+  100% {
+    box-shadow: 0 0 0 8px rgba(0, 94, 255, 0);
+  }
+}
+
+.pulse {
+  animation: pulse-ring 1.1s ease-out infinite;
+}
+
+.dot-grid {
+  background-image: radial-gradient(var(--color-line-2) 1px, transparent 1px);
+  background-size: 16px 16px;
+}

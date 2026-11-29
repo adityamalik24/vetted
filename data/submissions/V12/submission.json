@@ -1,0 +1,60 @@
+{
+  "submission_id": "SUB-V12",
+  "version": 1,
+  "submitted_at": "2026-11-23T09:01:00+05:30",
+  "buyer": "Halcyon Retail Private Limited",
+  "vendor": {
+    "legal_name": "Coastal Marine Exports Private Limited",
+    "trade_name": "Coastal Marine Exports",
+    "constitution": "Private Limited Company",
+    "pan": "PZNCC1550J",
+    "gstin": "32PZNCC1550J1ZY",
+    "cin": "U10201KL2019PTC266019",
+    "llpin": null,
+    "msme_declared": false,
+    "msme_number": null,
+    "registered_address": {
+      "line1": "Door 41/2301, Willingdon Island",
+      "city": "Kochi",
+      "state": "Kerala",
+      "pincode": "682011"
+    },
+    "goods_or_services": "Frozen seafood for the deli counter"
+  },
+  "contact": {
+    "name": "Anjali Menon",
+    "designation": "Director",
+    "email": "exports@coastalmarine.example",
+    "phone": "+91-00000-70078"
+  },
+  "bank": {
+    "account_holder_name": "Coastal Marine Exports Pvt Ltd",
+    "account_number": "884028821776579",
+    "ifsc": "XKMB0548805",
+    "bank_name": "Konkan Mercantile Bank",
+    "branch": "Kochi Willingdon Island",
+    "account_type": "Current"
+  },
+  "declarations": {
+    "related_party_with_buyer": false,
+    "information_is_true": true
+  },
+  "documents": [
+    {
+      "type": "gst_certificate",
+      "file": "documents/gst_certificate.png"
+    },
+    {
+      "type": "pan_card",
+      "file": "documents/pan_card.png"
+    },
+    {
+      "type": "incorporation_certificate",
+      "file": "documents/incorporation_certificate.png"
+    },
+    {
+      "type": "cancelled_cheque",
+      "file": "documents/cancelled_cheque.png"
+    }
+  ]
+}

@@ -1,0 +1,64 @@
+{
+  "submission_id": "SUB-V01",
+  "version": 1,
+  "submitted_at": "2026-11-18T12:13:00+05:30",
+  "buyer": "Halcyon Retail Private Limited",
+  "vendor": {
+    "legal_name": "Vertex Packaging Solutions Private Limited",
+    "trade_name": "Vertex Packaging",
+    "constitution": "Private Limited Company",
+    "pan": "DKQCV9385U",
+    "gstin": "27DKQCV9385U1ZY",
+    "cin": "U17029MH2018PTC153811",
+    "llpin": null,
+    "msme_declared": true,
+    "msme_number": "MSME-MH-00-4746093",
+    "registered_address": {
+      "line1": "Plot 14, MIDC Bhosari",
+      "city": "Pune",
+      "state": "Maharashtra",
+      "pincode": "411026"
+    },
+    "goods_or_services": "Corrugated boxes and protective packaging"
+  },
+  "contact": {
+    "name": "Rohan Kulkarni",
+    "designation": "Director",
+    "email": "accounts@vertexpackaging.example",
+    "phone": "+91-00000-32060"
+  },
+  "bank": {
+    "account_holder_name": "Vertex Packaging Solutions Pvt Ltd",
+    "account_number": "644756480856181",
+    "ifsc": "XBCB0669530",
+    "bank_name": "Bharat Commerce Bank",
+    "branch": "Pune Bhosari",
+    "account_type": "Current"
+  },
+  "declarations": {
+    "related_party_with_buyer": false,
+    "information_is_true": true
+  },
+  "documents": [
+    {
+      "type": "gst_certificate",
+      "file": "documents/gst_certificate.pdf"
+    },
+    {
+      "type": "pan_card",
+      "file": "documents/pan_card.png"
+    },
+    {
+      "type": "incorporation_certificate",
+      "file": "documents/incorporation_certificate.png"
+    },
+    {
+      "type": "cancelled_cheque",
+      "file": "documents/cancelled_cheque.png"
+    },
+    {
+      "type": "msme_certificate",
+      "file": "documents/msme_certificate.png"
+    }
+  ]
+}

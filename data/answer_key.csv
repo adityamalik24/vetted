@@ -1,0 +1,14 @@
+submission_id,expected_status,primary_reason,evidence,internal_note,tell_the_vendor
+SUB-V01,approved,all_checks_pass,,MSME (Small): payment terms 45 days,Welcome email with vendor ID
+SUB-V02,approved,all_checks_pass,"Bank account is in the proprietor's own name, which policy allows for a proprietorship",MSME (Micro): 45 days,Welcome email
+SUB-V03,pending,bank_holder_not_entity,"Bank verification returns VIKRAM SETHI (a director, savings account); form claims the company's name",Pay a company only into the company's account,Ask for a cancelled cheque or bank letter for an account in the company's name
+SUB-V04,rejected,gstin_belongs_to_other_entity,GSTIN is registered to a different firm; PAN inside the GSTIN differs from the firm's PAN; certificate PNG saved by Photoshop (reviewer signal only),Possible document fraud: tell procurement,"Say the GST details could not be verified, without naming the other firm"
+SUB-V05,rejected,gst_cancelled,Registry status Cancelled since 2026-08-31,,Ask them to reapply with an active GSTIN if they have re-registered
+SUB-V06,pending,bank_account_on_existing_vendor,Same account and IFSC as VND-0117 (Prime Housekeeping Services); VND-0117's contact Sandeep Rao is a director of Apex,Possible duplicate or related-party vendor: needs procurement review,Neutral message: application is under review; don't mention the other vendor
+SUB-V07,pending,missing_documents,No cancelled cheque; MSME declared but no MSME certificate,,List exactly the two missing documents with an upload link
+SUB-V07-v2,approved,all_checks_pass,Resubmission adds the two documents; only bank and MSME checks need to re-run,MSME (Micro): 45 days,Welcome email
+SUB-V08,pending,pan_is_individual,"Submitted PAN has 4th letter P (individual, RITIKA AGARWAL, a director); the GSTIN contains the company's PAN","Honest mistake, not fraud",Ask for the company's PAN card
+SUB-V09,pending,document_unreadable,GST certificate is blurred and tilted; registry lookup of the typed GSTIN is fine but the document can't be confirmed,Never reject on a bad photo,Ask for a clearer scan or the PDF from the GST portal
+SUB-V10,rejected,company_struck_off,"MCA status Strike Off since 2026-06-12, although GST still shows Active",,Explain the company is not active at the Registrar
+SUB-V11,approved,all_checks_pass,"Bank returns 'M/S SHREE GANESH ENTERPRIS': prefix and truncation, accepted as the same name",Logged as a name variant,Welcome email
+SUB-V12,pending,wrong_document,The file in the PAN card slot is a Certificate of Incorporation,,Ask for the company's PAN card
