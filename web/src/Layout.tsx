@@ -34,7 +34,10 @@ export function RoleSwitcher({ compact }: { compact?: boolean }) {
       >
         <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-ink font-mono text-[10px] text-paper">{role.initials}</span>
         <span className="min-w-0 flex-1">
-          <span className="mono-label block !text-[10px]">Viewing as</span>
+          <span className="flex items-center gap-1.5">
+            <span className="mono-label !text-[10px]">Viewing as</span>
+            <span className="rounded-full bg-accent-soft px-1.5 font-mono text-[9px] tracking-wider text-accent uppercase">For judges</span>
+          </span>
           <span className="block truncate text-sm font-medium">{role.label}</span>
         </span>
         <svg viewBox="0 0 16 16" className="h-3.5 w-3.5 text-ink-3" fill="none" stroke="currentColor" strokeWidth="1.6">

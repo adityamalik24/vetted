@@ -154,7 +154,7 @@ export default function Landing() {
             <span className="text-[15px] font-semibold tracking-tight">Vetted</span>
           </Link>
           <nav className="hidden items-center gap-7 text-sm text-ink-2 md:flex">
-            <a href="#views" className="hover:text-ink">Views</a>
+            <a href="#views" className="hover:text-ink">Views <span className="text-ink-4">(for judges)</span></a>
             <a href="#how" className="hover:text-ink">How it works</a>
             <a href="#different" className="hover:text-ink">Principles</a>
             <a href="#try" className="hover:text-ink">Try it</a>
@@ -210,11 +210,17 @@ export default function Landing() {
       {/* views */}
       <section id="views" className="border-b border-line">
         <div className="mx-auto max-w-6xl px-8 py-24">
-          <Label className="mb-4">Try it as</Label>
+          <div className="mb-4 flex items-center gap-3">
+            <Label>Try it as</Label>
+            <span className="rounded-full border border-accent/25 bg-accent-soft px-2.5 py-0.5 font-mono text-[10px] tracking-wider text-accent uppercase">
+              For judges
+            </span>
+          </div>
           <h2 className="mb-4 max-w-2xl text-[36px] leading-tight font-medium tracking-[-0.025em]">Four people touch every onboarding.</h2>
           <p className="mb-12 max-w-2xl text-[16px] leading-relaxed text-ink-2">
             Step into any of them. Each view has its own home page, its own menu and a short guide to what to try. You can switch at any
-            time from the bottom of the sidebar.
+            time from the bottom of the sidebar. This switcher exists so you can see every side in one sitting; in a real rollout, each
+            person’s sign-in would decide which view they get.
           </p>
           <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
             {(Object.keys(ROLES) as RoleId[]).map((id) => {
