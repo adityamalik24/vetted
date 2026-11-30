@@ -98,3 +98,110 @@ body {
   background-image: radial-gradient(var(--color-line-2) 1px, transparent 1px);
   background-size: 16px 16px;
 }
+
+/* ---------------------------------------------------------------- landing effects */
+
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+/* Drifting aurora behind the hero */
+.aurora span {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(80px);
+  opacity: 0.55;
+  will-change: transform;
+}
+.aurora .a1 {
+  width: 620px;
+  height: 420px;
+  left: 8%;
+  top: -120px;
+  background: radial-gradient(closest-side, #8fb6ff, transparent);
+  animation: drift1 18s ease-in-out infinite alternate;
+}
+.aurora .a2 {
+  width: 560px;
+  height: 460px;
+  right: 4%;
+  top: -60px;
+  background: radial-gradient(closest-side, #c9b8ff, transparent);
+  animation: drift2 22s ease-in-out infinite alternate;
+}
+.aurora .a3 {
+  width: 520px;
+  height: 360px;
+  left: 35%;
+  top: 220px;
+  background: radial-gradient(closest-side, #a6e3ff, transparent);
+  opacity: 0.35;
+  animation: drift1 26s ease-in-out infinite alternate-reverse;
+}
+@keyframes drift1 {
+  to {
+    transform: translate(120px, 60px) scale(1.15);
+  }
+}
+@keyframes drift2 {
+  to {
+    transform: translate(-140px, 80px) scale(0.9);
+  }
+}
+
+/* Ink-to-blue shimmer on accented words */
+.text-shimmer {
+  background: linear-gradient(100deg, #171717 0%, #171717 35%, #005eff 50%, #6aa2ff 55%, #171717 70%, #171717 100%);
+  background-size: 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: shimmer 5s ease-in-out infinite;
+}
+@keyframes shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -50% 0;
+  }
+}
+
+/* Endless ticker */
+.marquee,
+.marquee-rev {
+  animation: marquee linear infinite;
+}
+.marquee-rev {
+  animation-direction: reverse;
+}
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+.marquee:hover,
+.marquee-rev:hover {
+  animation-play-state: paused;
+}
+
+/* Giant closing wordmark that fades into the page */
+.wordmark {
+  background: linear-gradient(180deg, #171717 0%, #171717 30%, rgba(23, 23, 23, 0.06) 92%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aurora span,
+  .text-shimmer,
+  .marquee,
+  .marquee-rev {
+    animation: none;
+  }
+}

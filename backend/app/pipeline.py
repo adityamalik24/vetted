@@ -91,6 +91,12 @@ def _docs(ctx: Ctx) -> dict[str, Path]:
 
 
 # ------------------------------------------------------------------------------------------- stage 1
+def _lc(label: str) -> str:
+    """Lower-case a document label for mid-sentence use, keeping acronyms: 'GST registration certificate', 'cancelled cheque'."""
+    first, _, rest = label.partition(" ")
+    return label if first.isupper() else (first[:1].lower() + first[1:] + (" " + rest if rest else ""))
+
+
 def stage_completeness(ctx: Ctx):
     v, b = ctx.v, ctx.b
     need_fields = {"legal name": v.get("legal_name"), "business type": v.get("constitution"), "PAN": v.get("pan"),
@@ -145,7 +151,7 @@ def stage_documents(ctx: Ctx):
         if not path.exists():
             _record(ctx, _finding(f"doc.{dtype}", 2, f"{label}: file received", "fail", outcome="pending_vendor",
                                   code="missing_documents", detail="File could not be opened",
-                                  ask=f"Your {label.lower()} did not upload correctly. Please upload it again.", doc=dtype), deps=dep)
+                                  ask=f"Your {_lc(label)} did not upload correctly. Please upload it again.", doc=dtype), deps=dep)
             continue
         cached = ctx.prior and f"doc:{dtype}" not in ctx.prior["changed"] and ctx.prior.get("reads", {}).get(dtype)
         r = cached or docreader.read(path)
@@ -156,13 +162,13 @@ def stage_documents(ctx: Ctx):
             f = _finding(f"doc.{dtype}", 2, f"{label}: readable", "fail", outcome="pending_vendor", code="document_unreadable",
                          detail=f"Too blurred to read (sharpness {r['sharpness']}). A bad photo is never a reason to reject.",
                          evidence=ev, doc=dtype,
-                         ask=f"Your {label.lower()} is too blurred to read. Please upload a clear scan"
+                         ask=f"Your {_lc(label)} is too blurred to read. Please upload a clear scan"
                              + (", or download the PDF from the GST portal." if dtype == "gst_certificate" else "."))
         elif r["type"] != dtype:
             found = DOC_LABELS[r["type"]]
             f = _finding(f"doc.{dtype}", 2, f"{label}: right document", "fail", outcome="pending_vendor", code="wrong_document",
                          detail=f"The file in the {label} slot is a {found}", evidence=ev, doc=dtype,
-                         ask=f"The file you uploaded as your {label} looks like your {found.lower()}. Please upload your {label}.")
+                         ask=f"The file you uploaded as your {label} looks like your {_lc(found)}. Please upload your {label}.")
         else:
             f = _finding(f"doc.{dtype}", 2, f"{label}: right document, readable", "pass",
                          detail=f"Recognised as a {label}; sharpness {r['sharpness']}", evidence=ev, doc=dtype)
@@ -208,7 +214,7 @@ def stage_read(ctx: Ctx):
             f = _finding(f"read.{dtype}", 3, f"{label}: IDs match the form", "fail", outcome="pending_vendor",
                          code="document_mismatch", detail=f"{', '.join(mism)} on the document differs from the form",
                          evidence=ev, doc=dtype,
-                         ask=f"The {', '.join(mism)} on your {label.lower()} does not match what you entered in the form. Please check which is correct.")
+                         ask=f"The {', '.join(mism)} on your {_lc(label)} does not match what you entered in the form. Please check which is correct.")
         else:
             note = f" ({', '.join(close)} read with 1-2 characters of OCR noise, treated as the same)" if close else ""
             f = _finding(f"read.{dtype}", 3, f"{label}: IDs match the form", "pass",
@@ -252,7 +258,8 @@ def stage_ids(ctx: Ctx):
                               detail=f"4th letter '{got}' means the PAN holder is a {PAN_HOLDER.get(got, 'different kind of holder')}; a {cons.lower()} needs '{want}'",
                               evidence=[{"label": "PAN", "value": p}, {"label": "Holder type", "value": PAN_HOLDER.get(got, got)}],
                               ask=("The PAN you entered belongs to a person, not the business. Please enter the business's own PAN and upload its PAN card."
-                                   if individual else "The PAN you entered doesn't belong to this type of business. Please enter the business's own PAN.")),
+                                   if individual else "The PAN you entered doesn't belong to this type of business. Please enter the business's own PAN."),
+                              doc="pan_card"),
                 deps=["form:vendor.pan", "form:vendor.constitution"])
     else:
         _record(ctx, _finding("ids.pan_type", 4, "PAN belongs to this kind of business", "pass",
@@ -482,6 +489,12 @@ def stage_vendor_master(ctx: Ctx):
 
 
 # ------------------------------------------------------------------------------------------- stage 8-9
+FOLLOW_ON = {
+    "pan_is_individual": {"gstin_pan_mismatch", "pan_name_mismatch", "pan_not_found"},
+    "pan_type_mismatch": {"gstin_pan_mismatch", "pan_name_mismatch", "pan_not_found"},
+}
+
+
 def decide(findings: list[dict], policy: dict, msme_type: str | None) -> dict:
     fails = [f for f in findings if f["result"] == "fail"]
 
@@ -500,8 +513,14 @@ def decide(findings: list[dict], policy: dict, msme_type: str | None) -> dict:
         status, lane, head = "pending", "vendor", vendor[0]
     else:
         status, lane, head = "approved", None, None
+    # One mistake, one question: a wrong PAN also breaks "GSTIN contains the PAN" and "PAN in the business's name".
+    # Those follow-on findings stay in the evidence, but the vendor is only asked the root question.
+    codes = {f["code"] for f in vendor}
+    hidden = set().union(*(FOLLOW_ON.get(c, set()) for c in codes))
     asks, seen = [], set()
     for f in vendor:
+        if f["code"] in hidden:
+            continue
         items = f.get("asks") or ([{"ask": f["ask"], "doc": f.get("doc")}] if f["ask"] else [])
         for it in items:
             if it["ask"] not in seen:

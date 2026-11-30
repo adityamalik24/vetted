@@ -57,3 +57,21 @@ def test_resubmission_reuses_unchanged_checks():
 def test_45_day_rule_covers_only_micro_and_small(msme_type, days):
     d = pipeline.decide([], registry.policy(), msme_type)
     assert d["status"] == "approved" and d["payment_terms_days"] == days
+
+
+def test_one_mistake_gets_one_question():
+    # V08 typed a director's personal PAN. That also breaks "GSTIN contains the PAN" and "PAN in the business's name",
+    # but the vendor should get a single question about the PAN, with a slot to upload the right PAN card.
+    _, res = _run("submissions/V08")
+    asks = res["decision"]["vendor_asks"]
+    assert [a["code"] for a in asks] == ["pan_is_individual"]
+    assert asks[0]["doc"] == "pan_card"
+    assert len(res["decision"]["reasons"]) >= 2  # the follow-on findings are still recorded as evidence
+
+
+def test_document_names_keep_their_acronyms():
+    assert pipeline._lc("GST registration certificate") == "GST registration certificate"
+    assert pipeline._lc("PAN card") == "PAN card"
+    assert pipeline._lc("Cancelled cheque") == "cancelled cheque"
+    _, res = _run("submissions/V09")
+    assert "Your GST registration certificate is too blurred" in res["decision"]["vendor_asks"][0]["ask"]
