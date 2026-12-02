@@ -72,6 +72,23 @@ def mask(value: str, keep: int = 4) -> str:
     return "•" * (len(v) - len(shown)) + shown
 
 
+ACCOUNT_RE = re.compile(r"^[0-9]{9,18}$")
+
+
+def well_formed(kind: str, value: str | None) -> bool:
+    """Whether an OCR read is even a possible value of its kind (a GSTIN with a valid check digit, a PAN of the right
+    shape...). A read that isn't is OCR noise, not evidence that the document says something else."""
+    if not value:
+        return False
+    v = value.strip().upper()
+    if kind == "gstin":
+        return not gstin_problems(v)
+    pattern = {"pan": PAN_RE, "ifsc": IFSC_RE, "msme_number": MSME_RE, "account_number": ACCOUNT_RE}.get(kind)
+    if kind == "cin":
+        return bool(CIN_RE.match(v) or LLPIN_RE.match(v))
+    return bool(pattern.match(v)) if pattern else True
+
+
 def compare_read(read: str | None, typed: str | None) -> str:
     """How an OCR read of an ID relates to what the vendor typed.
     match: identical once look-alike characters are folded

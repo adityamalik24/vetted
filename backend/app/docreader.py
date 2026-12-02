@@ -129,6 +129,27 @@ def extract(doc_type: str | None, text: str) -> dict:
     return f
 
 
+def _clean_reads(fields: dict) -> bool:
+    from .ids import well_formed
+    return all(well_formed(k, v) for k, v in fields.items() if v and k != "legal_name" and k in ID_FIELDS)
+
+
+ID_FIELDS = {"gstin", "pan", "cin", "msme_number", "ifsc", "account_number"}
+
+
+def merge_reads(first: dict, second: dict) -> dict:
+    """Two OCR passes over one document: per field, the read that is a well-formed ID wins, then any read at all."""
+    from .ids import well_formed
+    out = {}
+    for k in set(first) | set(second):
+        a, b = first.get(k), second.get(k)
+        if k in ID_FIELDS and not well_formed(k, a) and well_formed(k, b):
+            out[k] = b
+        else:
+            out[k] = a or b
+    return out
+
+
 def read(path: Path) -> dict:
     """Returns {sha, sharpness, readable, text, type, fields, edit_signal, cached}."""
     path = Path(path)
@@ -153,15 +174,14 @@ def _read_fresh(path: Path, key: str) -> dict:
     text = pytesseract.image_to_string(im, timeout=OCR_TIMEOUT)
     doc_type = classify(text)
     fields = extract(doc_type, text)
-    if sharp >= SHARPNESS_MIN and (doc_type is None or not all(fields.values())):
-        # Second pass for phone photos: greyscale with stretched contrast.
+    if sharp >= SHARPNESS_MIN and (doc_type is None or not all(fields.values()) or not _clean_reads(fields)):
+        # Second pass (greyscale, stretched contrast): for phone photos, and for an ID that came out malformed
         text2 = pytesseract.image_to_string(ImageOps.autocontrast(im.convert("L")), timeout=OCR_TIMEOUT)
         type2 = classify(text2)
         if doc_type is None and type2:
             doc_type, text, fields = type2, text2, extract(type2, text2)
         elif type2 == doc_type:
-            more = extract(type2, text2)
-            fields = {k: fields.get(k) or more.get(k) for k in set(fields) | set(more)}
+            fields = merge_reads(fields, extract(type2, text2))
     out = {
         "sha": key,
         "sharpness": round(sharp),

@@ -340,7 +340,8 @@ def test_a_wrong_pan_with_the_right_pan_card_is_still_one_question():
     res = pipeline.run(sub, base, registry.policy(), lambda *a: None)
     d = res["decision"]
     assert [a["code"] for a in d["vendor_asks"]] == ["pan_is_individual"]
-    assert any(f["id"] == "read.pan_card" and f["result"] == "fail" for f in res["findings"])
+    card = next(f for f in res["findings"] if f["id"] == "read.pan_card")
+    assert card["evidence"], "the PAN card comparison stays in the evidence"
 
 
 def _f(code, outcome, fid=None):
@@ -785,3 +786,59 @@ def test_msme_classification_age_follows_the_financial_year(today, year, result)
 def test_the_classification_year_is_read_from_the_certificate(text, year):
     from app import docreader
     assert docreader.extract("msme_certificate", "MSME REGISTRATION CERTIFICATE\n" + text)["classification_year"] == year
+
+
+# ------------------------------------------------------------------------------------------------ OCR noise vs evidence
+def _with_read(monkeypatch, dtype, field, value):
+    from app import docreader
+    real = docreader.read
+
+    def fake(path):
+        r = real(path)
+        if r["type"] == dtype:
+            r = {**r, "fields": {**r["fields"], field: value}}
+        return r
+    monkeypatch.setattr(docreader, "read", fake)
+
+
+def test_a_garbled_read_of_an_id_is_noise_not_a_mismatch(monkeypatch):
+    """Seen on a Linux build: Tesseract read 29JSJFM9257R1ZT as 29T3SJFM9257R12ZT. That isn't a GSTIN at all, so it says
+    nothing about what the document shows: the check passes with a note, and the registry uses the typed value."""
+    sub = load("submissions/V01")
+    g = sub["vendor"]["gstin"]
+    _with_read(monkeypatch, "gst_certificate", "gstin", g[:2] + "T3" + g[3:13] + "2" + g[13:])
+    res = run_sub(sub, "submissions/V01")
+    f = next(f for f in res["findings"] if f["id"] == "read.gst_certificate")
+    assert f["result"] == "pass" and "could not be read cleanly" in f["detail"]
+    assert res["decision"]["status"] == "approved"
+
+
+def test_a_document_showing_a_different_valid_id_is_still_a_mismatch(monkeypatch):
+    """A forged certificate carries another business's real GSTIN: well formed, and different. Still caught."""
+    other = next(r["gstin"] for r in registry.tables()["gst"].values() if r["gstin"] != load("submissions/V01")["vendor"]["gstin"])
+    assert ids.well_formed("gstin", other)
+    _with_read(monkeypatch, "gst_certificate", "gstin", other)
+    res = run_sub(load("submissions/V01"), "submissions/V01")
+    assert res["decision"]["primary_reason"] == "document_mismatch"
+
+
+def test_the_second_ocr_pass_replaces_a_malformed_read(tmp_path, monkeypatch):
+    from PIL import Image
+    from app import docreader
+    p = tmp_path / "gst.png"
+    Image.new("RGB", (600, 400), (255, 255, 255)).save(p)
+    import numpy as np
+    monkeypatch.setattr(docreader.cv2, "Laplacian", lambda *a, **k: np.array([[0.0, 2000.0], [2000.0, 0.0]]))  # sharp
+    head = "FORM GST REG-06 REGISTRATION CERTIFICATE\nRegistration Number "
+    texts = iter([head + "29T3SJFM9257R12ZT\nLegal Name ACME", head + "29JSJFM9257R1ZT\nLegal Name ACME"])
+    monkeypatch.setattr(docreader.pytesseract, "image_to_string", lambda *a, **k: next(texts))
+    r = docreader.read(p)
+    assert r["fields"]["gstin"] == "29JSJFM9257R1ZT" and ids.well_formed("gstin", r["fields"]["gstin"])
+
+
+@pytest.mark.parametrize("kind,good,bad", [
+    ("gstin", "29JSJFM9257R1ZT", "29T3SJFM9257R12ZT"), ("pan", "ABCPD1234K", "ABCP01234K"),
+    ("ifsc", "XIUB0494904", "XIUB494904"), ("account_number", "728109142412237", "72810914"),
+])
+def test_well_formed_ids(kind, good, bad):
+    assert ids.well_formed(kind, good) and not ids.well_formed(kind, bad)

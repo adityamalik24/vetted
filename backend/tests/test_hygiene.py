@@ -14,7 +14,7 @@ import subprocess
 import pytest
 from fastapi.routing import APIRoute
 
-from app import docreader, pipeline, service
+from app import docreader, ids, pipeline, service
 from app.config import OCR_CACHE, REPO_DIR
 from app.main import app
 from support import FIRST, INDEX, ROUTINE, csv_rows
@@ -69,6 +69,8 @@ def test_ocr_cache_agrees_with_the_current_parsers():
         assert docreader.classify(r["text"]) == r["type"], key
         fresh = docreader.extract(r["type"], r["text"])
         for k, val in fresh.items():
+            if val and k in docreader.ID_FIELDS and not ids.well_formed(k, val):
+                continue  # a malformed first-pass read may have been replaced by the second pass's well-formed one
             assert val is None or r["fields"].get(k) == val, (key, k, val, r["fields"].get(k))
         assert r["readable"] == (r["sharpness"] >= docreader.SHARPNESS_MIN and r["type"] is not None)
 

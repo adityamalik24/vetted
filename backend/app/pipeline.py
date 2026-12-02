@@ -19,7 +19,7 @@ from typing import Callable
 from . import docreader, registry
 from .docreader import DOC_LABELS
 from .ids import (CIN_RE, GST_STATE_CODES, IFSC_RE, LLPIN_RE, MSME_RE, PAN_HOLDER, PAN_RE,
-                  compare_read, gstin_problems, mask)
+                  compare_read, gstin_problems, mask, well_formed)
 from .namematch import compare, proprietor_and_trade
 
 STAGES = [
@@ -261,13 +261,16 @@ def stage_read(ctx: Ctx):
             if not typed:
                 continue
             res = compare_read(val, typed)
+            if val and res == "mismatch" and not well_formed(k, val):
+                res = "unclear"  # not even a valid ID: OCR noise, not evidence the document says something else
             shown = mask(typed) if k == "account_number" else typed
-            ev.append({"label": name, "value": f"form {shown} · document {'(not found)' if not val else ('same' if res == 'match' else val)}",
-                       "status": res})
+            doc_says = "(not found)" if not val else "same" if res == "match" else "read unclearly" if res == "unclear" else val
+            ev.append({"label": name, "value": f"form {shown} · document {doc_says}", "status": res})
             if res == "mismatch":
                 mism.append(name)
             elif res == "close":
                 close.append(name)
+        unclear = [e["label"] for e in ev if e["status"] == "unclear"]
         if mism:
             f = _finding(f"read.{dtype}", 3, f"{label}: IDs match the form", "fail", outcome="pending_vendor",
                          code="document_mismatch", detail=f"{', '.join(mism)} on the document differs from the form",
@@ -275,6 +278,9 @@ def stage_read(ctx: Ctx):
                          ask=f"The {', '.join(mism)} on your {_lc(label)} does not match what you entered in the form. Please check which is correct.")
         else:
             note = f" ({', '.join(close)} read with 1-2 characters of OCR noise, treated as the same)" if close else ""
+            if unclear:
+                note += (f" ({', '.join(unclear)} could not be read cleanly on the document; the registry checks use the"
+                         " value typed in the form)")
             f = _finding(f"read.{dtype}", 3, f"{label}: IDs match the form", "pass",
                          detail=("IDs read from the document match the form" if ev else "No IDs to compare on this document") + note,
                          evidence=ev, doc=dtype)
