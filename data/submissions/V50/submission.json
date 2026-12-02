@@ -1,0 +1,60 @@
+{
+  "submission_id": "SUB-V50",
+  "version": 1,
+  "submitted_at": "2026-11-21T11:21:00+05:30",
+  "buyer": "Halcyon Retail Private Limited",
+  "vendor": {
+    "legal_name": "Gurpreet Singh (Prop. Anand Corrugators)",
+    "trade_name": "Anand Corrugators",
+    "constitution": "Proprietorship",
+    "pan": "UNFPS4276M",
+    "gstin": "03UNFPS4276M1Z0",
+    "cin": null,
+    "llpin": null,
+    "msme_declared": true,
+    "msme_number": "MSME-PB-00-5651557",
+    "registered_address": {
+      "line1": "B-34, Focal Point Phase V",
+      "city": "Ludhiana",
+      "state": "Punjab",
+      "pincode": "141003"
+    },
+    "goods_or_services": "Corrugated cartons for store deliveries"
+  },
+  "contact": {
+    "name": "Gurpreet Singh",
+    "designation": "Proprietor",
+    "email": "accounts@anandcorrugators.example",
+    "phone": "+91-00000-71828"
+  },
+  "bank": {
+    "account_holder_name": "Anand Corrugators",
+    "account_number": "644788717353868",
+    "ifsc": "XKMB0475199",
+    "bank_name": "Konkan Mercantile Bank",
+    "branch": "Ludhiana Focal Point",
+    "account_type": "Current"
+  },
+  "declarations": {
+    "related_party_with_buyer": false,
+    "information_is_true": true
+  },
+  "documents": [
+    {
+      "type": "gst_certificate",
+      "file": "documents/gst_certificate.png"
+    },
+    {
+      "type": "pan_card",
+      "file": "documents/pan_card.png"
+    },
+    {
+      "type": "cancelled_cheque",
+      "file": "documents/cancelled_cheque.png"
+    },
+    {
+      "type": "msme_certificate",
+      "file": "documents/msme_certificate.png"
+    }
+  ]
+}

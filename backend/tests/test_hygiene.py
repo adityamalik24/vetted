@@ -120,7 +120,7 @@ def test_readme_numbers_match_the_data():
     assert f"all {len(INDEX)} against the answer key" in readme
     assert f"{len(ROUTINE)} routine clean submissions" in readme
     assert f"vendor master of {len(csv_rows('company/vendor_master.csv'))} rows" in readme
-    assert len(FIRST) == 47
+    assert len(FIRST) == 62
 
 
 def test_video_assets_the_landing_page_needs_exist():
@@ -134,6 +134,11 @@ def test_docker_image_ships_what_the_app_reads():
     for needed in ("COPY backend/app", "COPY data", "tesseract-ocr", "VETTED_DATA_DIR", "npm run build",
                    "python -m app.prewarm", "VETTED_OCR_SEED"):
         assert needed in df, needed
+    # the build also computes the Accuracy page's evaluation, next to the OCR seed that startup reads it from
+    import inspect
+    from app import evaluation, prewarm
+    assert "evaluation._save(r)" in inspect.getsource(prewarm.main)
+    assert 'OCR_SEED.parent / "evaluation.json"' in inspect.getsource(evaluation.startup)
 
 
 def test_readme_reuse_example_is_true():

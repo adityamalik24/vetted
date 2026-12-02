@@ -216,6 +216,41 @@ def fix_view(token: str) -> dict | None:
 
 UPLOAD_TYPES = {".pdf", ".png", ".jpg", ".jpeg"}
 UPLOAD_MAX_BYTES = 10 * 1024 * 1024
+UPLOAD_MAX_FILES = 6           # one per document slot
+UPLOAD_MAX_PIXELS = 40_000_000  # a 10 MB file can still decode to a huge image; a phone photo is ~12 MP
+UPLOAD_MAX_PAGE_PT = 3500      # PDF page side in points (A0 is 2384 x 3370)
+MAGIC = {".pdf": (b"%PDF-",), ".png": (b"\x89PNG\r\n\x1a\n",), ".jpg": (b"\xff\xd8\xff",), ".jpeg": (b"\xff\xd8\xff",)}
+
+
+def upload_problem(fname: str, data: bytes) -> str | None:
+    """Why an uploaded file can't be accepted, or None. The name's extension, the file's first bytes and the
+    file itself must all agree that it is a PDF, PNG or JPEG that opens, and it must be a sensible size."""
+    ext = Path(fname).suffix.lower()
+    if ext not in UPLOAD_TYPES:
+        return "Please upload a PDF, JPG or PNG file."
+    if not data or len(data) > UPLOAD_MAX_BYTES:
+        return "Files must be between 1 byte and 10 MB."
+    if not data.startswith(MAGIC[ext]):
+        return f"{Path(fname).name} isn't a real {ext[1:].upper()} file. Please upload the document itself."
+    try:
+        if ext == ".pdf":
+            import pymupdf
+            with pymupdf.open(stream=data, filetype="pdf") as doc:
+                if doc.page_count < 1 or doc.needs_pass:
+                    return f"{Path(fname).name} has no readable pages (or is password-protected)."
+                r = doc[0].rect
+                if max(r.width, r.height) > UPLOAD_MAX_PAGE_PT:
+                    return f"{Path(fname).name} has an unusually large page. Please upload a normal A4 scan."
+        else:
+            from io import BytesIO
+            from PIL import Image
+            with Image.open(BytesIO(data)) as im:
+                if im.width * im.height > UPLOAD_MAX_PIXELS:
+                    return f"{Path(fname).name} is too large an image. Please upload a smaller scan or photo."
+                im.verify()
+    except Exception:
+        return f"{Path(fname).name} could not be opened. It may be damaged; please upload it again."
+    return None
 EDITABLE_FIELDS = {"vendor.legal_name", "vendor.trade_name", "vendor.pan", "vendor.gstin", "vendor.cin", "vendor.llpin",
                    "vendor.msme_number", "bank.account_holder_name", "bank.account_number", "bank.ifsc"}
 
@@ -226,13 +261,14 @@ def submit_fix(token: str, files: dict[str, tuple[str, bytes]], use_sample: bool
         raise ValueError("This link has already been used or does not exist.")
     # The fix link is the one public surface: accept only known document slots, real document files and known fields.
     from .docreader import DOC_LABELS
+    if len(files) > UPLOAD_MAX_FILES:
+        raise ValueError(f"Please send at most {UPLOAD_MAX_FILES} files.")
     for dtype, (fname, data) in files.items():
         if dtype not in DOC_LABELS:
             raise ValueError(f"Unknown document type: {dtype}")
-        if Path(fname).suffix.lower() not in UPLOAD_TYPES:
-            raise ValueError("Please upload a PDF, JPG or PNG file.")
-        if not data or len(data) > UPLOAD_MAX_BYTES:
-            raise ValueError("Files must be between 1 byte and 10 MB.")
+        problem = upload_problem(fname, data)
+        if problem:
+            raise ValueError(problem)
     for path in (fields or {}):
         if path not in EDITABLE_FIELDS:
             raise ValueError(f"Unknown field: {path}")
@@ -272,12 +308,19 @@ def submit_fix(token: str, files: dict[str, tuple[str, bytes]], use_sample: bool
 
 # ------------------------------------------------------------------------------------------ reviews
 ACTORS = {"analyst": "Procurement analyst", "lead": "Finance lead"}
+# A person deciding against, or instead of, the rules writes down why. Confirming someone else's proposal needs no
+# new reason: the proposer's is already on the case.
+NEEDS_REASON = {"propose_approve", "propose_reject", "decline"}
+MIN_REASON = 10
 
 
 def review(case_id: str, action: str, actor: str, note: str = "") -> dict:
     case = store.row("SELECT * FROM cases WHERE id=?", case_id)
     if not case:
         raise ValueError("No such case")
+    note = (note or "").strip()
+    if action in NEEDS_REASON and len(note) < MIN_REASON:
+        raise ValueError(f"Write the reason for this decision (at least {MIN_REASON} characters). It is saved with the case.")
     last = store.row("SELECT * FROM reviews WHERE case_id=? ORDER BY id DESC LIMIT 1", case_id)
     state = case["review_state"]
     new_status, new_state = case["status"], state

@@ -1,0 +1,64 @@
+{
+  "submission_id": "SUB-V55",
+  "version": 1,
+  "submitted_at": "2026-11-27T15:32:00+05:30",
+  "buyer": "Halcyon Retail Private Limited",
+  "vendor": {
+    "legal_name": "Nilgiri Fresh Produce Private Limited",
+    "trade_name": "Nilgiri Fresh Produce",
+    "constitution": "Private Limited Company",
+    "pan": "CVVCN3396B",
+    "gstin": "33CVVCN3396B1ZZ",
+    "cin": "U01131TN2017PTC102115",
+    "llpin": null,
+    "msme_declared": true,
+    "msme_number": "MSME-TN-00-7233947",
+    "registered_address": {
+      "line1": "SF 22, Kurichi Industrial Estate",
+      "city": "Coimbatore",
+      "state": "Tamil Nadu",
+      "pincode": "641021"
+    },
+    "goods_or_services": "Fruit and vegetables for the fresh aisle"
+  },
+  "contact": {
+    "name": "Senthil Kumar",
+    "designation": "Director",
+    "email": "accounts@nilgirifreshproduce.example",
+    "phone": "+91-00000-97967"
+  },
+  "bank": {
+    "account_holder_name": "Nilgiri Fresh Produce Pvt Ltd",
+    "account_number": "581858168562233",
+    "ifsc": "XDSB0515144",
+    "bank_name": "Deccan Sahakari Bank",
+    "branch": "Coimbatore Kurichi",
+    "account_type": "Current"
+  },
+  "declarations": {
+    "related_party_with_buyer": false,
+    "information_is_true": true
+  },
+  "documents": [
+    {
+      "type": "gst_certificate",
+      "file": "documents/gst_certificate.png"
+    },
+    {
+      "type": "pan_card",
+      "file": "documents/pan_card.png"
+    },
+    {
+      "type": "incorporation_certificate",
+      "file": "documents/incorporation_certificate.png"
+    },
+    {
+      "type": "cancelled_cheque",
+      "file": "documents/cancelled_cheque.png"
+    },
+    {
+      "type": "msme_certificate",
+      "file": "documents/msme_certificate.png"
+    }
+  ]
+}

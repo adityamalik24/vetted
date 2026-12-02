@@ -115,6 +115,9 @@ def extract(doc_type: str | None, text: str) -> dict:
         f["msme_number"] = m.group(0) if m else None
         m = re.search(r"TYPE OF ENTERPRISE\s+(MICRO|SMALL|MEDIUM)", t)
         f["enterprise_type"] = m.group(1).title() if m else None
+        # the financial year the classification is for, e.g. "Small (2025-26)"; it is renewed every year
+        m = re.search(r"TYPE OF ENTERPRISE\s+(?:MICRO|SMALL|MEDIUM)\s*\(\s*(20\d{2})\s*[-\u2013]\s*(\d{2})\s*\)", t)
+        f["classification_year"] = f"{m.group(1)}-{m.group(2)}" if m else None
     elif doc_type == "cancelled_cheque":
         f["ifsc"] = _after(r"IFSC", t, r"[A-Z0-9]{11}")
         runs = re.findall(r"\b[0-9]{9,18}\b", t)

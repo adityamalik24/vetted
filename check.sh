@@ -42,7 +42,7 @@ browser() {
   local pid=$!
   trap "kill $pid 2>/dev/null; rm -rf '$state'" RETURN
   for _ in $(seq 1 240); do
-    curl -sf "http://localhost:$PORT/api/metrics" | grep -q '"cases":40' && break
+    curl -sf "http://localhost:$PORT/api/metrics" | grep -q '"cases":55' && break
     sleep 0.5
   done
   (cd web && BASE="http://localhost:$PORT" node e2e/check.mjs)

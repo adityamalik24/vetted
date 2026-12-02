@@ -146,6 +146,11 @@ export default function CaseView() {
                 ))}
               </div>
             )}
+            {!running && run?.decision && (
+              <Button variant="secondary" onClick={() => nav(`/cases/${id}/memo`)}>
+                Decision memo
+              </Button>
+            )}
             {c.source === 'sample' && roleId === 'analyst' && (
               <Button variant="secondary" onClick={rerun} disabled={running}>
                 Run again
@@ -444,10 +449,12 @@ function DecisionPanel({ d, decision, version, onChange, nav }: { d: CaseDetail;
   const actor = picked && picked.role === role.id ? picked.actor : role.id === 'lead' ? 'lead' : 'analyst'
   const setActor = (a: string) => setPicked({ role: role.id, actor: a })
   const [err, setErr] = useState<string | null>(null)
+  const [note, setNote] = useState('')
   const act = async (action: string) => {
     setErr(null)
     try {
-      await api.review(c.id, action, actor)
+      await api.review(c.id, action, actor, note.trim())
+      setNote('')
       onChange()
     } catch (e: any) {
       setErr(e.message)
@@ -469,6 +476,9 @@ function DecisionPanel({ d, decision, version, onChange, nav }: { d: CaseDetail;
   const reviewing =
     role.canAct && latest && (c.review_state === 'awaiting_owner' || c.review_state?.startsWith('proposed') || c.review_state === 'awaiting_checker')
   const readOnlyNote = !role.canAct && latest && c.review_state && c.review_state !== 'confirmed'
+  // proposing or sending back is a judgement call: it needs a written reason (the server enforces the same rule)
+  const hasReason = note.trim().length >= MIN_REASON
+  const proposal = c.review_state?.startsWith('proposed') ? d.reviews.at(-1) : undefined
 
   return (
     <Card className={cx('rise mb-8 overflow-hidden border', tone)}>
@@ -514,7 +524,7 @@ function DecisionPanel({ d, decision, version, onChange, nav }: { d: CaseDetail;
           </div>
         )}
         {(decision.lane === 'internal' || status === 'rejected') && decision.owner_question && (
-          <div className="text-sm">
+          <div className="mt-4 text-sm first:mt-0">
             <Label className="mb-1.5">Question for {decision.owner ?? 'Compliance'}</Label>
             <p className="text-[15px] leading-relaxed">{decision.owner_question}</p>
           </div>
@@ -539,6 +549,23 @@ function DecisionPanel({ d, decision, version, onChange, nav }: { d: CaseDetail;
       )}
       {reviewing && (
         <div className="flex flex-wrap items-center gap-3 border-t border-line px-6 py-4">
+          {proposal?.note && (
+            <div className="w-full rounded-md bg-bone px-3 py-2 text-[13px] text-ink-2">
+              <span className="mono-label mr-2">Reason given by {labelOf(proposal.actor)}</span>“{proposal.note}”
+            </div>
+          )}
+          <label className="w-full">
+            <span className="mono-label mb-1 block">
+              Reason {c.review_state === 'awaiting_owner' ? '(required)' : '(required to send back)'} · saved with the case
+            </span>
+            <textarea
+              value={note}
+              onChange={(e) => setNote(e.target.value)}
+              rows={2}
+              placeholder={c.review_state === 'awaiting_owner' ? 'Why approve or reject? For example: called the vendor on the number on file…' : 'Why send it back?'}
+              className="w-full resize-none rounded-md border border-line-2 bg-paper px-3 py-2 text-sm outline-none focus:border-accent"
+            />
+          </label>
           <div className="flex gap-1 rounded-md bg-bone p-0.5">
             {ACTORS.map((a) => (
               <button
@@ -553,10 +580,12 @@ function DecisionPanel({ d, decision, version, onChange, nav }: { d: CaseDetail;
           <div className="flex-1" />
           {c.review_state === 'awaiting_owner' && (
             <>
-              <Button variant="danger" onClick={() => act('propose_reject')}>
+              <Button variant="danger" disabled={!hasReason} onClick={() => act('propose_reject')}>
                 Propose reject
               </Button>
-              <Button onClick={() => act('propose_approve')}>Propose approve</Button>
+              <Button disabled={!hasReason} onClick={() => act('propose_approve')}>
+                Propose approve
+              </Button>
             </>
           )}
           {c.review_state?.startsWith('proposed') && (
@@ -564,7 +593,7 @@ function DecisionPanel({ d, decision, version, onChange, nav }: { d: CaseDetail;
               <span className="text-xs text-ink-3">
                 {c.review_state === 'proposed_approve' ? 'Approval' : 'Rejection'} proposed by {labelOf(d.reviews.at(-1)?.actor)} — a different person must confirm
               </span>
-              <Button variant="secondary" onClick={() => act('decline')}>
+              <Button variant="secondary" disabled={!hasReason} onClick={() => act('decline')}>
                 Send back
               </Button>
               <Button onClick={() => act('confirm')}>Confirm</Button>
@@ -572,7 +601,7 @@ function DecisionPanel({ d, decision, version, onChange, nav }: { d: CaseDetail;
           )}
           {c.review_state === 'awaiting_checker' && (
             <>
-              <Button variant="secondary" onClick={() => act('decline')}>
+              <Button variant="secondary" disabled={!hasReason} onClick={() => act('decline')}>
                 Send back to review
               </Button>
               <Button variant="danger" onClick={() => act('confirm')}>
@@ -587,6 +616,7 @@ function DecisionPanel({ d, decision, version, onChange, nav }: { d: CaseDetail;
   )
 }
 
+const MIN_REASON = 10
 const labelOf = (id?: string) => ACTORS.find((a) => a.id === id)?.label ?? id ?? 'someone'
 
 function Fact({ k, v }: { k: string; v: string }) {

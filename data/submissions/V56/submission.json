@@ -1,0 +1,60 @@
+{
+  "submission_id": "SUB-V56",
+  "version": 1,
+  "submitted_at": "2026-11-22T09:48:00+05:30",
+  "buyer": "Halcyon Retail Private Limited",
+  "vendor": {
+    "legal_name": "Harish Menon (Prop. Malabar Pest Control)",
+    "trade_name": "Malabar Pest Control",
+    "constitution": "Proprietorship",
+    "pan": "FREPM3467E",
+    "gstin": "32FREPM3467E1ZV",
+    "cin": null,
+    "llpin": null,
+    "msme_declared": true,
+    "msme_number": "MSME-KL-00-2494049",
+    "registered_address": {
+      "line1": "Mavoor Road, near KSRTC stand",
+      "city": "Kozhikode",
+      "state": "Kerala",
+      "pincode": "673001"
+    },
+    "goods_or_services": "Pest control for stores and warehouses"
+  },
+  "contact": {
+    "name": "Harish Menon",
+    "designation": "Proprietor",
+    "email": "accounts@malabarpestcontrol.example",
+    "phone": "+91-00000-21908"
+  },
+  "bank": {
+    "account_holder_name": "Harish Menon",
+    "account_number": "411631776083479",
+    "ifsc": "XKMB0431762",
+    "bank_name": "Konkan Mercantile Bank",
+    "branch": "Kozhikode Mavoor Road",
+    "account_type": "Savings"
+  },
+  "declarations": {
+    "related_party_with_buyer": false,
+    "information_is_true": true
+  },
+  "documents": [
+    {
+      "type": "gst_certificate",
+      "file": "documents/gst_certificate.png"
+    },
+    {
+      "type": "pan_card",
+      "file": "documents/pan_card.png"
+    },
+    {
+      "type": "cancelled_cheque",
+      "file": "documents/cancelled_cheque.png"
+    },
+    {
+      "type": "msme_certificate",
+      "file": "documents/msme_certificate.png"
+    }
+  ]
+}

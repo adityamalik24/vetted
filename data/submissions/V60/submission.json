@@ -1,0 +1,60 @@
+{
+  "submission_id": "SUB-V60",
+  "version": 1,
+  "submitted_at": "2026-11-21T09:10:00+05:30",
+  "buyer": "Halcyon Retail Private Limited",
+  "vendor": {
+    "legal_name": "Rekha Das (Prop. Sundarban Honey House)",
+    "trade_name": "Sundarban Honey House",
+    "constitution": "Proprietorship",
+    "pan": "WVJPD9525I",
+    "gstin": "19WVJPD9525I1ZM",
+    "cin": null,
+    "llpin": null,
+    "msme_declared": true,
+    "msme_number": "MSME-WB-00-8190587",
+    "registered_address": {
+      "line1": "22, G.T. Road, Salkia",
+      "city": "Howrah",
+      "state": "West Bengal",
+      "pincode": "711101"
+    },
+    "goods_or_services": "Honey and jaggery for the grocery aisle"
+  },
+  "contact": {
+    "name": "Rekha Das",
+    "designation": "Proprietor",
+    "email": "accounts@sundarbanhoneyhouse.example",
+    "phone": "+91-00000-26099"
+  },
+  "bank": {
+    "account_holder_name": "Sundarban Honey House",
+    "account_number": "28006817867630",
+    "ifsc": "XDSB0566228",
+    "bank_name": "Deccan Sahakari Bank",
+    "branch": "Howrah Salkia",
+    "account_type": "Current"
+  },
+  "declarations": {
+    "related_party_with_buyer": false,
+    "information_is_true": true
+  },
+  "documents": [
+    {
+      "type": "gst_certificate",
+      "file": "documents/gst_certificate.png"
+    },
+    {
+      "type": "pan_card",
+      "file": "documents/pan_card.jpg"
+    },
+    {
+      "type": "cancelled_cheque",
+      "file": "documents/cancelled_cheque.jpg"
+    },
+    {
+      "type": "msme_certificate",
+      "file": "documents/msme_certificate.png"
+    }
+  ]
+}

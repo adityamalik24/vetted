@@ -1,0 +1,64 @@
+{
+  "submission_id": "SUB-V51",
+  "version": 1,
+  "submitted_at": "2026-11-25T09:02:00+05:30",
+  "buyer": "Halcyon Retail Private Limited",
+  "vendor": {
+    "legal_name": "Annapurna Bakery Supplies Private Limited",
+    "trade_name": "Annapurna Bakery Supplies",
+    "constitution": "Private Limited Company",
+    "pan": "IBXCA9398P",
+    "gstin": "27IBXCA9398P1ZV",
+    "cin": "U10712MH2016PTC294522",
+    "llpin": null,
+    "msme_declared": true,
+    "msme_number": "MSME-MH-00-7825885",
+    "registered_address": {
+      "line1": "S. No. 41, Bhosari MIDC",
+      "city": "Pune",
+      "state": "Maharashtra",
+      "pincode": "411026"
+    },
+    "goods_or_services": "Bread, buns and bakery inputs"
+  },
+  "contact": {
+    "name": "Sachin Kulkarni",
+    "designation": "Director",
+    "email": "accounts@annapurnabakerysupplies.example",
+    "phone": "+91-00000-81320"
+  },
+  "bank": {
+    "account_holder_name": "Annapurna Bakery Supplies Pvt Ltd",
+    "account_number": "935227823222499",
+    "ifsc": "XDSB0262917",
+    "bank_name": "Deccan Sahakari Bank",
+    "branch": "Pune Bhosari",
+    "account_type": "Current"
+  },
+  "declarations": {
+    "related_party_with_buyer": false,
+    "information_is_true": true
+  },
+  "documents": [
+    {
+      "type": "gst_certificate",
+      "file": "documents/gst_certificate.png"
+    },
+    {
+      "type": "pan_card",
+      "file": "documents/pan_card.png"
+    },
+    {
+      "type": "incorporation_certificate",
+      "file": "documents/incorporation_certificate.png"
+    },
+    {
+      "type": "cancelled_cheque",
+      "file": "documents/cancelled_cheque.png"
+    },
+    {
+      "type": "msme_certificate",
+      "file": "documents/msme_certificate.png"
+    }
+  ]
+}

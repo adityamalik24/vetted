@@ -17,6 +17,7 @@ const PAGES: { to: string; label: string; hint: string; role: RoleId }[] = [
   { to: '/review', label: 'Review queue', hint: 'Cases waiting for a person', role: 'analyst' },
   { to: '/vendors', label: 'Vendor master', hint: 'Halcyon’s supplier list', role: 'analyst' },
   { to: '/insights', label: 'Insights', hint: 'Outcomes, risk caught, hours saved', role: 'exec' },
+  { to: '/accuracy', label: 'Accuracy', hint: 'Every decision against the answer key', role: 'analyst' },
   { to: '/portal', label: 'Supplier portal', hint: 'What vendors see', role: 'vendor' },
   { to: '/', label: 'Home', hint: 'The landing page', role: 'analyst' },
 ]

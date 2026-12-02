@@ -1,0 +1,60 @@
+{
+  "submission_id": "SUB-V57",
+  "version": 1,
+  "submitted_at": "2026-11-23T11:45:00+05:30",
+  "buyer": "Halcyon Retail Private Limited",
+  "vendor": {
+    "legal_name": "Saffron Print Solutions Private Limited",
+    "trade_name": "Saffron Print Solutions",
+    "constitution": "Private Limited Company",
+    "pan": "KLLCS5833A",
+    "gstin": "09KLLCS5833A1ZF",
+    "cin": "U18112UP2014PTC188511",
+    "llpin": null,
+    "msme_declared": false,
+    "msme_number": null,
+    "registered_address": {
+      "line1": "C-56, Sector 63",
+      "city": "Noida",
+      "state": "Uttar Pradesh",
+      "pincode": "201301"
+    },
+    "goods_or_services": "Shelf labels, price tags and in-store posters"
+  },
+  "contact": {
+    "name": "Abhishek Verma",
+    "designation": "Director",
+    "email": "accounts@saffronprintsolutions.example",
+    "phone": "+91-00000-49202"
+  },
+  "bank": {
+    "account_holder_name": "Saffron Print Solutions Pvt Ltd",
+    "account_number": "920581167835150",
+    "ifsc": "XIUB0188595",
+    "bank_name": "Indraprastha Urban Bank",
+    "branch": "Noida Sector 63",
+    "account_type": "Current"
+  },
+  "declarations": {
+    "related_party_with_buyer": false,
+    "information_is_true": true
+  },
+  "documents": [
+    {
+      "type": "gst_certificate",
+      "file": "documents/gst_certificate.pdf"
+    },
+    {
+      "type": "pan_card",
+      "file": "documents/pan_card.png"
+    },
+    {
+      "type": "incorporation_certificate",
+      "file": "documents/incorporation_certificate.png"
+    },
+    {
+      "type": "cancelled_cheque",
+      "file": "documents/cancelled_cheque.png"
+    }
+  ]
+}

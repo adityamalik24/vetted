@@ -166,10 +166,47 @@ def test_fix_link_typed_correction(api):
     assert d["case"]["status"] == "pending", "an unchanged IFSC doesn't supply the missing documents"
 
 
+def test_upload_checks_accept_every_real_document_in_the_dataset():
+    """The content checks must never refuse a genuine scan, photo or PDF."""
+    files = [p for p in (DATA_DIR / "submissions").rglob("*") if p.suffix.lower() in service.UPLOAD_TYPES]
+    assert len(files) > 150
+    for p in files:
+        assert service.upload_problem(p.name, p.read_bytes()) is None, p
+
+
+def test_upload_refuses_an_image_bomb_and_a_giant_page():
+    from io import BytesIO
+    from PIL import Image
+    import pymupdf
+    buf = BytesIO()
+    Image.new("1", (9000, 9000)).save(buf, "PNG")  # 81 MP that compresses to a few KB
+    assert len(buf.getvalue()) < service.UPLOAD_MAX_BYTES
+    assert "too large an image" in service.upload_problem("scan.png", buf.getvalue())
+    doc = pymupdf.open()
+    doc.new_page(width=14000, height=14000)
+    assert "unusually large page" in service.upload_problem("scan.pdf", doc.tobytes())
+
+
+def test_fix_link_refuses_an_oversized_request_before_reading_it(api):
+    api.post("/api/runs", json={"sample": "V07"})
+    token = wait(api, "V07")["fix_link"]["token"]
+    from app.main import FIX_MAX_REQUEST
+    r = api.post(f"/api/fix/{token}", content=b"x", headers={"content-length": str(FIX_MAX_REQUEST + 1),
+                                                               "content-type": "multipart/form-data; boundary=x"})
+    assert r.status_code == 413
+    many = {f"f{i}": ("a.png", b"\x89PNG", "image/png") for i in range(service.UPLOAD_MAX_FILES + 2)}
+    assert api.post(f"/api/fix/{token}", files=many).status_code == 400
+    assert not api.get(f"/api/fix/{token}").json()["used"]
+
+
 @pytest.mark.parametrize("bad", [
     {"files": {"../../escape": ("x.png", b"\x89PNG....", "image/png")}},
     {"files": {"pan_card": ("x.exe", b"MZ....", "application/octet-stream")}},
     {"files": {"pan_card": ("x.png", b"", "image/png")}},
+    {"files": {"pan_card": ("x.pdf", b"MZ\x90\x00 renamed program", "application/pdf")}},        # wrong first bytes
+    {"files": {"pan_card": ("x.png", b"%PDF-1.7 a pdf called png", "image/png")}},               # extension and content disagree
+    {"files": {"pan_card": ("x.pdf", b"%PDF-1.7\n%%EOF garbage", "application/pdf")}},          # looks like a PDF, doesn't open
+    {"files": {"pan_card": ("x.png", b"\x89PNG\r\n\x1a\n" + b"\x00" * 64, "image/png")}},       # a PNG header and nothing else
     {"data": {"vendor.contact_override": "x"}},
     {"data": {"bank.__class__": "x"}},
 ])
@@ -184,12 +221,33 @@ def test_fix_link_refuses_anything_unexpected(api, bad):
 
 
 # ------------------------------------------------------------------------------------------------ two-person review
+REASON = "Checked with the vendor by phone"
+
+
+def test_a_judgement_call_needs_a_written_reason(api):
+    """Proposing, or sending a case back, means deciding instead of the rules: the person writes down why.
+    The reason is saved with the case and shown to the second person."""
+    api.post("/api/runs", json={"sample": "V06"})
+    wait(api, "V06")
+    for note in ("", "   ", "ok"):
+        r = api.post("/api/cases/V06/review", json={"action": "propose_approve", "actor": "analyst", "note": note})
+        assert r.status_code == 400 and "reason" in r.json()["detail"]
+    assert api.get("/api/cases/V06").json()["case"]["review_state"] == "awaiting_owner", "a refused proposal changes nothing"
+    assert api.post("/api/cases/V06/review", json={"action": "propose_approve", "actor": "analyst",
+                                                     "note": "  Same owner, separate GST registration  "}).status_code == 200
+    r = api.post("/api/cases/V06/review", json={"action": "decline", "actor": "lead", "note": "no"})
+    assert r.status_code == 400, "sending back needs a reason too"
+    assert api.post("/api/cases/V06/review", json={"action": "confirm", "actor": "lead"}).status_code == 200, "confirming does not"
+    notes = [(x["action"], x["note"]) for x in api.get("/api/cases/V06").json()["reviews"]]
+    assert ("propose_approve", "Same owner, separate GST registration") in notes
+
+
 def test_internal_case_needs_two_different_people(api):
     api.post("/api/runs", json={"sample": "V06"})
     d = wait(api, "V06")
     assert d["case"]["review_state"] == "awaiting_owner"
     assert api.post("/api/cases/V06/review", json={"action": "confirm", "actor": "lead"}).status_code == 400
-    assert api.post("/api/cases/V06/review", json={"action": "propose_approve", "actor": "analyst"}).status_code == 200
+    assert api.post("/api/cases/V06/review", json={"action": "propose_approve", "actor": "analyst", "note": REASON}).status_code == 200
     r = api.post("/api/cases/V06/review", json={"action": "confirm", "actor": "analyst"})
     assert r.status_code == 400 and "Maker-checker" in r.json()["detail"]
     r = api.post("/api/cases/V06/review", json={"action": "confirm", "actor": "lead"}).json()
@@ -202,8 +260,8 @@ def test_internal_case_needs_two_different_people(api):
 def test_send_back_returns_the_case_to_its_owner(api):
     api.post("/api/runs", json={"sample": "V06"})
     wait(api, "V06")
-    api.post("/api/cases/V06/review", json={"action": "propose_reject", "actor": "analyst"})
-    r = api.post("/api/cases/V06/review", json={"action": "decline", "actor": "lead"}).json()
+    api.post("/api/cases/V06/review", json={"action": "propose_reject", "actor": "analyst", "note": REASON})
+    r = api.post("/api/cases/V06/review", json={"action": "decline", "actor": "lead", "note": REASON}).json()
     assert r["review_state"] == "awaiting_owner" and r["status"] == "pending"
 
 
@@ -245,7 +303,7 @@ def test_an_approved_bank_change_updates_the_existing_vendor(api):
     d = wait(api, "V36")
     assert (d["case"]["status"], d["case"]["primary_reason"], d["case"]["owner"]) == ("pending", "bank_change_callback", "Finance")
     assert [c for c in api.get("/api/cases").json() if c["id"] == "V36"][0]["request"] == {"type": "bank_change", "vendor_id": "VND-0047"}
-    assert api.post("/api/cases/V36/review", json={"action": "propose_approve", "actor": "analyst"}).status_code == 200
+    assert api.post("/api/cases/V36/review", json={"action": "propose_approve", "actor": "analyst", "note": REASON}).status_code == 200
     assert api.post("/api/cases/V36/review", json={"action": "confirm", "actor": "analyst"}).status_code == 400
     r = api.post("/api/cases/V36/review", json={"action": "confirm", "actor": "lead"}).json()
     assert r["status"] == "approved" and r["vendor_id"] == "VND-0047"
@@ -274,15 +332,17 @@ def test_a_bank_change_reply_goes_only_to_the_email_on_file(api):
 
 
 def test_vendor_master_is_rechecked_against_the_registries(api):
-    """Approved vendors whose registration lapsed after onboarding are flagged, not silently kept."""
+    """Approved vendors whose registration lapsed, or who were debarred, after onboarding are flagged, not silently kept."""
     rows = api.get("/api/vendor-master").json()
     flagged = {r["vendor_id"]: r["alerts"] for r in rows if r["alerts"]}
     gst = {r["gstin"]: r for r in registry.tables()["gst"].values()}
+    debarred = {d["pan"] for d in registry.tables()["debarred"]}
     for r in rows:
         g = gst.get(r["gstin"])
         lapsed = bool(g and g["status"] != "Active")
-        assert (r["vendor_id"] in flagged) == lapsed, r["vendor_id"]
-    assert flagged and all(any(a.startswith("GST ") for a in alerts) for alerts in flagged.values())
+        assert (r["vendor_id"] in flagged) == (lapsed or r["pan"] in debarred), r["vendor_id"]
+    assert any(a.startswith("GST ") for alerts in flagged.values() for a in alerts)
+    assert flagged["VND-0099"] == ["Debarred since 2026-10-02"], "debarred a year after onboarding: flagged on the master"
 
 
 def test_an_inoperative_pan_is_checked_again_from_the_fix_link(api, monkeypatch):
@@ -342,3 +402,27 @@ def test_site_routes_serve_the_app(api):
     v = api.get("/media/vetted-overview.mp4", headers={"Range": "bytes=0-1023"})
     assert v.status_code in (200, 206) and v.headers["content-type"] == "video/mp4"
     assert api.get("/media/vetted-overview-poster.jpg").headers["content-type"] == "image/jpeg"
+
+
+# ------------------------------------------------------------------------------------------------ accuracy and case file
+def test_the_accuracy_page_api_runs_and_reports(api):
+    r = api.post("/api/evaluation/run").json()
+    assert r["state"] in ("running", "done")
+    for _ in range(300):
+        s = api.get("/api/evaluation").json()
+        if s["state"] == "done":
+            break
+        time.sleep(0.1)
+    assert s["state"] == "done" and s["result"]["matched"] == s["result"]["total"] == len(FIRST) + 1
+
+
+def test_the_case_file_downloads_with_everything_an_auditor_needs(api):
+    api.post("/api/runs", json={"sample": "V06"})
+    wait(api, "V06")
+    api.post("/api/cases/V06/review", json={"action": "propose_reject", "actor": "analyst", "note": "Same account as VND-0117"})
+    r = api.get("/api/cases/V06/export")
+    assert r.status_code == 200 and 'attachment; filename="V06-case-file.json"' == r.headers["content-disposition"]
+    body = r.json()
+    assert body["policy"]["buyer"] and body["runs"][-1]["result"]["findings"]
+    assert body["reviews"][-1]["note"] == "Same account as VND-0117"
+    assert api.get("/api/cases/NOPE/export").status_code == 404

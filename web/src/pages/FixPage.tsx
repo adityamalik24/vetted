@@ -23,6 +23,10 @@ const FIELD_ASKS: Record<string, { field: string; label: string }> = {
   bank_account_not_verified: { field: 'bank.account_number', label: 'Account number' },
 }
 const DOC_FOR: Record<string, string> = { bank_holder_not_entity: 'cancelled_cheque', pan_is_individual: 'pan_card' }
+const MAX_BYTES = 10 * 1024 * 1024
+// the server checks the same and more (the file's contents); this only saves a wasted upload
+const fileProblem = (f: File) =>
+  !/\.(pdf|png|jpe?g)$/i.test(f.name) ? 'Please choose a PDF, JPG or PNG file.' : f.size > MAX_BYTES ? 'That file is over 10 MB. Please choose a smaller scan.' : null
 
 export default function FixPage() {
   const { token = '' } = useParams()
@@ -30,6 +34,7 @@ export default function FixPage() {
   const [err, setErr] = useState<string | null>(null)
   const [files, setFiles] = useState<Record<string, File>>({})
   const [fields, setFields] = useState<Record<string, string>>({})
+  const [fileErr, setFileErr] = useState<Record<string, string>>({})
   const [sent, setSent] = useState<{ case_id: string; run_id: string } | null>(null)
   const [busy, setBusy] = useState(false)
   const { setRole } = useRole()
@@ -129,10 +134,21 @@ export default function FixPage() {
                                 type="file"
                                 accept=".pdf,.png,.jpg,.jpeg"
                                 className="hidden"
-                                onChange={(e) => e.target.files?.[0] && setFiles({ ...files, [t]: e.target.files[0] })}
+                                onChange={(e) => {
+                                  const f = e.target.files?.[0]
+                                  if (!f) return
+                                  const problem = fileProblem(f)
+                                  setFileErr({ ...fileErr, [t]: problem ?? '' })
+                                  if (problem) {
+                                    const rest = { ...files }
+                                    delete rest[t]
+                                    setFiles(rest)
+                                  } else setFiles({ ...files, [t]: f })
+                                }}
                               />
                             </label>
                           ))}
+                          {slots.map((t) => fileErr[t] && <p key={`${t}-err`} className="text-[13px] text-bad">{fileErr[t]}</p>)}
                         </div>
                       </div>
                     </Card>

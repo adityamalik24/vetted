@@ -3,13 +3,14 @@ import json
 import logging
 import re
 import shutil
+import time
 
 from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
 from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from . import pipeline, registry, service, store
+from . import evaluation, pipeline, registry, service, store
 from .config import OCR_CACHE, OCR_SEED, WEB_DIST
 
 logging.basicConfig(level=logging.INFO)
@@ -31,6 +32,7 @@ def startup():
     # Pre-read the demo cases' documents so a live demo never waits on first-time OCR.
     import threading
     threading.Thread(target=service.warm_ocr_cache, daemon=True).start()
+    evaluation.startup()
 
 
 # ---------------------------------------------------------------------------------------- reference
@@ -105,6 +107,18 @@ def case(case_id: str):
     return d
 
 
+@app.get("/api/cases/{case_id}/export")
+def case_export(case_id: str):
+    """The whole case as one file for an auditor: every version, run, finding, message and review, plus the policy
+    the decision was made under."""
+    d = service.case_detail(case_id)
+    if not d:
+        raise HTTPException(404, "Unknown case")
+    body = {"exported_at": time.strftime("%Y-%m-%dT%H:%M:%S%z"), "generated_by": "Vetted", "policy_version": service.POLICY_VERSION,
+            "policy": registry.policy(), **d}
+    return JSONResponse(body, headers={"Content-Disposition": f'attachment; filename="{case_id}-case-file.json"'})
+
+
 @app.get("/api/cases/{case_id}/v/{version}/doc/{dtype}")
 def case_doc(case_id: str, version: int, dtype: str):
     p = service.doc_path(case_id, version, dtype)
@@ -168,6 +182,16 @@ def vendor_inbox():
     return out
 
 
+@app.get("/api/evaluation")
+def evaluation_status():
+    return evaluation.status()
+
+
+@app.post("/api/evaluation/run")
+def evaluation_run():
+    return evaluation.start()
+
+
 @app.post("/api/demo/reset")
 def demo_reset():
     service.reset_demo(seed=True)
@@ -183,9 +207,22 @@ def fix_view(token: str):
     return v
 
 
+# The whole request, checked before anything is read: every file slot at the per-file limit, plus the form.
+FIX_MAX_REQUEST = service.UPLOAD_MAX_FILES * service.UPLOAD_MAX_BYTES + 1024 * 1024
+
+
 @app.post("/api/fix/{token}")
 async def fix_submit(token: str, request: Request):
-    form = await request.form()
+    try:
+        size = int(request.headers.get("content-length") or 0)
+    except ValueError:
+        raise HTTPException(400, "Bad request")
+    if size > FIX_MAX_REQUEST:
+        raise HTTPException(413, "That upload is too large. Each file can be up to 10 MB.")
+    try:
+        form = await request.form(max_files=service.UPLOAD_MAX_FILES + 1, max_fields=40)
+    except Exception:
+        raise HTTPException(400, "The upload could not be read. Please try again with fewer or smaller files.")
     files, fields, use_sample = {}, {}, form.get("use_sample") == "true"
     for k, val in form.multi_items():
         if hasattr(val, "filename") and val.filename:

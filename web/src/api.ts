@@ -103,6 +103,38 @@ export type Sample = {
   request: { type: string; vendor_id: string } | null
 }
 
+export type EvalCase = {
+  submission_id: string
+  case: string
+  version: number
+  vendor: string
+  kind: 'designed' | 'routine'
+  bank_change: boolean
+  expected: { status: string; reason: string }
+  actual: { status: string; reason: string }
+  match: boolean
+  basic: string
+  basic_problems: string[]
+  checks: number
+}
+export type Evaluation = {
+  computed_at: number
+  duration_ms: number
+  policy_today: string
+  total: number
+  matched: number
+  status_matched: number
+  confusion: Record<string, Record<string, number>>
+  should_stop: number
+  stopped: number
+  false_approvals: string[]
+  false_stops: string[]
+  basic_approved: number
+  basic_false_approvals: string[]
+  cases: EvalCase[]
+}
+export type EvalStatus = { state: 'idle' | 'running' | 'done' | 'error'; done: number; total: number; error: string | null; result: Evaluation | null }
+
 async function j<T>(r: Response): Promise<T> {
   if (!r.ok) {
     let msg = r.statusText
@@ -138,5 +170,8 @@ export const api = {
   fix: (token: string) => fetch(`/api/fix/${token}`).then(j<any>),
   submitFix: (token: string, body: FormData) =>
     fetch(`/api/fix/${token}`, { method: 'POST', body }).then(j<{ run_id: string; case_id: string; version: number }>),
+  exportUrl: (id: string) => `/api/cases/${id}/export`,
+  evaluation: () => fetch('/api/evaluation').then(j<EvalStatus>),
+  runEvaluation: () => fetch('/api/evaluation/run', { method: 'POST' }).then(j<EvalStatus>),
   docUrl: (caseId: string, version: number, type: string) => `/api/cases/${caseId}/v/${version}/doc/${type}`,
 }

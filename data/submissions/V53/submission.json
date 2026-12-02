@@ -1,0 +1,64 @@
+{
+  "submission_id": "SUB-V53",
+  "version": 1,
+  "submitted_at": "2026-11-20T11:46:00+05:30",
+  "buyer": "Halcyon Retail Private Limited",
+  "vendor": {
+    "legal_name": "Coromandel Cleaning Services LLP",
+    "trade_name": "Coromandel Cleaning Services",
+    "constitution": "Limited Liability Partnership",
+    "pan": "FZWFC7936Z",
+    "gstin": "33FZWFC7936Z1ZD",
+    "cin": null,
+    "llpin": "SVW-7990",
+    "msme_declared": true,
+    "msme_number": "MSME-TN-00-1477401",
+    "registered_address": {
+      "line1": "Plot 7, Guindy Industrial Estate",
+      "city": "Chennai",
+      "state": "Tamil Nadu",
+      "pincode": "600032"
+    },
+    "goods_or_services": "Store housekeeping and deep cleaning"
+  },
+  "contact": {
+    "name": "Karthik Subramanian",
+    "designation": "Designated Partner",
+    "email": "accounts@coromandelcleaningservices.example",
+    "phone": "+91-00000-26161"
+  },
+  "bank": {
+    "account_holder_name": "Coromandel Cleaning Services LLP",
+    "account_number": "596399175035797",
+    "ifsc": "XKMB0309770",
+    "bank_name": "Konkan Mercantile Bank",
+    "branch": "Chennai Guindy",
+    "account_type": "Current"
+  },
+  "declarations": {
+    "related_party_with_buyer": false,
+    "information_is_true": true
+  },
+  "documents": [
+    {
+      "type": "gst_certificate",
+      "file": "documents/gst_certificate.pdf"
+    },
+    {
+      "type": "pan_card",
+      "file": "documents/pan_card.png"
+    },
+    {
+      "type": "incorporation_certificate",
+      "file": "documents/incorporation_certificate.png"
+    },
+    {
+      "type": "cancelled_cheque",
+      "file": "documents/cancelled_cheque.png"
+    },
+    {
+      "type": "msme_certificate",
+      "file": "documents/msme_certificate.png"
+    }
+  ]
+}

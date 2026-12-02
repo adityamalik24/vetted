@@ -681,3 +681,92 @@ def test_facts_cover_the_link_the_vendor_id_and_the_terms():
     from app import messages
     assert messages.facts({"status": "approved", "vendor_id": "VND-0200", "payment_terms_days": 45}, None) == ["VND-0200", "45 days"]
     assert messages.facts({"status": "pending"}, "/fix/x") == ["/fix/x"]
+
+
+# ------------------------------------------------------------------------------------------------ debarred suppliers
+def test_a_debarred_supplier_is_rejected_on_its_ids():
+    sub, res = run("submissions/V48")
+    d = res["decision"]
+    assert (d["status"], d["primary_reason"], d["owner"]) == ("rejected", "debarred_supplier", "Compliance")
+    f = next(f for f in res["findings"] if f["id"] == "vm.debarred")
+    assert "2028-09-14" in f["detail"] and f["outcome"] == "reject"
+    others = [f for f in res["findings"] if f["result"] == "fail" and f["id"] != "vm.debarred"]
+    assert not others, "every other check passes: the list is the only reason"
+
+
+def test_a_similar_name_alone_goes_to_compliance_never_rejects():
+    sub, res = run("submissions/V49")
+    d = res["decision"]
+    assert (d["status"], d["lane"], d["primary_reason"], d["owner"]) == ("pending", "internal", "possible_debarred_match", "Compliance")
+    assert "Shri Ganga Hardware Store" in d["owner_question"] and "PAN" in d["owner_question"]
+
+
+def test_the_gstin_alone_is_enough_to_match():
+    row = next(r for r in registry.tables()["debarred"] if r["gstin"] and r["pan"] != load("submissions/V48")["vendor"]["pan"])
+    hit = registry.debarred("ZZZZZ0000Z", row["gstin"], ["Completely Different Name"], registry.policy()["today"])
+    assert hit["match"] == "id" and hit["row"] is row
+
+
+def test_a_debarment_that_has_ended_no_longer_counts():
+    ended = next(r for r in registry.tables()["debarred"] if r["debarred_until"] < registry.policy()["today"])
+    hit = registry.debarred(ended["pan"], None, [ended["name"]], registry.policy()["today"])
+    assert hit["match"] is None
+    assert registry.debarred(ended["pan"], None, [ended["name"]], "2026-01-01")["match"] == "id", "it counted while in force"
+
+
+def test_no_other_submission_comes_near_the_debarred_list():
+    today = registry.policy()["today"]
+    for r in INDEX:
+        v = load(r["folder"])["vendor"]
+        hit = registry.debarred(v["pan"], v["gstin"], [v["legal_name"], v["trade_name"]], today)
+        if r["submission_id"] in ("SUB-V48", "SUB-V49"):
+            assert hit["match"]
+        else:
+            assert hit["match"] is None and hit["similarity"] < 75, (r["submission_id"], hit["similarity"])
+
+
+def test_the_rejection_never_mentions_the_list():
+    from app import messages
+    sub, res = run("submissions/V48")
+    subject, body = messages.vendor_template(sub, res["decision"], None)
+    assert "debar" not in (subject + body).lower() and "eligibility policy" in body
+
+
+def test_the_debarred_check_runs_again_on_every_resubmission():
+    sub, res = run("submissions/V07")
+    prior = {"findings": {f["id"]: f for f in res["findings"]}, "changed": set(), "reads": res["reads"]}
+    again = run_sub(sub, "submissions/V07", prior=prior)
+    assert not next(f for f in again["findings"] if f["id"] == "vm.debarred")["reused"], "the list changes over time"
+
+
+# ------------------------------------------------------------------------------------------------ MSME classification year
+def test_an_old_msme_classification_asks_for_the_current_certificate():
+    sub, res = run("submissions/V50")
+    d = res["decision"]
+    assert (d["status"], d["lane"], d["primary_reason"]) == ("pending", "vendor", "msme_certificate_outdated")
+    ask = d["vendor_asks"][0]
+    assert ask["doc"] == "msme_certificate" and "2023-24" in ask["ask"] and "2025-26 or later" in ask["ask"]
+
+
+@pytest.mark.parametrize("today,year,result", [
+    ("2026-11-30", "2026-27", "pass"), ("2026-11-30", "2025-26", "pass"), ("2026-11-30", "2024-25", "fail"),
+    ("2027-03-31", "2025-26", "pass"),   # still financial year 2026-27 until 31 March
+    ("2027-04-01", "2025-26", "fail"),   # 2027-28 begins: last year's is the oldest accepted
+    ("2026-11-30", None, "info"),        # no year printed: the registry's classification stands
+])
+def test_msme_classification_age_follows_the_financial_year(today, year, result):
+    pol = {**registry.policy(), "today": today}
+    ctx = pipeline.Ctx(sub=load("submissions/V01"), base=DATA_DIR / "submissions/V01", policy=pol, emit=lambda *a: None)
+    pipeline._msme_year(ctx, {"fields": {"classification_year": year}})
+    assert ctx.findings[-1]["result"] == result
+
+
+@pytest.mark.parametrize("text,year", [
+    ("Type of Enterprise Small (2025-26)", "2025-26"),
+    ("Type of Enterprise   Micro ( 2023 - 24 )", "2023-24"),
+    ("Type of Enterprise Medium (2026–27)", "2026-27"),
+    ("Type of Enterprise Small", None),
+])
+def test_the_classification_year_is_read_from_the_certificate(text, year):
+    from app import docreader
+    assert docreader.extract("msme_certificate", "MSME REGISTRATION CERTIFICATE\n" + text)["classification_year"] == year

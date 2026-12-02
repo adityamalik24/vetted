@@ -1,0 +1,64 @@
+{
+  "submission_id": "SUB-V61",
+  "version": 1,
+  "submitted_at": "2026-11-25T16:56:00+05:30",
+  "buyer": "Halcyon Retail Private Limited",
+  "vendor": {
+    "legal_name": "Karnavati Packaging Private Limited",
+    "trade_name": "Karnavati Packaging",
+    "constitution": "Private Limited Company",
+    "pan": "FNKCK4512C",
+    "gstin": "24FNKCK4512C1Z3",
+    "cin": "U17021GJ2013PTC315837",
+    "llpin": null,
+    "msme_declared": true,
+    "msme_number": "MSME-GJ-00-9967190",
+    "registered_address": {
+      "line1": "Plot 618, Makarpura GIDC",
+      "city": "Vadodara",
+      "state": "Gujarat",
+      "pincode": "390010"
+    },
+    "goods_or_services": "Paper bags and carry bags"
+  },
+  "contact": {
+    "name": "Jignesh Patel",
+    "designation": "Director",
+    "email": "accounts@karnavatipackaging.example",
+    "phone": "+91-00000-60746"
+  },
+  "bank": {
+    "account_holder_name": "Karnavati Packaging Pvt Ltd",
+    "account_number": "801776113514494",
+    "ifsc": "XBCB0762550",
+    "bank_name": "Bharat Commerce Bank",
+    "branch": "Vadodara Makarpura",
+    "account_type": "Current"
+  },
+  "declarations": {
+    "related_party_with_buyer": false,
+    "information_is_true": true
+  },
+  "documents": [
+    {
+      "type": "gst_certificate",
+      "file": "documents/gst_certificate.png"
+    },
+    {
+      "type": "pan_card",
+      "file": "documents/pan_card.png"
+    },
+    {
+      "type": "incorporation_certificate",
+      "file": "documents/incorporation_certificate.png"
+    },
+    {
+      "type": "cancelled_cheque",
+      "file": "documents/cancelled_cheque.png"
+    },
+    {
+      "type": "msme_certificate",
+      "file": "documents/msme_certificate.png"
+    }
+  ]
+}

@@ -500,7 +500,7 @@ def msme_certificate(sc) -> Image.Image:
     d.rectangle((40, 40, w - 40, 210), fill=(253, 238, 220))
     d.text((w // 2, 100), "MSME REGISTRATION CERTIFICATE", font=F(SANS_B, 44), fill=(120, 60, 0), anchor="mm")
     d.text((w // 2, 160), "Specimen layout for testing  -  not issued by any ministry", font=F(SANS, 24), fill=(110, 90, 70), anchor="mm")
-    rows = [("MSME Registration Number", sc["msme_no"]), ("Type of Enterprise", f"{sc['msme']} (2025-26)"),
+    rows = [("MSME Registration Number", sc["msme_no"]), ("Type of Enterprise", f"{sc['msme']} ({sc.get('msme_year', '2025-26')})"),
             ("Major Activity", sc["activity"]), ("Name of Enterprise", sc["trade"].upper() if sc["constitution"] == "Proprietorship" else sc["legal"].upper()),
             ("Organisation Type", sc["constitution"]), ("Official Address", sc["address"]),
             ("Date of Incorporation / Commencement", sc["inc_date"]), ("Date of MSME Registration", "2023-04-12")]
@@ -863,6 +863,88 @@ MORE_KEY = [
 ]
 
 
+# ----------------------------------------------------------------------------------------------- the last three designed cases
+# V48-V50, appended after everything else on their own RNG. Built like routine vendors, then given one problem each.
+EDGE_ROWS_3 = [
+    ("V48", "Vardhman Kitchen Equipment Private Limited", PVT, "Ahmedabad", "Gujarat", "382445", "Plot 54, Phase II, Vatva GIDC", "2012-05-17", "28192",
+     ["Hitesh Shah", "Komal Shah"], "Commercial kitchen equipment for the store cafes", "Small", "Manufacturing", "XBCB", "Ahmedabad Vatva", None, "Current", None),
+    ("V49", "Shree Ganga Hardware Stores", FIRM, "Delhi", "Delhi", "110006", "2841, Chawri Bazar", "2015-02-09", None,
+     ["Manoj Gupta", "Sunita Gupta"], "Hardware, fasteners and store fittings", "Micro", "Trading", "XIUB", "Delhi Chawri Bazar", None, "Current", None),
+    ("V50", "Gurpreet Singh (Prop. Anand Corrugators)", PROP, "Ludhiana", "Punjab", "141003", "B-34, Focal Point Phase V", "2014-10-01", None,
+     ["Gurpreet Singh"], "Corrugated cartons for store deliveries", "Micro", "Manufacturing", "XKMB", "Ludhiana Focal Point", "ANAND CORRUGATORS", "Current", None),
+]
+SYNTH = "(synthetic)"
+
+# Twelve more ordinary suppliers (V51-V62), so routine traffic still outweighs the designed edge cases (about 80%).
+ROUTINE_ROWS_3 = [
+    ("V51", "Annapurna Bakery Supplies Private Limited", PVT, "Pune", "Maharashtra", "411026", "S. No. 41, Bhosari MIDC", "2016-01-12", "10712",
+     ["Sachin Kulkarni", "Meera Kulkarni"], "Bread, buns and bakery inputs", "Small", "Manufacturing", "XDSB", "Pune Bhosari", None, "Current", None),
+    ("V52", "Ramesh Yadav (Prop. Yadav Dairy Farm)", PROP, "Agra", "Uttar Pradesh", "282001", "Village Road, Shamsabad", "2018-04-02", None,
+     ["Ramesh Yadav"], "Fresh milk and paneer", "Micro", "Manufacturing", "XIUB", "Agra Shamsabad", "YADAV DAIRY FARM", "Savings", "phone"),
+    ("V53", "Coromandel Cleaning Services LLP", LLP, "Chennai", "Tamil Nadu", "600032", "Plot 7, Guindy Industrial Estate", "2019-09-23", None,
+     ["Karthik Subramanian", "Divya Subramanian"], "Store housekeeping and deep cleaning", "Small", "Services", "XKMB", "Chennai Guindy", None, "Current", "pdf"),
+    ("V54", "Thar Handicrafts", FIRM, "Jodhpur", "Rajasthan", "342003", "E-112, Basni Industrial Area", "2012-11-05", None,
+     ["Mahendra Bhati", "Kavita Bhati"], "Handicraft decor for festive displays", "Micro", "Manufacturing", "XBCB", "Jodhpur Basni", None, "Current", None),
+    ("V55", "Nilgiri Fresh Produce Private Limited", PVT, "Coimbatore", "Tamil Nadu", "641021", "SF 22, Kurichi Industrial Estate", "2017-06-14", "01131",
+     ["Senthil Kumar", "Revathi Senthil"], "Fruit and vegetables for the fresh aisle", "Small", "Trading", "XDSB", "Coimbatore Kurichi", None, "Current", None),
+    ("V56", "Harish Menon (Prop. Malabar Pest Control)", PROP, "Kozhikode", "Kerala", "673001", "Mavoor Road, near KSRTC stand", "2015-03-18", None,
+     ["Harish Menon"], "Pest control for stores and warehouses", "Micro", "Services", "XKMB", "Kozhikode Mavoor Road", "HARISH MENON", "Savings", None),
+    ("V57", "Saffron Print Solutions Private Limited", PVT, "Noida", "Uttar Pradesh", "201301", "C-56, Sector 63", "2014-02-27", "18112",
+     ["Abhishek Verma", "Neha Verma"], "Shelf labels, price tags and in-store posters", None, "Manufacturing", "XIUB", "Noida Sector 63", None, "Current", "pdf"),
+    ("V58", "Godavari Agro Foods", FIRM, "Warangal", "Telangana", "506002", "Plot 14, Mulugu Road Industrial Area", "2011-08-19", None,
+     ["Venkat Reddy", "Swathi Reddy"], "Rice, pulses and flour", "Small", "Trading", "XBCB", "Warangal Mulugu Road", None, "Current", None),
+    ("V59", "Punjab Steel Racks LLP", LLP, "Mohali", "Punjab", "160055", "Plot 302, Industrial Area Phase 9", "2020-07-06", None,
+     ["Jaspreet Kaur", "Amandeep Sandhu"], "Steel racks and trolleys for stockrooms", "Micro", "Manufacturing", "XKMB", "Mohali Phase 9", None, "Current", None),
+    ("V60", "Rekha Das (Prop. Sundarban Honey House)", PROP, "Howrah", "West Bengal", "711101", "22, G.T. Road, Salkia", "2019-12-09", None,
+     ["Rekha Das"], "Honey and jaggery for the grocery aisle", "Micro", "Trading", "XDSB", "Howrah Salkia", "SUNDARBAN HONEY HOUSE", "Current", "phone"),
+    ("V61", "Karnavati Packaging Private Limited", PVT, "Vadodara", "Gujarat", "390010", "Plot 618, Makarpura GIDC", "2013-10-30", "17021",
+     ["Jignesh Patel", "Hetal Patel"], "Paper bags and carry bags", "Medium", "Manufacturing", "XBCB", "Vadodara Makarpura", None, "Current", None),
+    ("V62", "Mysore Silk Uniforms", FIRM, "Mysuru", "Karnataka", "570016", "No. 48, Hebbal Industrial Area", "2016-05-25", None,
+     ["Prakash Gowda", "Lakshmi Gowda"], "Staff uniforms and aprons", "Small", "Manufacturing", "XIUB", "Mysuru Hebbal", None, "Current", None),
+]
+
+
+def debarred_list(v48: dict, vm: list[dict]) -> list[dict]:
+    """A debarment list of the kind public buyers publish: suppliers barred from contracts for a period.
+    Synthetic: fictional firms, and authorities named only by type."""
+    state_of = {code: name for name, (code, _) in STATES.items()}
+    v99 = next(r for r in vm if r["vendor_id"] == "VND-0099")  # an existing vendor, debarred after it was onboarded
+
+    def row(name, pan, gstin, state, on, until, authority, reason):
+        return {"name": name, "pan": pan, "gstin": gstin, "state": state, "debarred_on": on, "debarred_until": until,
+                "authority": f"{authority} {SYNTH}", "reason": reason}
+    rows = [
+        row(v48["legal"], v48["pan"], v48["gstin"], v48["state"], "2025-09-15", "2028-09-14", "State public works department",
+            "Supplied substandard equipment against a purchase order; performance guarantee forfeited"),
+        row("Shri Ganga Hardware Store", make_pan("P", "Y"), "", "Uttar Pradesh", "2024-03-11", "2027-03-10", "Municipal procurement cell",
+            "Forged experience certificates submitted in a tender"),
+        row(v99["legal_name"], v99["pan"], v99["gstin"], state_of[v99["gstin"][:2]], "2026-10-02", "2029-10-01", "Central procurement portal",
+            "Cartel bidding in a supply tender"),
+        row("Konark Infra Projects Private Limited", make_pan("C", "K"), "", "West Bengal", "2023-06-19", "2026-06-18", "State public works department",
+            "Abandoned a contract midway"),  # debarment already over: listed, but no longer in force
+        row("Meghdoot Courier Services", make_pan("F", "M"), "", "Rajasthan", "2025-01-27", "2028-01-26", "Railway procurement unit",
+            "Repeated short deliveries against orders"),
+        row("Neelkanth Security Agency", make_pan("F", "N"), "", "Haryana", "2026-02-03", "2029-02-02", "Municipal procurement cell",
+            "Wages not paid to deployed guards"),
+        row("Ratnakar Office Furniture Private Limited", make_pan("C", "R"), "", "Kerala", "2025-11-21", "2028-11-20", "Central procurement portal",
+            "Bribery attempt reported during a tender"),
+    ]
+    return rows
+
+
+LAST_KEY = [
+    ("SUB-V48", "rejected", "debarred_supplier",
+     "PAN and GSTIN are on the debarred-supplier list (barred 2025-09-15 to 2028-09-14 for supplying substandard equipment); every other check passes",
+     "Policy: no contracts with a supplier while it is debarred. A second person confirms the rejection", "Say we can't onboard them now, without naming the list"),
+    ("SUB-V49", "pending", "possible_debarred_match",
+     "Name is close to a debarred supplier (Shri Ganga Hardware Store, Uttar Pradesh), but the PAN, GSTIN and state all differ",
+     "Compliance decides; most likely a different business with a similar name, so never rejected on a name alone", "Neutral message: application is under review"),
+    ("SUB-V50", "pending", "msme_certificate_outdated",
+     "MSME certificate shows the 2023-24 classification; classification is renewed every financial year and decides the 45-day payment terms",
+     "", "Ask for the current MSME certificate"),
+]
+
+
 def append_csv(path: Path, rows: list[dict]):
     if not rows:
         return
@@ -994,6 +1076,9 @@ def main():
         "name_match": {"ignore_words": ["m/s", "messrs", "pvt", "private", "ltd", "limited", "llp"],
                        "min_similarity": 92, "max_edits": 2, "bank_names_may_be_truncated": True},
         "msme_payment_terms_days": 45,
+        "msme_classification_max_age_years": 1,  # a certificate for this or last financial year; older ones are out of date
+        "debarred_suppliers": {"id_match": "reject", "name_match": "Compliance reviews; a similar name alone never rejects",
+                               "name_similarity": 88},
         "gst_returns_max_periods_behind": 2,
         "bank_change": {"confirm_by": "a call to the phone number already on file, never one given in the request",
                         "approvals": 2, "reply_to": "the email on file"},
@@ -1093,7 +1178,51 @@ def main():
         append_csv(reg / f"{name}.csv", rows)
     append_csv(OUT / "answer_key.csv", [{"submission_id": f"SUB-{sc['id']}", "expected_status": "approved", "primary_reason": "all_checks_pass",
                                          "evidence": "Routine clean submission", "internal_note": "", "tell_the_vendor": "Welcome email"} for sc in routine2])
-    print(f"Wrote {OUT}  ({len(routine) + len(routine2)} routine vendors and {len(more)} more designed cases)")
+    # --- the last three designed cases (V48-V50) and the debarred-supplier list, on their own RNG
+    RNG = random.Random(48)
+    gst_rows, pan_rows, mca_rows, msme_rows, ifsc_rows, bav_rows = [], [], [], [], [], []
+    last = routine_scenarios(EDGE_ROWS_3)
+    last[2]["msme_year"] = "2023-24"  # registered in April 2023 and never renewed
+    for sc in last:
+        derive(sc)
+        folder = OUT / "submissions" / sc["id"]
+        docs = build_documents(sc, folder)
+        sub = submission_json(sc, docs)
+        (folder / "submission.json").write_text(json.dumps(sub, indent=2))
+        index.append({"submission_id": sub["submission_id"], "folder": f"submissions/{sc['id']}", "vendor": sc["legal"],
+                      "constitution": sc["constitution"], "submitted_at": sub["submitted_at"]})
+        add_entity(sc)
+        ifsc_rows.append({"ifsc": sc["ifsc"], "bank": BANKS[sc["ifsc"][:4]], "branch": sc["branch"], "city": sc["city"], "state": sc["state"],
+                          "micr": f"{RNG.randint(100, 999)}{RNG.randint(100, 999)}{RNG.randint(100, 999)}"})
+    write_csv(OUT / "submissions/index.csv", index)
+    for name, rows in [("gstin_registry", gst_rows), ("pan_registry", pan_rows), ("mca_registry", mca_rows), ("msme_registry", msme_rows),
+                       ("ifsc_directory", ifsc_rows), ("bank_account_verification", bav_rows)]:
+        append_csv(reg / f"{name}.csv", rows)
+    write_csv(reg / "debarred_suppliers.csv", debarred_list(last[0], vm))
+    append_csv(OUT / "answer_key.csv", [dict(zip(["submission_id", "expected_status", "primary_reason", "evidence", "internal_note", "tell_the_vendor"], k))
+                                        for k in LAST_KEY])
+    # --- twelve more routine vendors (V51-V62), on their own RNG
+    RNG = random.Random(52)
+    gst_rows, pan_rows, mca_rows, msme_rows, ifsc_rows, bav_rows = [], [], [], [], [], []
+    routine3 = routine_scenarios(ROUTINE_ROWS_3)
+    for sc in routine3:
+        derive(sc)
+        folder = OUT / "submissions" / sc["id"]
+        docs = build_documents(sc, folder)
+        sub = submission_json(sc, docs)
+        (folder / "submission.json").write_text(json.dumps(sub, indent=2))
+        index.append({"submission_id": sub["submission_id"], "folder": f"submissions/{sc['id']}", "vendor": sc["legal"],
+                      "constitution": sc["constitution"], "submitted_at": sub["submitted_at"]})
+        add_entity(sc)
+        ifsc_rows.append({"ifsc": sc["ifsc"], "bank": BANKS[sc["ifsc"][:4]], "branch": sc["branch"], "city": sc["city"], "state": sc["state"],
+                          "micr": f"{RNG.randint(100, 999)}{RNG.randint(100, 999)}{RNG.randint(100, 999)}"})
+    write_csv(OUT / "submissions/index.csv", index)
+    for name, rows in [("gstin_registry", gst_rows), ("pan_registry", pan_rows), ("mca_registry", mca_rows), ("msme_registry", msme_rows),
+                       ("ifsc_directory", ifsc_rows), ("bank_account_verification", bav_rows)]:
+        append_csv(reg / f"{name}.csv", rows)
+    append_csv(OUT / "answer_key.csv", [{"submission_id": f"SUB-{sc['id']}", "expected_status": "approved", "primary_reason": "all_checks_pass",
+                                         "evidence": "Routine clean submission", "internal_note": "", "tell_the_vendor": "Welcome email"} for sc in routine3])
+    print(f"Wrote {OUT}  ({len(routine) + len(routine2) + len(routine3)} routine vendors and {len(more) + len(last)} more designed cases)")
     print(f"  vendor master: {len(vm)} rows")
 
 

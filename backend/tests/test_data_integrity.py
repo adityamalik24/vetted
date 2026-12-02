@@ -145,9 +145,9 @@ def test_resubmission_exists_for_the_fix_flow_demo():
 
 
 def test_mix_matches_what_the_readme_says():
-    assert len(FIRST) == 47 and len(INDEX) == 48 and len(DESIGNED) == 17 and len(ROUTINE) == 30
+    assert len(FIRST) == 62 and len(INDEX) == 63 and len(DESIGNED) == 20 and len(ROUTINE) == 42
     first = Counter(KEY[r["submission_id"]]["expected_status"] for r in FIRST)
-    assert first["approved"] == 33, first  # 3 designed + 30 routine
+    assert first["approved"] == 45, first  # 3 designed + 42 routine
 
 
 def test_bank_change_requests_are_for_real_active_vendors():

@@ -1,0 +1,64 @@
+{
+  "submission_id": "SUB-V59",
+  "version": 1,
+  "submitted_at": "2026-11-20T09:04:00+05:30",
+  "buyer": "Halcyon Retail Private Limited",
+  "vendor": {
+    "legal_name": "Punjab Steel Racks LLP",
+    "trade_name": "Punjab Steel Racks",
+    "constitution": "Limited Liability Partnership",
+    "pan": "YIQFP3808A",
+    "gstin": "03YIQFP3808A1ZG",
+    "cin": null,
+    "llpin": "KQH-4424",
+    "msme_declared": true,
+    "msme_number": "MSME-PB-00-2958329",
+    "registered_address": {
+      "line1": "Plot 302, Industrial Area Phase 9",
+      "city": "Mohali",
+      "state": "Punjab",
+      "pincode": "160055"
+    },
+    "goods_or_services": "Steel racks and trolleys for stockrooms"
+  },
+  "contact": {
+    "name": "Jaspreet Kaur",
+    "designation": "Designated Partner",
+    "email": "accounts@punjabsteelracks.example",
+    "phone": "+91-00000-79155"
+  },
+  "bank": {
+    "account_holder_name": "Punjab Steel Racks LLP",
+    "account_number": "782158698776896",
+    "ifsc": "XKMB0569204",
+    "bank_name": "Konkan Mercantile Bank",
+    "branch": "Mohali Phase 9",
+    "account_type": "Current"
+  },
+  "declarations": {
+    "related_party_with_buyer": false,
+    "information_is_true": true
+  },
+  "documents": [
+    {
+      "type": "gst_certificate",
+      "file": "documents/gst_certificate.png"
+    },
+    {
+      "type": "pan_card",
+      "file": "documents/pan_card.png"
+    },
+    {
+      "type": "incorporation_certificate",
+      "file": "documents/incorporation_certificate.png"
+    },
+    {
+      "type": "cancelled_cheque",
+      "file": "documents/cancelled_cheque.png"
+    },
+    {
+      "type": "msme_certificate",
+      "file": "documents/msme_certificate.png"
+    }
+  ]
+}

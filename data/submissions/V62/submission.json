@@ -1,0 +1,60 @@
+{
+  "submission_id": "SUB-V62",
+  "version": 1,
+  "submitted_at": "2026-11-20T17:32:00+05:30",
+  "buyer": "Halcyon Retail Private Limited",
+  "vendor": {
+    "legal_name": "Mysore Silk Uniforms",
+    "trade_name": "Mysore Silk Uniforms",
+    "constitution": "Partnership Firm",
+    "pan": "JSJFM9257R",
+    "gstin": "29JSJFM9257R1ZT",
+    "cin": null,
+    "llpin": null,
+    "msme_declared": true,
+    "msme_number": "MSME-KA-00-2972117",
+    "registered_address": {
+      "line1": "No. 48, Hebbal Industrial Area",
+      "city": "Mysuru",
+      "state": "Karnataka",
+      "pincode": "570016"
+    },
+    "goods_or_services": "Staff uniforms and aprons"
+  },
+  "contact": {
+    "name": "Prakash Gowda",
+    "designation": "Partner",
+    "email": "accounts@mysoresilkuniforms.example",
+    "phone": "+91-00000-45978"
+  },
+  "bank": {
+    "account_holder_name": "Mysore Silk Uniforms",
+    "account_number": "728109142412237",
+    "ifsc": "XIUB0494904",
+    "bank_name": "Indraprastha Urban Bank",
+    "branch": "Mysuru Hebbal",
+    "account_type": "Current"
+  },
+  "declarations": {
+    "related_party_with_buyer": false,
+    "information_is_true": true
+  },
+  "documents": [
+    {
+      "type": "gst_certificate",
+      "file": "documents/gst_certificate.png"
+    },
+    {
+      "type": "pan_card",
+      "file": "documents/pan_card.png"
+    },
+    {
+      "type": "cancelled_cheque",
+      "file": "documents/cancelled_cheque.png"
+    },
+    {
+      "type": "msme_certificate",
+      "file": "documents/msme_certificate.png"
+    }
+  ]
+}

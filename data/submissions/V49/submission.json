@@ -1,0 +1,60 @@
+{
+  "submission_id": "SUB-V49",
+  "version": 1,
+  "submitted_at": "2026-11-21T13:16:00+05:30",
+  "buyer": "Halcyon Retail Private Limited",
+  "vendor": {
+    "legal_name": "Shree Ganga Hardware Stores",
+    "trade_name": "Shree Ganga Hardware Stores",
+    "constitution": "Partnership Firm",
+    "pan": "CNCFS3170P",
+    "gstin": "07CNCFS3170P1Z1",
+    "cin": null,
+    "llpin": null,
+    "msme_declared": true,
+    "msme_number": "MSME-DL-00-3735269",
+    "registered_address": {
+      "line1": "2841, Chawri Bazar",
+      "city": "Delhi",
+      "state": "Delhi",
+      "pincode": "110006"
+    },
+    "goods_or_services": "Hardware, fasteners and store fittings"
+  },
+  "contact": {
+    "name": "Manoj Gupta",
+    "designation": "Partner",
+    "email": "accounts@shreegangahardwarestores.example",
+    "phone": "+91-00000-94942"
+  },
+  "bank": {
+    "account_holder_name": "Shree Ganga Hardware Stores",
+    "account_number": "786763371338372",
+    "ifsc": "XIUB0814661",
+    "bank_name": "Indraprastha Urban Bank",
+    "branch": "Delhi Chawri Bazar",
+    "account_type": "Current"
+  },
+  "declarations": {
+    "related_party_with_buyer": false,
+    "information_is_true": true
+  },
+  "documents": [
+    {
+      "type": "gst_certificate",
+      "file": "documents/gst_certificate.png"
+    },
+    {
+      "type": "pan_card",
+      "file": "documents/pan_card.png"
+    },
+    {
+      "type": "cancelled_cheque",
+      "file": "documents/cancelled_cheque.png"
+    },
+    {
+      "type": "msme_certificate",
+      "file": "documents/msme_certificate.png"
+    }
+  ]
+}

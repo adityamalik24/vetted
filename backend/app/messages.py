@@ -58,6 +58,7 @@ def vendor_template(sub: dict, decision: dict, fix_url: str | None) -> tuple[str
         "company_inactive": "the company is not shown as active with the Registrar of Companies.",
         "gstin_belongs_to_other_entity": "we could not verify the GST details you provided against the registry.",
         "bank_change_not_this_vendor": "we couldn't match this request to an existing vendor account.",
+        "debarred_supplier": "it does not meet our supplier eligibility policy at this time.",
     }.get(ask["code"] if ask else "", "we could not verify the details provided.")
     return (f"Update on your application for {name}",
             f"{hi}\n\nThanks for applying. We're unable to onboard {name} at this time because {reject_text}\n\n"

@@ -47,3 +47,18 @@ SUB-V44,approved,all_checks_pass,Routine clean submission,,Welcome email
 SUB-V45,approved,all_checks_pass,Routine clean submission,,Welcome email
 SUB-V46,approved,all_checks_pass,Routine clean submission,,Welcome email
 SUB-V47,approved,all_checks_pass,Routine clean submission,,Welcome email
+SUB-V48,rejected,debarred_supplier,PAN and GSTIN are on the debarred-supplier list (barred 2025-09-15 to 2028-09-14 for supplying substandard equipment); every other check passes,Policy: no contracts with a supplier while it is debarred. A second person confirms the rejection,"Say we can't onboard them now, without naming the list"
+SUB-V49,pending,possible_debarred_match,"Name is close to a debarred supplier (Shri Ganga Hardware Store, Uttar Pradesh), but the PAN, GSTIN and state all differ","Compliance decides; most likely a different business with a similar name, so never rejected on a name alone",Neutral message: application is under review
+SUB-V50,pending,msme_certificate_outdated,MSME certificate shows the 2023-24 classification; classification is renewed every financial year and decides the 45-day payment terms,,Ask for the current MSME certificate
+SUB-V51,approved,all_checks_pass,Routine clean submission,,Welcome email
+SUB-V52,approved,all_checks_pass,Routine clean submission,,Welcome email
+SUB-V53,approved,all_checks_pass,Routine clean submission,,Welcome email
+SUB-V54,approved,all_checks_pass,Routine clean submission,,Welcome email
+SUB-V55,approved,all_checks_pass,Routine clean submission,,Welcome email
+SUB-V56,approved,all_checks_pass,Routine clean submission,,Welcome email
+SUB-V57,approved,all_checks_pass,Routine clean submission,,Welcome email
+SUB-V58,approved,all_checks_pass,Routine clean submission,,Welcome email
+SUB-V59,approved,all_checks_pass,Routine clean submission,,Welcome email
+SUB-V60,approved,all_checks_pass,Routine clean submission,,Welcome email
+SUB-V61,approved,all_checks_pass,Routine clean submission,,Welcome email
+SUB-V62,approved,all_checks_pass,Routine clean submission,,Welcome email

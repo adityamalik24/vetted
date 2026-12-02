@@ -1,0 +1,60 @@
+{
+  "submission_id": "SUB-V52",
+  "version": 1,
+  "submitted_at": "2026-11-23T17:08:00+05:30",
+  "buyer": "Halcyon Retail Private Limited",
+  "vendor": {
+    "legal_name": "Ramesh Yadav (Prop. Yadav Dairy Farm)",
+    "trade_name": "Yadav Dairy Farm",
+    "constitution": "Proprietorship",
+    "pan": "FFPPY4778U",
+    "gstin": "09FFPPY4778U1ZH",
+    "cin": null,
+    "llpin": null,
+    "msme_declared": true,
+    "msme_number": "MSME-UP-00-5603048",
+    "registered_address": {
+      "line1": "Village Road, Shamsabad",
+      "city": "Agra",
+      "state": "Uttar Pradesh",
+      "pincode": "282001"
+    },
+    "goods_or_services": "Fresh milk and paneer"
+  },
+  "contact": {
+    "name": "Ramesh Yadav",
+    "designation": "Proprietor",
+    "email": "accounts@yadavdairyfarm.example",
+    "phone": "+91-00000-28649"
+  },
+  "bank": {
+    "account_holder_name": "Yadav Dairy Farm",
+    "account_number": "138382553771848",
+    "ifsc": "XIUB0896611",
+    "bank_name": "Indraprastha Urban Bank",
+    "branch": "Agra Shamsabad",
+    "account_type": "Savings"
+  },
+  "declarations": {
+    "related_party_with_buyer": false,
+    "information_is_true": true
+  },
+  "documents": [
+    {
+      "type": "gst_certificate",
+      "file": "documents/gst_certificate.png"
+    },
+    {
+      "type": "pan_card",
+      "file": "documents/pan_card.jpg"
+    },
+    {
+      "type": "cancelled_cheque",
+      "file": "documents/cancelled_cheque.jpg"
+    },
+    {
+      "type": "msme_certificate",
+      "file": "documents/msme_certificate.png"
+    }
+  ]
+}

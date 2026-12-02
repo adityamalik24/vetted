@@ -46,6 +46,13 @@ const ICON: Record<string, ReactNode> = {
     </>
   ),
   '/insights': <path d="M2.5 13.5h11M4.5 11V8M8 11V4.5M11.5 11V6.5" />,
+  '/accuracy': (
+    <>
+      <circle cx="8" cy="8" r="5.5" />
+      <circle cx="8" cy="8" r="2.5" />
+      <circle cx="8" cy="8" r="0.6" fill="currentColor" />
+    </>
+  ),
 }
 
 export function NavIcon({ to }: { to: string }) {

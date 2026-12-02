@@ -5,7 +5,7 @@
 //   BASE=http://localhost:8765 node e2e/check.mjs
 //
 // Screenshots of every screen land in e2e/.out/ so a person can eyeball them afterwards.
-import { mkdirSync } from 'node:fs'
+import { mkdirSync, writeFileSync } from 'node:fs'
 import puppeteer from 'puppeteer-core'
 
 const BASE = process.env.BASE ?? 'http://localhost:8799'
@@ -104,7 +104,7 @@ async function screenIsSound(label) {
 const shot = (name) => page.screenshot({ path: `${OUT}${name}.png` })
 const EXPECT = { V01: ['approved', 'all_checks_pass'], V03: ['pending', 'bank_holder_not_entity'], V04: ['rejected', 'gstin_belongs_to_other_entity'], V06: ['pending', 'bank_account_on_existing_vendor'], V07: ['pending', 'missing_documents'], V33: ['pending', 'document_contains_instructions'], V37: ['pending', 'bank_change_suspicious'] }
 const LIVE = Object.keys(EXPECT).length
-const TOTAL = 47
+const TOTAL = 62
 const SEEDED = TOTAL - LIVE
 
 console.log(`Browser checks against ${BASE}\n`)
@@ -190,6 +190,11 @@ for (const [path, must] of [
   ['/cases/V34', 'inoperative'],
   ['/cases/V35', 'GST returns'],
   ['/cases/V36', 'Bank change for VND-0047'],
+  ['/cases/V48', 'Supplier is debarred'],
+  ['/cases/V49', 'Name close to a debarred supplier'],
+  ['/cases/V50', 'MSME certificate is out of date'],
+  ['/accuracy', 'Does it decide like the answer key'],
+  ['/cases/V05/memo', 'decision memo'],
 ]) {
   await step(`screen ${path} renders cleanly`, async () => {
     if (path !== '/portal') await asRole('analyst') // the portal switches to the vendor's view, which can't open internal pages
@@ -343,11 +348,63 @@ await step('inoperative PAN: the fix link has nothing to upload, only Check agai
   await shot('44-fix-check-again')
 })
 
-await step('two-person review: analyst proposes, the same person cannot confirm, the finance lead confirms', async () => {
+await step('fix page: an old MSME certificate is asked for again, and a wrong file type is caught before upload', async () => {
+  const token = (await api('/api/cases/V50')).fix_link.token
+  await go(`/fix/${token}`, 1500)
+  assert((await seen()).includes('2023-24'), 'fix page does not say which certificate is out of date')
+  const notes = `${OUT}notes.txt`
+  writeFileSync(notes, 'not a document')
+  const input = await page.$('input[type=file]')
+  await input.uploadFile(notes)
+  await sleep(400)
+  assert((await seen()).includes('please choose a pdf, jpg or png file'), 'a wrong file type was not caught')
+  const sendable = await page.$$eval('button', (bs) => bs.some((b) => b.textContent.trim() === 'Send' && !b.disabled))
+  assert(!sendable, 'Send should stay disabled with only a rejected file')
+  await screenIsSound('V50 fix page')
+  await shot('45-fix-wrong-file')
+})
+
+await step('accuracy: every decision matches the answer key, and what a basic check would let through is listed', async () => {
+  await asRole('analyst')
+  await go('/accuracy', 1200)
+  await waitFor(async () => (await seen()).includes(`${TOTAL + 1}/${TOTAL + 1}`), 'the evaluation to finish', 60000)
+  const t = await seen()
+  assert(t.includes('wrongly approved') && t.includes('what a basic check would let through'), 'accuracy page incomplete')
+  for (const v of ['v37', 'v48', 'v10']) assert(t.includes(v), `${v} missing from what a basic check would let through`)
+  await clickText('Differences')
+  await sleep(300)
+  assert((await seen()).includes('no differences'), 'a decision differs from the answer key')
+  await screenIsSound('accuracy')
+  await shot('46-accuracy')
+})
+
+await step('decision memo: one page with the reasons and checks, and the case file downloads', async () => {
+  await asRole('analyst')
+  await go('/cases/V05', 1200)
+  await clickText('Decision memo')
+  await sleep(1000)
+  assert(page.url().endsWith('/cases/V05/memo'), 'memo did not open')
+  const t = await seen()
+  assert(t.includes('gst registration cancelled') && t.includes('checks') && t.includes('print or save as pdf'), 'memo incomplete')
+  const file = await page.evaluate(async () => {
+    const r = await fetch('/api/cases/V05/export')
+    return { disp: r.headers.get('content-disposition'), runs: (await r.json()).runs.length }
+  })
+  assert(file.disp.includes('V05-case-file.json') && file.runs > 0, 'case file did not download')
+  await screenIsSound('memo')
+  await shot('47-memo')
+})
+
+await step('two-person review: a written reason, the same person cannot confirm, the finance lead confirms', async () => {
   await asRole('analyst')
   await go('/cases/V06', 1500)
+  const proposeEnabled = () => page.$$eval('button', (bs) => bs.some((b) => b.textContent.trim() === 'Propose approve' && !b.disabled))
+  assert(!(await proposeEnabled()), 'Propose approve should wait for a reason')
+  await page.type('textarea', 'Same owner as VND-0117, confirmed on the phone number on file')
+  assert(await proposeEnabled(), 'Propose approve should be available once a reason is written')
   await clickText('Propose approve')
   await sleep(800)
+  assert((await seen()).includes('reason given by procurement analyst'), 'the second person does not see the reason')
   allowed = ['/review']
   await clickText('Confirm')
   await sleep(800)

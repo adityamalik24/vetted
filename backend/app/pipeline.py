@@ -29,21 +29,21 @@ STAGES = [
     (4, "IDs and cross-checks", "ID formats, check digits, and IDs that must agree with each other"),
     (5, "Registries", "GST, PAN, company (MCA) and MSME registries"),
     (6, "Bank account", "IFSC and a penny-drop check of the account holder's name"),
-    (7, "Vendor master", "Duplicates and related parties among existing vendors"),
+    (7, "Vendor master", "Duplicates, related parties and the debarred-supplier list"),
     (8, "Decide", "Rules turn the findings into one status"),
     (9, "Act", "Record, message and route the case"),
 ]
 
 # Which failure becomes the headline reason when several apply (first wins within an outcome).
 PRIORITY = [
-    "gstin_belongs_to_other_entity", "gst_cancelled", "gst_inactive", "company_struck_off", "company_inactive",
-    "bank_change_not_this_vendor", "bank_change_suspicious", "document_contains_instructions",
+    "debarred_supplier", "gstin_belongs_to_other_entity", "gst_cancelled", "gst_inactive", "company_struck_off", "company_inactive",
+    "bank_change_not_this_vendor", "bank_change_suspicious", "document_contains_instructions", "possible_debarred_match",
     "bank_account_on_existing_vendor", "duplicate_vendor", "existing_vendor_new_state", "matches_blocked_vendor", "related_party",
     "gst_returns_not_filed", "bank_change_callback",
     "missing_documents", "wrong_document", "document_unreadable", "pan_is_individual", "pan_type_mismatch",
     "bank_holder_not_entity", "document_mismatch", "gstin_pan_mismatch", "gstin_format", "gstin_state_mismatch",
     "pan_format", "cin_format", "ifsc_format", "gstin_not_found", "pan_not_found", "pan_name_mismatch", "pan_inoperative",
-    "company_not_found", "msme_not_found", "ifsc_unknown", "bank_account_not_verified", "missing_fields",
+    "company_not_found", "msme_not_found", "msme_certificate_outdated", "ifsc_unknown", "bank_account_not_verified", "missing_fields",
 ]
 # Registry states the vendor fixes outside our form (linking PAN with Aadhaar, filing GST returns): a resubmission
 # always looks them up again instead of reusing the earlier result.
@@ -274,6 +274,37 @@ def stage_read(ctx: Ctx):
                          detail=("IDs read from the document match the form" if ev else "No IDs to compare on this document") + note,
                          evidence=ev, doc=dtype)
         _record(ctx, f, deps=dep)
+        if dtype == "msme_certificate":
+            _msme_year(ctx, r)
+
+
+def _fy(start: int) -> str:
+    return f"{start}-{(start + 1) % 100:02d}"
+
+
+def _msme_year(ctx: Ctx, r: dict):
+    """MSME classification is renewed every financial year from turnover and investment, and it decides whether the
+    45-day payment rule applies. A certificate from an older year may describe a business that has since outgrown it."""
+    y, m, _ = map(int, ctx.policy["today"].split("-"))
+    current = y if m >= 4 else y - 1
+    oldest = current - ctx.policy["msme_classification_max_age_years"]
+    year = (r.get("fields") or {}).get("classification_year")
+    title = "MSME certificate: classification is current"
+    if not year:
+        f = _finding("read.msme_year", 3, title, "info", doc="msme_certificate",
+                     detail="No classification year printed on the certificate; the registry's classification is used")
+    elif int(year[:4]) >= oldest:
+        f = _finding("read.msme_year", 3, title, "pass", doc="msme_certificate",
+                     detail=f"Classification for {year}; the current financial year is {_fy(current)}",
+                     evidence=[{"label": "Classification year", "value": year}])
+    else:
+        f = _finding("read.msme_year", 3, title, "fail", outcome="pending_vendor", code="msme_certificate_outdated", doc="msme_certificate",
+                     detail=f"The certificate shows the {year} classification; the current financial year is {_fy(current)}. "
+                            "Classification is renewed every year and decides whether the 45-day payment rule applies",
+                     evidence=[{"label": "Classification year", "value": year}, {"label": "Accepted", "value": f"{_fy(oldest)} or later"}],
+                     ask=f"Your MSME certificate shows your classification for {year}. Classification is renewed every financial year, "
+                         f"so please upload your current MSME certificate (for {_fy(oldest)} or later).")
+    _record(ctx, f, deps=["doc:msme_certificate"])
 
 
 # ------------------------------------------------------------------------------------------- stage 4
@@ -682,6 +713,44 @@ def stage_vendor_master(ctx: Ctx):
     else:
         _record(ctx, _finding("vm.related", 7, "No undisclosed related parties", "pass",
                               detail=f"None of {len(people)} directors/partners appear on an existing vendor"), deps=["always"])
+    _debarred(ctx)
+
+
+def _debarred(ctx: Ctx):
+    """The debarred-supplier list changes over time, so this always runs again on a resubmission."""
+    v, title = ctx.v, "Not on the debarred-supplier list"
+    if ctx.change:
+        _record(ctx, _finding("vm.debarred", 7, title, "skip",
+                              detail="An existing vendor: the vendor master's daily health check screens it"), deps=["always"])
+        return
+    d = registry.debarred(v.get("pan"), v.get("gstin"), [v.get("legal_name"), v.get("trade_name")], ctx.policy["today"])
+    r = d["row"]
+    if d["match"] == "id":
+        on = "PAN" if r["pan"] == v.get("pan") else "GSTIN"
+        f = _finding("vm.debarred", 7, title, "fail", outcome="reject", code="debarred_supplier",
+                     detail=f"{on} matches {r['name']} on the debarred-supplier list: barred by {r['authority']} from "
+                            f"{r['debarred_on']} to {r['debarred_until']} ({r['reason'].lower()})",
+                     evidence=[{"label": "Listed supplier", "value": r["name"]}, {"label": "Matched on", "value": on},
+                               {"label": "Debarred", "value": f"{r['debarred_on']} to {r['debarred_until']}"},
+                               {"label": "Reason", "value": r["reason"]}],
+                     owner="Compliance", question=f"Confirm rejection: {r['name']} is debarred until {r['debarred_until']} ({r['reason'].lower()}).")
+    elif d["match"] == "name":
+        state = (v.get("registered_address") or {}).get("state")
+        parts = ["PAN"] + (["GSTIN"] if v.get("gstin") != r["gstin"] else []) + (["state"] if state != r["state"] else [])
+        differs = (parts[0] if len(parts) == 1 else f"{', '.join(parts[:-1])} and {parts[-1]}") + (" differs" if len(parts) == 1 else " differ")
+        f = _finding("vm.debarred", 7, title, "fail", outcome="pending_internal", code="possible_debarred_match",
+                     detail=f"Name is {d['similarity']}% similar to {r['name']} ({r['state']}), debarred until {r['debarred_until']}; "
+                            f"{differs}",
+                     evidence=[{"label": "Listed supplier", "value": f"{r['name']} · {r['state']}"},
+                               {"label": "Name similarity", "value": f"{d['similarity']}%"},
+                               {"label": "Different", "value": ", ".join(parts)}, {"label": "Reason listed", "value": r["reason"]}],
+                     owner="Compliance",
+                     question=f"{v.get('legal_name')} has a name close to {r['name']} ({r['state']}), which is debarred until "
+                              f"{r['debarred_until']}. The {differs}. Is it the same business, or a different one with a similar name?")
+    else:
+        f = _finding("vm.debarred", 7, title, "pass",
+                     detail=f"Checked by PAN, GSTIN and name against {d['checked']} suppliers debarred today")
+    _record(ctx, f, deps=["always"])
 
 
 # ------------------------------------------------------------------------------------------- stage 8-9

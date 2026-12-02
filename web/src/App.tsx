@@ -12,6 +12,8 @@ const NewRun = lazy(() => import('./pages/NewRun'))
 const CaseView = lazy(() => import('./pages/CaseView'))
 const ReviewQueue = lazy(() => import('./pages/ReviewQueue'))
 const VendorMaster = lazy(() => import('./pages/VendorMaster'))
+const Accuracy = lazy(() => import('./pages/Accuracy'))
+const CaseMemo = lazy(() => import('./pages/CaseMemo'))
 const VendorPortal = lazy(() => import('./pages/VendorPortal'))
 const FixPage = lazy(() => import('./pages/FixPage'))
 
@@ -25,6 +27,7 @@ export default function App() {
               <Route path="/" element={<Landing />} />
               <Route path="/fix/:token" element={<FixPage />} />
               <Route path="/portal" element={<VendorPortal />} />
+              <Route path="/cases/:id/memo" element={<CaseMemo />} />
               <Route element={<Layout />}>
                 <Route path="/overview" element={<Dashboard />} />
                 <Route path="/insights" element={<Insights />} />
@@ -32,6 +35,7 @@ export default function App() {
                 <Route path="/cases/:id" element={<CaseView />} />
                 <Route path="/review" element={<ReviewQueue />} />
                 <Route path="/vendors" element={<VendorMaster />} />
+                <Route path="/accuracy" element={<Accuracy />} />
               </Route>
             </Routes>
           </Suspense>

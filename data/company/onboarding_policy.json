@@ -63,6 +63,12 @@
     "bank_names_may_be_truncated": true
   },
   "msme_payment_terms_days": 45,
+  "msme_classification_max_age_years": 1,
+  "debarred_suppliers": {
+    "id_match": "reject",
+    "name_match": "Compliance reviews; a similar name alone never rejects",
+    "name_similarity": 88
+  },
   "gst_returns_max_periods_behind": 2,
   "bank_change": {
     "confirm_by": "a call to the phone number already on file, never one given in the request",

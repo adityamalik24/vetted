@@ -1,0 +1,64 @@
+{
+  "submission_id": "SUB-V48",
+  "version": 1,
+  "submitted_at": "2026-11-21T12:48:00+05:30",
+  "buyer": "Halcyon Retail Private Limited",
+  "vendor": {
+    "legal_name": "Vardhman Kitchen Equipment Private Limited",
+    "trade_name": "Vardhman Kitchen Equipment",
+    "constitution": "Private Limited Company",
+    "pan": "RKECV9761J",
+    "gstin": "24RKECV9761J1ZS",
+    "cin": "U28192GJ2012PTC364929",
+    "llpin": null,
+    "msme_declared": true,
+    "msme_number": "MSME-GJ-00-4233277",
+    "registered_address": {
+      "line1": "Plot 54, Phase II, Vatva GIDC",
+      "city": "Ahmedabad",
+      "state": "Gujarat",
+      "pincode": "382445"
+    },
+    "goods_or_services": "Commercial kitchen equipment for the store cafes"
+  },
+  "contact": {
+    "name": "Hitesh Shah",
+    "designation": "Director",
+    "email": "accounts@vardhmankitchenequipment.example",
+    "phone": "+91-00000-77056"
+  },
+  "bank": {
+    "account_holder_name": "Vardhman Kitchen Equipment Pvt Ltd",
+    "account_number": "740229696435380",
+    "ifsc": "XBCB0258926",
+    "bank_name": "Bharat Commerce Bank",
+    "branch": "Ahmedabad Vatva",
+    "account_type": "Current"
+  },
+  "declarations": {
+    "related_party_with_buyer": false,
+    "information_is_true": true
+  },
+  "documents": [
+    {
+      "type": "gst_certificate",
+      "file": "documents/gst_certificate.png"
+    },
+    {
+      "type": "pan_card",
+      "file": "documents/pan_card.png"
+    },
+    {
+      "type": "incorporation_certificate",
+      "file": "documents/incorporation_certificate.png"
+    },
+    {
+      "type": "cancelled_cheque",
+      "file": "documents/cancelled_cheque.png"
+    },
+    {
+      "type": "msme_certificate",
+      "file": "documents/msme_certificate.png"
+    }
+  ]
+}

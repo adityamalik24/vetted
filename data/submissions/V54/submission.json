@@ -1,0 +1,60 @@
+{
+  "submission_id": "SUB-V54",
+  "version": 1,
+  "submitted_at": "2026-11-25T18:09:00+05:30",
+  "buyer": "Halcyon Retail Private Limited",
+  "vendor": {
+    "legal_name": "Thar Handicrafts",
+    "trade_name": "Thar Handicrafts",
+    "constitution": "Partnership Firm",
+    "pan": "GJGFT8032C",
+    "gstin": "08GJGFT8032C1ZM",
+    "cin": null,
+    "llpin": null,
+    "msme_declared": true,
+    "msme_number": "MSME-RJ-00-3836883",
+    "registered_address": {
+      "line1": "E-112, Basni Industrial Area",
+      "city": "Jodhpur",
+      "state": "Rajasthan",
+      "pincode": "342003"
+    },
+    "goods_or_services": "Handicraft decor for festive displays"
+  },
+  "contact": {
+    "name": "Mahendra Bhati",
+    "designation": "Partner",
+    "email": "accounts@tharhandicrafts.example",
+    "phone": "+91-00000-41327"
+  },
+  "bank": {
+    "account_holder_name": "Thar Handicrafts",
+    "account_number": "260348617366971",
+    "ifsc": "XBCB0615951",
+    "bank_name": "Bharat Commerce Bank",
+    "branch": "Jodhpur Basni",
+    "account_type": "Current"
+  },
+  "declarations": {
+    "related_party_with_buyer": false,
+    "information_is_true": true
+  },
+  "documents": [
+    {
+      "type": "gst_certificate",
+      "file": "documents/gst_certificate.png"
+    },
+    {
+      "type": "pan_card",
+      "file": "documents/pan_card.png"
+    },
+    {
+      "type": "cancelled_cheque",
+      "file": "documents/cancelled_cheque.png"
+    },
+    {
+      "type": "msme_certificate",
+      "file": "documents/msme_certificate.png"
+    }
+  ]
+}

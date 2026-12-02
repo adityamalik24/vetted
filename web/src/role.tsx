@@ -30,6 +30,7 @@ export const ROLES: Record<RoleId, Role> = {
       { to: '/new', label: 'New run' },
       { to: '/review', label: 'Review queue', badge: 'review' },
       { to: '/vendors', label: 'Vendor master' },
+      { to: '/accuracy', label: 'Accuracy' },
     ],
     guide: [
       { t: 'Run V01: watch 9 stages run and the vendor land in the vendor master.', run: 'V01' },
@@ -51,6 +52,7 @@ export const ROLES: Record<RoleId, Role> = {
       { to: '/review', label: 'Review queue', badge: 'review' },
       { to: '/overview', label: 'Overview' },
       { to: '/vendors', label: 'Vendor master' },
+      { to: '/accuracy', label: 'Accuracy' },
     ],
     guide: [
       { t: 'Open a rejection waiting for you, Zenith Infra (struck off), and confirm it.', to: '/cases/V10' },
@@ -67,6 +69,7 @@ export const ROLES: Record<RoleId, Role> = {
     home: '/insights',
     nav: [
       { to: '/insights', label: 'Insights' },
+      { to: '/accuracy', label: 'Accuracy' },
       { to: '/overview', label: 'All runs' },
       { to: '/vendors', label: 'Vendor master' },
     ],
@@ -74,6 +77,7 @@ export const ROLES: Record<RoleId, Role> = {
       { t: 'Read the outcome split and the top reasons cases stop.', to: '/insights' },
       { t: 'See where pending cases are waiting: on vendors, on an owner, or on a second person.', to: '/insights' },
       { t: 'Check that micro and small vendors got 45-day payment terms.', to: '/vendors' },
+      { t: 'See every decision measured against the answer key, and what a basic check would have let through.', to: '/accuracy' },
     ],
     canAct: false,
   },
