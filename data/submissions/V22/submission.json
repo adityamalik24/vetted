@@ -1,0 +1,64 @@
+{
+  "submission_id": "SUB-V22",
+  "version": 1,
+  "submitted_at": "2026-11-21T13:19:00+05:30",
+  "buyer": "Halcyon Retail Private Limited",
+  "vendor": {
+    "legal_name": "Hillcrest Agro Foods Private Limited",
+    "trade_name": "Hillcrest Agro Foods",
+    "constitution": "Private Limited Company",
+    "pan": "RMKCH2004J",
+    "gstin": "27RMKCH2004J1ZK",
+    "cin": "U10611MH2017PTC376854",
+    "llpin": null,
+    "msme_declared": true,
+    "msme_number": "MSME-MH-00-8297438",
+    "registered_address": {
+      "line1": "Plot B-19, MIDC Hingna",
+      "city": "Nagpur",
+      "state": "Maharashtra",
+      "pincode": "440016"
+    },
+    "goods_or_services": "Packaged rice, flour and pulses"
+  },
+  "contact": {
+    "name": "Ashwin Deshmukh",
+    "designation": "Director",
+    "email": "accounts@hillcrestagrofoods.example",
+    "phone": "+91-00000-89067"
+  },
+  "bank": {
+    "account_holder_name": "Hillcrest Agro Foods Pvt Ltd",
+    "account_number": "415058746058015",
+    "ifsc": "XBCB0984153",
+    "bank_name": "Bharat Commerce Bank",
+    "branch": "Nagpur Hingna",
+    "account_type": "Current"
+  },
+  "declarations": {
+    "related_party_with_buyer": false,
+    "information_is_true": true
+  },
+  "documents": [
+    {
+      "type": "gst_certificate",
+      "file": "documents/gst_certificate.png"
+    },
+    {
+      "type": "pan_card",
+      "file": "documents/pan_card.png"
+    },
+    {
+      "type": "incorporation_certificate",
+      "file": "documents/incorporation_certificate.png"
+    },
+    {
+      "type": "cancelled_cheque",
+      "file": "documents/cancelled_cheque.png"
+    },
+    {
+      "type": "msme_certificate",
+      "file": "documents/msme_certificate.png"
+    }
+  ]
+}

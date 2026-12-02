@@ -1,0 +1,64 @@
+{
+  "submission_id": "SUB-V28",
+  "version": 1,
+  "submitted_at": "2026-11-20T13:53:00+05:30",
+  "buyer": "Halcyon Retail Private Limited",
+  "vendor": {
+    "legal_name": "Monsoon Beverages Private Limited",
+    "trade_name": "Monsoon Beverages",
+    "constitution": "Private Limited Company",
+    "pan": "EJCCM9141S",
+    "gstin": "09EJCCM9141S1Z2",
+    "cin": "U11040UP2019PTC373357",
+    "llpin": null,
+    "msme_declared": true,
+    "msme_number": "MSME-UP-00-1929475",
+    "registered_address": {
+      "line1": "Plot 44, Chinhat Industrial Area",
+      "city": "Lucknow",
+      "state": "Uttar Pradesh",
+      "pincode": "226010"
+    },
+    "goods_or_services": "Bottled juices and soft drinks"
+  },
+  "contact": {
+    "name": "Alok Tripathi",
+    "designation": "Director",
+    "email": "accounts@monsoonbeverages.example",
+    "phone": "+91-00000-91190"
+  },
+  "bank": {
+    "account_holder_name": "Monsoon Beverages Pvt Ltd",
+    "account_number": "24901424520214",
+    "ifsc": "XIUB0807538",
+    "bank_name": "Indraprastha Urban Bank",
+    "branch": "Lucknow Chinhat",
+    "account_type": "Current"
+  },
+  "declarations": {
+    "related_party_with_buyer": false,
+    "information_is_true": true
+  },
+  "documents": [
+    {
+      "type": "gst_certificate",
+      "file": "documents/gst_certificate.png"
+    },
+    {
+      "type": "pan_card",
+      "file": "documents/pan_card.png"
+    },
+    {
+      "type": "incorporation_certificate",
+      "file": "documents/incorporation_certificate.png"
+    },
+    {
+      "type": "cancelled_cheque",
+      "file": "documents/cancelled_cheque.png"
+    },
+    {
+      "type": "msme_certificate",
+      "file": "documents/msme_certificate.png"
+    }
+  ]
+}

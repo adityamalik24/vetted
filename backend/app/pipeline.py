@@ -314,6 +314,9 @@ def stage_registries(ctx: Ctx):
                      evidence=[{"label": "Registry status", "value": g["status"]}, {"label": "Since", "value": g.get("status_date") or "-"}],
                      owner="Compliance", question=f"Confirm rejection: GST registration is {g['status'].lower()} at the registry.",
                      ask="Your GST registration is not active. If you have registered again, please apply with your active GSTIN.")
+    elif not (v.get("legal_name") or "").strip():
+        f = _finding("reg.gst", 5, "GST registration verified", "skip",
+                     detail="Active at the registry; the name is compared once the form has a legal name")
     else:
         cmp = compare(v.get("legal_name"), g["legal_name"], {**rules, "bank_names_may_be_truncated": False})
         if not cmp["match"]:
@@ -336,6 +339,8 @@ def stage_registries(ctx: Ctx):
     if not pr:
         f = _finding("reg.pan", 5, "PAN verified", "fail", outcome="pending_vendor", code="pan_not_found",
                      detail="PAN not found", ask="We couldn't verify your PAN. Please check the number.")
+    elif not (v.get("legal_name") or "").strip():
+        f = _finding("reg.pan", 5, "PAN verified", "skip", detail="PAN found; the name is compared once the form has a legal name")
     else:
         expected = proprietor_and_trade(v.get("legal_name"))[0] if cons == "Proprietorship" else v.get("legal_name")
         cmp = compare(pr["name_on_pan"], expected, rules)
@@ -384,7 +389,7 @@ def stage_registries(ctx: Ctx):
                              f"payments must be made within {ctx.policy['msme_payment_terms_days']} days (MSMED Act s.15, Income Tax s.43B(h))"
                              if u["enterprise_type"] in MSME_45_DAY else "medium enterprises are not covered by the 45-day rule; standard terms apply"),
                          evidence=[{"label": "Type", "value": u["enterprise_type"]}, {"label": "Registered", "value": u["date_of_registration"]}])
-        _record(ctx, f, deps=["form:vendor.msme_number", "form:vendor.pan", "doc:msme_certificate"])
+        _record(ctx, f, deps=["form:vendor.msme_number", "form:vendor.pan", "form:vendor.msme_declared", "doc:msme_certificate"])
     else:
         _record(ctx, _finding("reg.msme", 5, "MSME registration verified", "skip", detail="Vendor did not declare MSME registration"),
                 deps=["form:vendor.msme_declared"])
@@ -396,6 +401,8 @@ def stage_bank(ctx: Ctx):
     code = (b.get("ifsc") or "").upper()
     info = registry.ifsc(code)
     deps = ["form:bank", "doc:cancelled_cheque"]
+    holder_deps = deps + ["form:vendor.legal_name", "form:vendor.trade_name", "form:vendor.constitution",
+                          "form:vendor.gstin", "form:vendor.cin", "form:vendor.llpin"]
     _record(ctx, _finding("bank.ifsc", 6, "IFSC exists", "pass" if info else "fail", outcome="pending_vendor", code="ifsc_unknown",
                           detail=f"{info['bank']}, {info['branch']}" if info else f"{code} is not in the IFSC directory",
                           ask=None if info else "We couldn't find the IFSC you entered. Please check it."), deps=deps)
@@ -415,6 +422,11 @@ def stage_bank(ctx: Ctx):
     if cons == "Proprietorship":
         prop, trade = proprietor_and_trade(v.get("legal_name"))
         targets = [x for x in (prop, trade, v.get("trade_name")) if x]
+    if not (v.get("legal_name") or "").strip():  # a proprietor's own account can't be recognised without their name
+        _record(ctx, _finding("bank.holder", 6, "Account holder is the vendor", "skip",
+                              detail=f"Bank says '{pd['name_at_bank']}'; compared once the form has a legal name",
+                              doc="cancelled_cheque"), deps=holder_deps)
+        return
     results = [(t, compare(pd["name_at_bank"], t, rules)) for t in targets]
     best = max(results, key=lambda x: (x[1]["match"], x[1]["similarity"]))
     if best[1]["match"]:
@@ -424,7 +436,7 @@ def stage_bank(ctx: Ctx):
         _record(ctx, _finding("bank.holder", 6, "Account holder is the vendor", "pass",
                               detail=f"Bank says '{pd['name_at_bank']}': {how}",
                               evidence=[{"label": "Bank says", "value": pd["name_at_bank"]}, {"label": "Matched to", "value": best[0]},
-                                        {"label": "Similarity", "value": f"{best[1]['similarity']}%"}], doc="cancelled_cheque"), deps=deps)
+                                        {"label": "Similarity", "value": f"{best[1]['similarity']}%"}], doc="cancelled_cheque"), deps=holder_deps)
         return
     people = _people(ctx)
     person = next((n for n in people if compare(pd["name_at_bank"], n, rules)["match"]), None)
@@ -437,7 +449,7 @@ def stage_bank(ctx: Ctx):
                   {"label": "Account type", "value": pd["account_type"]}],
         ask=f"The bank account you gave is not held in the name of {v.get('legal_name')}. We can only pay a business into an "
             f"account in its own name. Please share a cancelled cheque or bank letter for an account held by {v.get('legal_name')}.",
-        doc="cancelled_cheque"), deps=deps)
+        doc="cancelled_cheque"), deps=holder_deps)
 
 
 # ------------------------------------------------------------------------------------------- stage 7
@@ -489,9 +501,22 @@ def stage_vendor_master(ctx: Ctx):
 
 
 # ------------------------------------------------------------------------------------------- stage 8-9
+_PAN_FOLLOW_ON = {"gstin_pan_mismatch", "pan_name_mismatch", "pan_not_found", "msme_not_found"}
+# Keys are a reason code or a check id; values are the reason codes that one root problem drags along with it.
+# The graph must stay acyclic (tests/test_rules.py checks it), so some root always remains to ask about.
 FOLLOW_ON = {
-    "pan_is_individual": {"gstin_pan_mismatch", "pan_name_mismatch", "pan_not_found"},
-    "pan_type_mismatch": {"gstin_pan_mismatch", "pan_name_mismatch", "pan_not_found"},
+    "pan_is_individual": _PAN_FOLLOW_ON,
+    "pan_type_mismatch": _PAN_FOLLOW_ON,
+    "pan_format": _PAN_FOLLOW_ON | {"pan_is_individual", "pan_type_mismatch"},
+    "gstin_format": {"gstin_not_found", "gstin_pan_mismatch", "gstin_state_mismatch"},
+    "cin_format": {"company_not_found"},
+    "ifsc_format": {"ifsc_unknown", "bank_account_not_verified"},
+    "ifsc_unknown": {"bank_account_not_verified"},
+    # an ID typed differently from the document: the registry miss that follows is the same mistake
+    "read.cancelled_cheque": {"ifsc_unknown", "bank_account_not_verified"},
+    "read.msme_certificate": {"msme_not_found"},
+    "read.gst_certificate": {"gstin_not_found"},
+    "read.incorporation_certificate": {"company_not_found"},
 }
 
 
@@ -510,17 +535,18 @@ def decide(findings: list[dict], policy: dict, msme_type: str | None) -> dict:
     elif internal:
         status, lane, head = "pending", "internal", internal[0]
     elif vendor:
-        status, lane, head = "pending", "vendor", vendor[0]
+        status, lane, head = "pending", "vendor", None  # chosen below, once follow-on findings are set aside
     else:
         status, lane, head = "approved", None, None
     # One mistake, one question: a wrong PAN also breaks "GSTIN contains the PAN" and "PAN in the business's name".
     # Those follow-on findings stay in the evidence, but the vendor is only asked the root question.
-    codes = {f["code"] for f in vendor}
-    hidden = set().union(*(FOLLOW_ON.get(c, set()) for c in codes))
+    roots = {f["code"] for f in vendor} | {f["id"] for f in vendor}
+    hidden = set().union(*(FOLLOW_ON.get(c, set()) for c in roots))
+    shown = [f for f in vendor if f["code"] not in hidden] or vendor
+    if lane == "vendor":
+        head = shown[0]
     asks, seen = [], set()
-    for f in vendor:
-        if f["code"] in hidden:
-            continue
+    for f in shown:
         items = f.get("asks") or ([{"ask": f["ask"], "doc": f.get("doc")}] if f["ask"] else [])
         for it in items:
             if it["ask"] not in seen:
@@ -532,7 +558,7 @@ def decide(findings: list[dict], policy: dict, msme_type: str | None) -> dict:
         "primary_reason": head["code"] if head else "all_checks_pass",
         "headline": head["detail"] if head else "Every check passed",
         "reasons": [{"code": f["code"], "detail": f["detail"], "outcome": f["outcome"], "check": f["id"]}
-                    for f in rejects + internal + vendor],
+                    for f in rejects + internal + shown + [f for f in vendor if f not in shown]],
         "vendor_asks": asks if status == "pending" and lane == "vendor" else [],
         "owner": (head or {}).get("owner") or ("Compliance" if status == "rejected" else None),
         "owner_question": (head or {}).get("question"),

@@ -1,0 +1,275 @@
+"""The HTTP API, end to end, the way the UI and the vendor use it: startup seeding, the live event stream,
+the vendor fix link (prepared resubmission and real uploads), two-person review, the vendor inbox's privacy
+guarantees, Run all, reset, and input validation on the one public surface (the fix link)."""
+import json
+import time
+
+import pytest
+from fastapi.testclient import TestClient
+
+from app import registry, service, store
+from app.config import DATA_DIR
+from app.main import app
+from support import FIRST, KEY
+
+DEMO = set(service.DEMO_LIVE)
+SEEDED = len(FIRST) - len(DEMO)
+
+
+@pytest.fixture(scope="module")
+def api():
+    with TestClient(app) as c:
+        c.post("/api/demo/reset").raise_for_status()
+        yield c
+    # leave nothing behind for the pipeline-only tests that share this process
+    store.reset()
+    registry.reset_vendor_master()
+
+
+def wait(api, case_id, timeout=60):
+    t0 = time.time()
+    while time.time() - t0 < timeout:
+        c = api.get(f"/api/cases/{case_id}")
+        if c.status_code == 200 and c.json()["case"]["status"] not in ("running",):
+            return c.json()
+        time.sleep(0.1)
+    raise AssertionError(f"{case_id} still running after {timeout}s")
+
+
+def sse(api, run_id, after=0):
+    events = []
+    with api.stream("GET", f"/api/runs/{run_id}/events?after={after}") as r:
+        assert r.headers["content-type"].startswith("text/event-stream")
+        typ = None
+        for line in r.iter_lines():
+            if line.startswith("event: "):
+                typ = line[7:]
+            elif line.startswith("data: "):
+                events.append((typ, json.loads(line[6:])))
+    return events
+
+
+def expected(key):
+    k = KEY[f"SUB-{key}"]
+    return k["expected_status"], k["primary_reason"]
+
+
+# ------------------------------------------------------------------------------------------------ startup and reads
+def test_startup_seeds_everything_but_the_live_demo_cases(api):
+    m = api.get("/api/metrics").json()
+    assert m["cases"] == SEEDED
+    assert m["approved"] + m["pending"] + m["rejected"] == m["cases"]
+    assert m["touchless"] == m["approved"] and m["touchless_rate"] == round(100 * m["approved"] / m["cases"])
+    assert m["touchless_rate"] >= 75, "the seeded mix is mostly clean, as real onboarding traffic is"
+    assert m["median_seconds"] is not None and m["hours_saved"] > 0
+    cases = api.get("/api/cases").json()
+    assert len(cases) == SEEDED and not any(c["status"] in ("running", "error") for c in cases)
+    for c in cases:
+        assert (c["status"], c["primary_reason"]) == expected(c["id"]), c["id"]
+
+
+def test_samples_mark_the_demo_cases_as_waiting(api):
+    s = api.get("/api/samples").json()
+    assert len(s) == len(FIRST)
+    assert {x["key"] for x in s if x["case"] is None} == DEMO
+    assert all(x["demo"] == (x["key"] in DEMO) for x in s)
+
+
+def test_meta_lists_nine_stages(api):
+    m = api.get("/api/meta").json()
+    assert [s["n"] for s in m["stages"]] == list(range(1, 10))
+    assert m["buyer"] and m["policy_version"] == service.POLICY_VERSION
+
+
+@pytest.mark.parametrize("path", ["/api/cases/NOPE", "/api/fix/not-a-token", "/api/cases/V13/v/9/doc/pan_card",
+                                  "/api/cases/V13/v/1/doc/passport", "/api/runs/R-NOPE/events"])
+def test_unknown_things_are_404(api, path):
+    assert api.get(path).status_code == 404
+
+
+@pytest.mark.parametrize("sample", ["NOPE", "../V01", "V01/../V02", "V01/resubmission", "", "v01"])
+def test_run_rejects_anything_but_a_sample_key(api, sample):
+    assert api.post("/api/runs", json={"sample": sample}).status_code in (404, 422)
+
+
+def test_documents_are_served_as_images(api):
+    sub = json.loads((DATA_DIR / "submissions/V13/submission.json").read_text())
+    for d in sub["documents"]:
+        r = api.get(f"/api/cases/V13/v/1/doc/{d['type']}")
+        assert r.status_code == 200 and r.headers["content-type"].startswith("image/"), d
+        assert len(r.content) > 5000
+
+
+# ------------------------------------------------------------------------------------------------ a live run
+def test_live_run_streams_every_stage_and_ends_with_the_decision(api):
+    r = api.post("/api/runs", json={"sample": "V03"}).json()
+    events = sse(api, r["run_id"])
+    types = [t for t, _ in events]
+    assert types[0] == "start" and types[-1] == "done"
+    seqs = [p["_seq"] for _, p in events]
+    assert seqs == sorted(seqs) and len(seqs) == len(set(seqs))
+    finished = {p["n"] for t, p in events if t == "stage" and p["state"] != "running"}
+    assert finished == set(range(1, 10))
+    done = events[-1][1]["decision"]
+    assert (done["status"], done["primary_reason"]) == expected("V03")
+    assert done["fix_token"], "a vendor-lane case gets a fix link"
+    # a reconnecting browser resumes where it left off
+    later = sse(api, r["run_id"], after=seqs[len(seqs) // 2])
+    assert [p["_seq"] for _, p in later] == seqs[len(seqs) // 2 + 1:]
+    detail = wait(api, "V03")
+    assert detail["case"]["status"] == "pending" and detail["runs"][-1]["mode"] == "live"
+    assert detail["messages"][-1]["audience"] == "vendor" and detail["fix_link"]["token"] == done["fix_token"]
+
+
+# ------------------------------------------------------------------------------------------------ vendor fix link
+def test_fix_link_with_the_prepared_resubmission(api):
+    api.post("/api/runs", json={"sample": "V07"})
+    d = wait(api, "V07")
+    token = d["fix_link"]["token"]
+    view = api.get(f"/api/fix/{token}").json()
+    assert [a["doc"] for a in view["asks"]] == ["cancelled_cheque", "msme_certificate"]
+    assert view["sample_fix"] and not view["used"]
+    assert "findings" not in view and "evidence" not in json.dumps(view), "the vendor sees questions, not internals"
+
+    r = api.post(f"/api/fix/{token}", data={"use_sample": "true"})
+    assert r.status_code == 200 and r.json()["version"] == 2
+    d = wait(api, "V07")
+    assert d["case"]["status"] == "approved" and d["case"]["current_version"] == 2
+    v2 = d["runs"][-1]["decision"]
+    assert v2["reused"] > 0, "unchanged checks were reused, not redone"
+    assert {"doc:cancelled_cheque", "doc:msme_certificate"} <= set(d["versions"][-1]["changed"])
+    assert d["case"]["vendor_id"].startswith("VND-")
+    # a link works once
+    assert api.post(f"/api/fix/{token}", data={"use_sample": "true"}).status_code == 400
+    assert api.get(f"/api/fix/{token}").json()["used"]
+
+
+def test_fix_link_with_real_uploads(api):
+    api.post("/api/runs", json={"sample": "V07"})
+    token = wait(api, "V07")["fix_link"]["token"]
+    docs = DATA_DIR / "submissions/V07/resubmission/documents"
+    files = {t: (f"{t}.png", (docs / f"{t}.png").read_bytes(), "image/png") for t in ("cancelled_cheque", "msme_certificate")}
+    assert api.post(f"/api/fix/{token}", files=files).status_code == 200
+    d = wait(api, "V07")
+    assert d["case"]["status"] == "approved", d["runs"][-1]["decision"]["primary_reason"]
+
+
+def test_fix_link_typed_correction(api):
+    """A vendor fixes a typed value (no file) through the link: the IFSC field."""
+    api.post("/api/runs", json={"sample": "V07"})
+    token = wait(api, "V07")["fix_link"]["token"]
+    good_ifsc = json.loads((DATA_DIR / "submissions/V07/submission.json").read_text())["bank"]["ifsc"]
+    r = api.post(f"/api/fix/{token}", data={"bank.ifsc": good_ifsc})
+    assert r.status_code == 200
+    d = wait(api, "V07")
+    assert d["case"]["current_version"] == 2
+    assert d["case"]["status"] == "pending", "an unchanged IFSC doesn't supply the missing documents"
+
+
+@pytest.mark.parametrize("bad", [
+    {"files": {"../../escape": ("x.png", b"\x89PNG....", "image/png")}},
+    {"files": {"pan_card": ("x.exe", b"MZ....", "application/octet-stream")}},
+    {"files": {"pan_card": ("x.png", b"", "image/png")}},
+    {"data": {"vendor.contact_override": "x"}},
+    {"data": {"bank.__class__": "x"}},
+])
+def test_fix_link_refuses_anything_unexpected(api, bad):
+    api.post("/api/runs", json={"sample": "V07"})
+    token = wait(api, "V07")["fix_link"]["token"]
+    r = api.post(f"/api/fix/{token}", **bad)
+    assert r.status_code == 400, r.text
+    assert not api.get(f"/api/fix/{token}").json()["used"], "a refused upload does not use up the link"
+    from app.config import STATE_DIR
+    assert not list(STATE_DIR.rglob("escape*")), "nothing was written outside the case's upload folder"
+
+
+# ------------------------------------------------------------------------------------------------ two-person review
+def test_internal_case_needs_two_different_people(api):
+    api.post("/api/runs", json={"sample": "V06"})
+    d = wait(api, "V06")
+    assert d["case"]["review_state"] == "awaiting_owner"
+    assert api.post("/api/cases/V06/review", json={"action": "confirm", "actor": "lead"}).status_code == 400
+    assert api.post("/api/cases/V06/review", json={"action": "propose_approve", "actor": "analyst"}).status_code == 200
+    r = api.post("/api/cases/V06/review", json={"action": "confirm", "actor": "analyst"})
+    assert r.status_code == 400 and "Maker-checker" in r.json()["detail"]
+    r = api.post("/api/cases/V06/review", json={"action": "confirm", "actor": "lead"}).json()
+    assert r["status"] == "approved" and r["review_state"] == "confirmed" and r["vendor_id"]
+    assert any(v.get("source_case") == "V06" and v.get("approved_by_review") for v in api.get("/api/vendor-master").json())
+    m = api.get("/api/metrics").json()
+    assert m["touchless"] == m["approved"] - 1, "an approval a person made is not counted as touchless"
+
+
+def test_send_back_returns_the_case_to_its_owner(api):
+    api.post("/api/runs", json={"sample": "V06"})
+    wait(api, "V06")
+    api.post("/api/cases/V06/review", json={"action": "propose_reject", "actor": "analyst"})
+    r = api.post("/api/cases/V06/review", json={"action": "decline", "actor": "lead"}).json()
+    assert r["review_state"] == "awaiting_owner" and r["status"] == "pending"
+
+
+def test_rejection_is_held_until_a_second_person_confirms(api):
+    api.post("/api/runs", json={"sample": "V04"})
+    wait(api, "V04")
+    inbox = {i["case_id"]: i for i in api.get("/api/vendor-inbox").json()}
+    assert inbox["V04"]["state"] == "Under review" and inbox["V04"]["message"] is None, "nothing is sent before confirmation"
+    assert api.post("/api/cases/V04/review", json={"action": "bogus", "actor": "lead"}).status_code == 400
+    r = api.post("/api/cases/V04/review", json={"action": "confirm", "actor": "lead"}).json()
+    assert r["status"] == "rejected" and r["review_state"] == "confirmed"
+    msg = {i["case_id"]: i for i in api.get("/api/vendor-inbox").json()}["V04"]
+    assert msg["state"] == "Not approved" and msg["message"]
+    assert "Sunrise" not in json.dumps(msg), "the rejection never names the business the GSTIN belongs to"
+
+
+def test_vendor_inbox_shows_only_what_was_sent(api):
+    inbox = api.get("/api/vendor-inbox").json()
+    raw = json.dumps(inbox)
+    for leak in ("findings", "evidence", "owner_question", "name_at_bank", "VIKRAM SETHI"):
+        assert leak not in raw, leak
+    states = {i["state"] for i in inbox}
+    assert states <= {"Approved", "Not approved", "Action needed", "Under review"}
+    for i in inbox:
+        assert (i["token"] is not None) == (i["state"] == "Action needed")
+
+
+# ------------------------------------------------------------------------------------------------ run all, re-runs, reset
+def test_rerunning_an_approved_vendor_is_not_a_duplicate_of_itself(api):
+    api.post("/api/runs", json={"sample": "V13"})
+    first = wait(api, "V13")["case"]
+    api.post("/api/runs", json={"sample": "V13"})
+    again = wait(api, "V13")["case"]
+    assert first["status"] == again["status"] == "approved"
+    owned = [v for v in api.get("/api/vendor-master").json() if v.get("source_case") == "V13"]
+    assert len(owned) == 1, "a re-run replaces the vendor record instead of adding a second one"
+
+
+def test_run_all_runs_every_waiting_vendor_concurrently(api):
+    api.post("/api/demo/reset")
+    started = api.post("/api/runs/waiting").json()["started"]
+    assert set(started) == DEMO
+    time.sleep(0.2)
+    for k in started:
+        d = wait(api, k)
+        assert (d["case"]["status"], d["case"]["primary_reason"]) == expected(k), k
+    assert api.post("/api/runs/waiting").json()["started"] == []
+    m = api.get("/api/metrics").json()
+    assert m["cases"] == len(FIRST) and not [c for c in api.get("/api/cases").json() if c["status"] == "error"]
+
+
+def test_reset_returns_to_the_starting_state(api):
+    api.post("/api/demo/reset")
+    assert api.get("/api/metrics").json()["cases"] == SEEDED
+    assert not [v for v in api.get("/api/vendor-master").json() if v.get("source_case") in DEMO]
+    assert {x["key"] for x in api.get("/api/samples").json() if x["case"] is None} == DEMO
+
+
+# ------------------------------------------------------------------------------------------------ the site itself
+def test_site_routes_serve_the_app(api):
+    from app.config import WEB_DIST
+    if not (WEB_DIST / "index.html").exists():
+        pytest.skip("web/dist not built")
+    for path in ("/", "/overview", "/cases/V13", "/fix/anything", "/portal"):
+        r = api.get(path)
+        assert r.status_code == 200 and "<div id=\"root\">" in r.text, path
+    v = api.get("/media/vetted-overview.mp4", headers={"Range": "bytes=0-1023"})
+    assert v.status_code in (200, 206) and v.headers["content-type"] == "video/mp4"
+    assert api.get("/media/vetted-overview-poster.jpg").headers["content-type"] == "image/jpeg"

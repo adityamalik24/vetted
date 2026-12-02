@@ -1,6 +1,7 @@
 import asyncio
 import json
 import logging
+import re
 
 from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
 from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
@@ -45,9 +46,15 @@ class RunReq(BaseModel):
 
 @app.post("/api/runs")
 def start_run(req: RunReq):
-    if not (service.DATA_DIR / "submissions" / req.sample / "submission.json").exists():
+    if not re.fullmatch(r"V\d{2,3}", req.sample) or not (service.DATA_DIR / "submissions" / req.sample / "submission.json").exists():
         raise HTTPException(404, "Unknown sample")
     return service.start_sample(req.sample, live=req.live)
+
+
+@app.post("/api/runs/waiting")
+def run_waiting():
+    """Runs, live, every sample vendor that has not been run since the last reset."""
+    return {"started": service.run_waiting()}
 
 
 @app.get("/api/runs/{run_id}/events")

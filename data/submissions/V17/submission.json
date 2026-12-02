@@ -1,0 +1,60 @@
+{
+  "submission_id": "SUB-V17",
+  "version": 1,
+  "submitted_at": "2026-11-20T18:15:00+05:30",
+  "buyer": "Halcyon Retail Private Limited",
+  "vendor": {
+    "legal_name": "Kesar Dairy Products",
+    "trade_name": "Kesar Dairy Products",
+    "constitution": "Partnership Firm",
+    "pan": "OUIFK3617X",
+    "gstin": "24OUIFK3617X1Z1",
+    "cin": null,
+    "llpin": null,
+    "msme_declared": true,
+    "msme_number": "MSME-GJ-00-7937226",
+    "registered_address": {
+      "line1": "Survey 214, Vatva GIDC Phase 1",
+      "city": "Ahmedabad",
+      "state": "Gujarat",
+      "pincode": "382445"
+    },
+    "goods_or_services": "Paneer, curd and buttermilk"
+  },
+  "contact": {
+    "name": "Jignesh Shah",
+    "designation": "Partner",
+    "email": "accounts@kesardairyproducts.example",
+    "phone": "+91-00000-75056"
+  },
+  "bank": {
+    "account_holder_name": "Kesar Dairy Products",
+    "account_number": "709980156067108",
+    "ifsc": "XKMB0307822",
+    "bank_name": "Konkan Mercantile Bank",
+    "branch": "Ahmedabad Vatva",
+    "account_type": "Current"
+  },
+  "declarations": {
+    "related_party_with_buyer": false,
+    "information_is_true": true
+  },
+  "documents": [
+    {
+      "type": "gst_certificate",
+      "file": "documents/gst_certificate.pdf"
+    },
+    {
+      "type": "pan_card",
+      "file": "documents/pan_card.png"
+    },
+    {
+      "type": "cancelled_cheque",
+      "file": "documents/cancelled_cheque.png"
+    },
+    {
+      "type": "msme_certificate",
+      "file": "documents/msme_certificate.png"
+    }
+  ]
+}

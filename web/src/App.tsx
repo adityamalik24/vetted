@@ -6,6 +6,7 @@ import FixPage from './pages/FixPage'
 import Insights from './pages/Insights'
 import VendorPortal from './pages/VendorPortal'
 import { RoleProvider } from './role'
+import { PaletteProvider } from './CommandPalette'
 import Landing from './pages/Landing'
 import NewRun from './pages/NewRun'
 import ReviewQueue from './pages/ReviewQueue'
@@ -15,6 +16,7 @@ export default function App() {
   return (
     <RoleProvider>
     <BrowserRouter>
+      <PaletteProvider>
       <Routes>
         <Route path="/" element={<Landing />} />
         <Route path="/fix/:token" element={<FixPage />} />
@@ -28,6 +30,7 @@ export default function App() {
           <Route path="/vendors" element={<VendorMaster />} />
         </Route>
       </Routes>
+      </PaletteProvider>
     </BrowserRouter>
     </RoleProvider>
   )

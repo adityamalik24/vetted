@@ -23,6 +23,13 @@ export default function CaseView() {
   const roleId = useRole().role.id
 
   const load = useCallback(() => api.case(id).then(setD), [id])
+  const [ids, setIds] = useState<string[]>([])
+  useEffect(() => {
+    api.cases().then((cs) => setIds(cs.map((x) => x.id).sort()))
+  }, [id])
+  const at = ids.indexOf(id)
+  const prev = at > 0 ? ids[at - 1] : null
+  const next = at >= 0 && at < ids.length - 1 ? ids[at + 1] : null
   useEffect(() => {
     load()
     api.meta().then((m) => setStages(m.stages))
@@ -79,6 +86,27 @@ export default function CaseView() {
           </Link>
           <span>/</span>
           <span className="font-mono">{c.submission_id}</span>
+          {at >= 0 && (
+            <div className="ml-auto flex items-center gap-1">
+              <button
+                disabled={!prev}
+                onClick={() => prev && nav(`/cases/${prev}`)}
+                className="rounded-md border border-line px-2 py-1 font-mono hover:border-line-2 hover:text-ink disabled:opacity-30"
+              >
+                ← {prev ?? ''}
+              </button>
+              <span className="px-1.5 font-mono text-ink-4">
+                {at + 1} of {ids.length}
+              </span>
+              <button
+                disabled={!next}
+                onClick={() => next && nav(`/cases/${next}`)}
+                className="rounded-md border border-line px-2 py-1 font-mono hover:border-line-2 hover:text-ink disabled:opacity-30"
+              >
+                {next ?? ''} →
+              </button>
+            </div>
+          )}
         </div>
         <div className="flex items-start justify-between gap-6">
           <div>

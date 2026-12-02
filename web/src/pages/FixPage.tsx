@@ -8,9 +8,18 @@ const FIELD_ASKS: Record<string, { field: string; label: string }> = {
   pan_is_individual: { field: 'vendor.pan', label: 'Business PAN' },
   pan_type_mismatch: { field: 'vendor.pan', label: 'Business PAN' },
   pan_name_mismatch: { field: 'vendor.pan', label: 'Business PAN' },
+  pan_format: { field: 'vendor.pan', label: 'Business PAN' },
+  pan_not_found: { field: 'vendor.pan', label: 'Business PAN' },
   gstin_format: { field: 'vendor.gstin', label: 'GSTIN' },
   gstin_pan_mismatch: { field: 'vendor.gstin', label: 'GSTIN' },
+  gstin_not_found: { field: 'vendor.gstin', label: 'GSTIN' },
+  gstin_state_mismatch: { field: 'vendor.gstin', label: 'GSTIN' },
+  cin_format: { field: 'vendor.cin', label: 'CIN / LLPIN' },
+  company_not_found: { field: 'vendor.cin', label: 'CIN / LLPIN' },
+  msme_not_found: { field: 'vendor.msme_number', label: 'MSME number' },
   ifsc_format: { field: 'bank.ifsc', label: 'IFSC' },
+  ifsc_unknown: { field: 'bank.ifsc', label: 'IFSC' },
+  bank_account_not_verified: { field: 'bank.account_number', label: 'Account number' },
 }
 const DOC_FOR: Record<string, string> = { bank_holder_not_entity: 'cancelled_cheque', pan_is_individual: 'pan_card' }
 

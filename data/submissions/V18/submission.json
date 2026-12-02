@@ -1,0 +1,64 @@
+{
+  "submission_id": "SUB-V18",
+  "version": 1,
+  "submitted_at": "2026-11-27T17:51:00+05:30",
+  "buyer": "Halcyon Retail Private Limited",
+  "vendor": {
+    "legal_name": "Quickfold Uniforms Private Limited",
+    "trade_name": "Quickfold Uniforms",
+    "constitution": "Private Limited Company",
+    "pan": "BLSCQ6592F",
+    "gstin": "03BLSCQ6592F1ZB",
+    "cin": "U14101PB2018PTC254835",
+    "llpin": null,
+    "msme_declared": true,
+    "msme_number": "MSME-PB-00-4235897",
+    "registered_address": {
+      "line1": "Plot 31, Industrial Area A",
+      "city": "Ludhiana",
+      "state": "Punjab",
+      "pincode": "141010"
+    },
+    "goods_or_services": "Staff uniforms and aprons"
+  },
+  "contact": {
+    "name": "Gurpreet Kaur",
+    "designation": "Director",
+    "email": "accounts@quickfolduniforms.example",
+    "phone": "+91-00000-81213"
+  },
+  "bank": {
+    "account_holder_name": "Quickfold Uniforms Pvt Ltd",
+    "account_number": "77947000909605",
+    "ifsc": "XBCB0214330",
+    "bank_name": "Bharat Commerce Bank",
+    "branch": "Ludhiana Industrial Area",
+    "account_type": "Current"
+  },
+  "declarations": {
+    "related_party_with_buyer": false,
+    "information_is_true": true
+  },
+  "documents": [
+    {
+      "type": "gst_certificate",
+      "file": "documents/gst_certificate.png"
+    },
+    {
+      "type": "pan_card",
+      "file": "documents/pan_card.png"
+    },
+    {
+      "type": "incorporation_certificate",
+      "file": "documents/incorporation_certificate.png"
+    },
+    {
+      "type": "cancelled_cheque",
+      "file": "documents/cancelled_cheque.png"
+    },
+    {
+      "type": "msme_certificate",
+      "file": "documents/msme_certificate.png"
+    }
+  ]
+}

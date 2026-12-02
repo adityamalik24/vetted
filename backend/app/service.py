@@ -59,6 +59,19 @@ def start_sample(key: str, live: bool = True) -> dict:
     return _start_run(key, 1, live)
 
 
+def run_waiting(live: bool = True) -> list[str]:
+    """Starts every sample that has not been run yet, a moment apart so the dashboard shows them land one by one."""
+    keys = [s["key"] for s in samples() if not s["case"]]
+
+    def go():
+        for k in keys:
+            start_sample(k, live=live)
+            time.sleep(0.6)
+
+    threading.Thread(target=go, daemon=True).start()
+    return keys
+
+
 def registry_remove_case(case_id: str):
     import json as _j
     p = registry.VENDOR_MASTER_ADDED
@@ -205,10 +218,28 @@ def fix_view(token: str) -> dict | None:
             "version": link["version"], "sample_fix": has_sample}
 
 
+UPLOAD_TYPES = {".pdf", ".png", ".jpg", ".jpeg"}
+UPLOAD_MAX_BYTES = 10 * 1024 * 1024
+EDITABLE_FIELDS = {"vendor.legal_name", "vendor.trade_name", "vendor.pan", "vendor.gstin", "vendor.cin", "vendor.llpin",
+                   "vendor.msme_number", "bank.account_holder_name", "bank.account_number", "bank.ifsc"}
+
+
 def submit_fix(token: str, files: dict[str, tuple[str, bytes]], use_sample: bool = False, fields: dict | None = None) -> dict:
     link = store.row("SELECT * FROM fix_links WHERE token=?", token)
     if not link or link["used_at"]:
         raise ValueError("This link has already been used or does not exist.")
+    # The fix link is the one public surface: accept only known document slots, real document files and known fields.
+    from .docreader import DOC_LABELS
+    for dtype, (fname, data) in files.items():
+        if dtype not in DOC_LABELS:
+            raise ValueError(f"Unknown document type: {dtype}")
+        if Path(fname).suffix.lower() not in UPLOAD_TYPES:
+            raise ValueError("Please upload a PDF, JPG or PNG file.")
+        if not data or len(data) > UPLOAD_MAX_BYTES:
+            raise ValueError("Files must be between 1 byte and 10 MB.")
+    for path in (fields or {}):
+        if path not in EDITABLE_FIELDS:
+            raise ValueError(f"Unknown field: {path}")
     case_id, old_v = link["case_id"], link["version"]
     old = store.row("SELECT * FROM versions WHERE case_id=? AND version=?", case_id, old_v)
     old_sub, old_base = json.loads(old["submission"]), Path(old["base_dir"])

@@ -131,6 +131,7 @@ export const api = {
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ action, actor, note }),
     }).then(j<CaseRow>),
+  runWaiting: () => fetch('/api/runs/waiting', { method: 'POST' }).then(j<{ started: string[] }>),
   reset: () => fetch('/api/demo/reset', { method: 'POST' }).then(j<{ ok: boolean }>),
   fix: (token: string) => fetch(`/api/fix/${token}`).then(j<any>),
   submitFix: (token: string, body: FormData) =>

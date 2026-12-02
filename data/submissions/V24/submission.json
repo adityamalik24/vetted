@@ -1,0 +1,64 @@
+{
+  "submission_id": "SUB-V24",
+  "version": 1,
+  "submitted_at": "2026-11-18T10:39:00+05:30",
+  "buyer": "Halcyon Retail Private Limited",
+  "vendor": {
+    "legal_name": "Cloudnest Technologies Private Limited",
+    "trade_name": "Cloudnest Technologies",
+    "constitution": "Private Limited Company",
+    "pan": "LIZCC4502B",
+    "gstin": "29LIZCC4502B1ZU",
+    "cin": "U62020KA2021PTC224676",
+    "llpin": null,
+    "msme_declared": true,
+    "msme_number": "MSME-KA-00-5005066",
+    "registered_address": {
+      "line1": "3rd Floor, Outer Ring Road, Bellandur",
+      "city": "Bengaluru",
+      "state": "Karnataka",
+      "pincode": "560103"
+    },
+    "goods_or_services": "Store Wi-Fi and network support"
+  },
+  "contact": {
+    "name": "Abhishek Kamath",
+    "designation": "Director",
+    "email": "accounts@cloudnesttechnologies.example",
+    "phone": "+91-00000-27978"
+  },
+  "bank": {
+    "account_holder_name": "Cloudnest Technologies Pvt Ltd",
+    "account_number": "698837032773761",
+    "ifsc": "XDSB0299687",
+    "bank_name": "Deccan Sahakari Bank",
+    "branch": "Bengaluru Bellandur",
+    "account_type": "Current"
+  },
+  "declarations": {
+    "related_party_with_buyer": false,
+    "information_is_true": true
+  },
+  "documents": [
+    {
+      "type": "gst_certificate",
+      "file": "documents/gst_certificate.png"
+    },
+    {
+      "type": "pan_card",
+      "file": "documents/pan_card.png"
+    },
+    {
+      "type": "incorporation_certificate",
+      "file": "documents/incorporation_certificate.png"
+    },
+    {
+      "type": "cancelled_cheque",
+      "file": "documents/cancelled_cheque.png"
+    },
+    {
+      "type": "msme_certificate",
+      "file": "documents/msme_certificate.png"
+    }
+  ]
+}

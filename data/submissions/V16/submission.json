@@ -1,0 +1,60 @@
+{
+  "submission_id": "SUB-V16",
+  "version": 1,
+  "submitted_at": "2026-11-24T09:14:00+05:30",
+  "buyer": "Halcyon Retail Private Limited",
+  "vendor": {
+    "legal_name": "Northgate Security Systems Private Limited",
+    "trade_name": "Northgate Security Systems",
+    "constitution": "Private Limited Company",
+    "pan": "RHSCN4861G",
+    "gstin": "07RHSCN4861G1Z5",
+    "cin": "U80200DL2015PTC292120",
+    "llpin": null,
+    "msme_declared": false,
+    "msme_number": null,
+    "registered_address": {
+      "line1": "A-22, Mohan Cooperative Industrial Estate",
+      "city": "New Delhi",
+      "state": "Delhi",
+      "pincode": "110044"
+    },
+    "goods_or_services": "CCTV and access control for stores"
+  },
+  "contact": {
+    "name": "Manish Arora",
+    "designation": "Director",
+    "email": "accounts@northgatesecuritysystems.example",
+    "phone": "+91-00000-28578"
+  },
+  "bank": {
+    "account_holder_name": "Northgate Security Systems Pvt Ltd",
+    "account_number": "438850080531773",
+    "ifsc": "XIUB0540766",
+    "bank_name": "Indraprastha Urban Bank",
+    "branch": "New Delhi Mathura Road",
+    "account_type": "Current"
+  },
+  "declarations": {
+    "related_party_with_buyer": false,
+    "information_is_true": true
+  },
+  "documents": [
+    {
+      "type": "gst_certificate",
+      "file": "documents/gst_certificate.png"
+    },
+    {
+      "type": "pan_card",
+      "file": "documents/pan_card.png"
+    },
+    {
+      "type": "incorporation_certificate",
+      "file": "documents/incorporation_certificate.png"
+    },
+    {
+      "type": "cancelled_cheque",
+      "file": "documents/cancelled_cheque.png"
+    }
+  ]
+}

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { RoleSwitcher } from '../Layout'
+import { Mark, RoleSwitcher } from '../Layout'
+import { usePalette } from '../CommandPalette'
 import { useRole } from '../role'
 import { Card, cx } from '../ui'
 
@@ -25,6 +26,7 @@ export default function VendorPortal() {
   const [items, setItems] = useState<Item[]>([])
   const [sel, setSel] = useState<string | null>(null)
   const nav = useNavigate()
+  const { open } = usePalette()
   const { role, setRole } = useRole()
   useEffect(() => {
     if (role.id !== 'vendor') setRole('vendor')
@@ -49,8 +51,16 @@ export default function VendorPortal() {
             <span className="flex h-7 w-7 items-center justify-center rounded-md bg-[#1f3a5f] text-[12px] font-semibold text-white">HR</span>
             <div className="text-sm font-medium">Halcyon Retail · Supplier portal</div>
           </div>
-          <div className="w-64">
-            <RoleSwitcher compact />
+          <div className="flex items-center gap-3">
+            <button onClick={() => nav('/')} className="flex items-center gap-1.5 text-[13px] text-ink-3 hover:text-ink">
+              <Mark className="h-4 w-4" /> Vetted home
+            </button>
+            <button onClick={open} className="rounded-md border border-line px-2 py-1 font-mono text-[11px] text-ink-3 hover:text-ink">
+              ⌘K
+            </button>
+            <div className="w-60">
+              <RoleSwitcher compact />
+            </div>
           </div>
         </div>
       </div>

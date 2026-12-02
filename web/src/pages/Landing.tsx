@@ -6,8 +6,8 @@ import { Mark } from '../Layout'
 import { ROLES, useRole, type RoleId } from '../role'
 import { cx } from '../ui'
 import CaseRail from '../landing/CaseRail'
-import HeroWindow from '../landing/HeroWindow'
 import StageStory from '../landing/StageStory'
+import OverviewVideo, { playOverview } from '../landing/OverviewVideo'
 import { CountUp, Glow, Magnetic, Marquee, Reveal, ScrollProgress, ScrollWords, Words, scrollToId, useSmoothScroll } from '../landing/fx'
 
 const CHECKS_A = [
@@ -67,12 +67,13 @@ function Nav({ onOpen }: { onOpen: () => void }) {
         </Link>
         <nav className="hidden items-center gap-6 text-[13px] text-ink-2 md:flex">
           {[
+            ['watch', 'Watch'],
             ['how', 'How it works'],
             ['different', 'Principles'],
             ['try', 'Try it'],
             ['views', 'Views'],
           ].map(([id, l]) => (
-            <button key={id} onClick={() => scrollToId(id)} className="hover:text-ink">
+            <button key={id} onClick={() => (id === 'watch' ? playOverview() : scrollToId(id))} className="hover:text-ink">
               {l}
               {id === 'views' && <span className="text-ink-4"> (for judges)</span>}
             </button>
@@ -102,7 +103,7 @@ function Hero() {
         mx.set(e.clientX - r.left)
         my.set(e.clientY - r.top)
       }}
-      className="relative overflow-hidden pt-40 pb-28"
+      className="relative overflow-hidden pt-32 pb-24 lg:pt-36"
     >
       {/* backdrop: aurora, grid, cursor light */}
       <div className="aurora pointer-events-none absolute inset-0">
@@ -113,17 +114,18 @@ function Hero() {
       <div className="dot-grid pointer-events-none absolute inset-0 opacity-60 [mask-image:radial-gradient(ellipse_70%_60%_at_50%_30%,black,transparent)]" />
       <motion.div style={{ background: spot }} className="pointer-events-none absolute inset-0" />
 
-      <motion.div style={{ y: textY, opacity: textO }} className="relative mx-auto max-w-5xl px-8 text-center">
+      <div className="relative mx-auto grid max-w-7xl items-center gap-x-14 gap-y-14 px-8 lg:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)]">
+      <motion.div style={{ y: textY, opacity: textO }} className="text-center lg:text-left">
         <motion.div
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6 }}
-          className="mx-auto mb-8 inline-flex items-center gap-2 rounded-full border border-line bg-raised/80 py-1 pr-3 pl-1 text-[12px] text-ink-2 backdrop-blur"
+          className="mx-auto mb-7 inline-flex items-center lg:mx-0 gap-2 rounded-full border border-line bg-raised/80 py-1 pr-3 pl-1 text-[12px] text-ink-2 backdrop-blur"
         >
           <span className="rounded-full bg-ink px-2 py-0.5 font-mono text-[10px] tracking-wider text-paper uppercase">Live demo</span>
           A digital employee for vendor onboarding
         </motion.div>
-        <h1 className="text-[clamp(48px,8.4vw,112px)] leading-[0.98] font-medium tracking-[-0.045em]">
+        <h1 className="text-[clamp(44px,5.6vw,84px)] leading-[0.98] font-medium tracking-[-0.045em]">
           <Words text="Vendor onboarding," delay={0.15} />
           <br />
           <Words text="handled." delay={0.4} accentFrom={0} />
@@ -132,12 +134,12 @@ function Hero() {
           initial={{ opacity: 0, y: 16, filter: 'blur(6px)' }}
           animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
           transition={{ delay: 0.8, duration: 0.8 }}
-          className="mx-auto mt-8 max-w-2xl text-[18px] leading-relaxed text-ink-2"
+          className="mx-auto mt-6 max-w-xl text-[17px] leading-relaxed text-ink-2 lg:mx-0"
         >
           Every new vendor is checked against their documents, the GST, PAN, company and MSME registries, their bank and your own vendor
           master. Clean ones are approved on their own. The rest get one specific question, sent to whoever can answer it.
         </motion.p>
-        <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1.0, duration: 0.7 }} className="mt-10 flex items-center justify-center gap-3">
+        <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1.0, duration: 0.7 }} className="mt-8 flex items-center justify-center gap-3 lg:justify-start">
           <Magnetic>
             <button onClick={() => scrollToId('try')} className="group flex items-center gap-2 rounded-full bg-ink px-5 py-3 text-[14px] whitespace-nowrap sm:px-6 sm:py-3.5 sm:text-[15px] font-medium text-paper shadow-[0_10px_30px_-10px_rgba(0,0,0,0.5)] transition-colors hover:bg-accent">
               Run a live demo <span className="transition-transform group-hover:translate-x-1">→</span>
@@ -150,9 +152,7 @@ function Hero() {
           </Magnetic>
         </motion.div>
       </motion.div>
-
-      <div className="relative px-6">
-        <HeroWindow />
+      <OverviewVideo />
       </div>
     </section>
   )

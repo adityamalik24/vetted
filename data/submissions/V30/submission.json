@@ -1,0 +1,60 @@
+{
+  "submission_id": "SUB-V30",
+  "version": 1,
+  "submitted_at": "2026-11-20T11:46:00+05:30",
+  "buyer": "Halcyon Retail Private Limited",
+  "vendor": {
+    "legal_name": "Navrang Plastics",
+    "trade_name": "Navrang Plastics",
+    "constitution": "Partnership Firm",
+    "pan": "DLEFN8647L",
+    "gstin": "27DLEFN8647L1ZX",
+    "cin": null,
+    "llpin": null,
+    "msme_declared": true,
+    "msme_number": "MSME-MH-00-3236685",
+    "registered_address": {
+      "line1": "Gala 5, MIDC Marol, Andheri East",
+      "city": "Mumbai",
+      "state": "Maharashtra",
+      "pincode": "400093"
+    },
+    "goods_or_services": "Plastic crates and storage bins"
+  },
+  "contact": {
+    "name": "Hitendra Jain",
+    "designation": "Partner",
+    "email": "accounts@navrangplastics.example",
+    "phone": "+91-00000-33386"
+  },
+  "bank": {
+    "account_holder_name": "Navrang Plastics",
+    "account_number": "104654925965241",
+    "ifsc": "XKMB0783390",
+    "bank_name": "Konkan Mercantile Bank",
+    "branch": "Mumbai Marol",
+    "account_type": "Current"
+  },
+  "declarations": {
+    "related_party_with_buyer": false,
+    "information_is_true": true
+  },
+  "documents": [
+    {
+      "type": "gst_certificate",
+      "file": "documents/gst_certificate.pdf"
+    },
+    {
+      "type": "pan_card",
+      "file": "documents/pan_card.png"
+    },
+    {
+      "type": "cancelled_cheque",
+      "file": "documents/cancelled_cheque.png"
+    },
+    {
+      "type": "msme_certificate",
+      "file": "documents/msme_certificate.png"
+    }
+  ]
+}

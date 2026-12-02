@@ -1,0 +1,64 @@
+{
+  "submission_id": "SUB-V13",
+  "version": 1,
+  "submitted_at": "2026-11-22T09:27:00+05:30",
+  "buyer": "Halcyon Retail Private Limited",
+  "vendor": {
+    "legal_name": "Lumen Retail Lighting Private Limited",
+    "trade_name": "Lumen Retail Lighting",
+    "constitution": "Private Limited Company",
+    "pan": "IJVCL4042U",
+    "gstin": "27IJVCL4042U1ZO",
+    "cin": "U27400MH2016PTC220879",
+    "llpin": null,
+    "msme_declared": true,
+    "msme_number": "MSME-MH-00-3468933",
+    "registered_address": {
+      "line1": "Unit 304, Andheri Kurla Road, Saki Naka",
+      "city": "Mumbai",
+      "state": "Maharashtra",
+      "pincode": "400072"
+    },
+    "goods_or_services": "LED store lighting and installation"
+  },
+  "contact": {
+    "name": "Siddharth Bhosale",
+    "designation": "Director",
+    "email": "accounts@lumenretaillighting.example",
+    "phone": "+91-00000-26553"
+  },
+  "bank": {
+    "account_holder_name": "Lumen Retail Lighting Pvt Ltd",
+    "account_number": "79840922078236",
+    "ifsc": "XBCB0851291",
+    "bank_name": "Bharat Commerce Bank",
+    "branch": "Mumbai Saki Naka",
+    "account_type": "Current"
+  },
+  "declarations": {
+    "related_party_with_buyer": false,
+    "information_is_true": true
+  },
+  "documents": [
+    {
+      "type": "gst_certificate",
+      "file": "documents/gst_certificate.pdf"
+    },
+    {
+      "type": "pan_card",
+      "file": "documents/pan_card.png"
+    },
+    {
+      "type": "incorporation_certificate",
+      "file": "documents/incorporation_certificate.png"
+    },
+    {
+      "type": "cancelled_cheque",
+      "file": "documents/cancelled_cheque.png"
+    },
+    {
+      "type": "msme_certificate",
+      "file": "documents/msme_certificate.png"
+    }
+  ]
+}

@@ -1,21 +1,17 @@
-"""Runs every generated submission through the pipeline and checks it against answer_key.csv."""
-import csv
+"""Runs every generated submission through the pipeline and checks it against answer_key.csv,
+plus targeted tests for the behaviours the edge cases were designed to show."""
 import json
-import os
-import tempfile
 
-os.environ["VETTED_STATE_DIR"] = tempfile.mkdtemp(prefix="vetted-test-")
+import pytest
 
-import pytest  # noqa: E402
-
-from app import pipeline, registry  # noqa: E402
-from app.config import DATA_DIR  # noqa: E402
-
-KEY = {r["submission_id"]: r for r in csv.DictReader(open(DATA_DIR / "answer_key.csv"))}
-INDEX = list(csv.DictReader(open(DATA_DIR / "submissions/index.csv")))
+from app import pipeline, registry
+from app.config import DATA_DIR
+from support import INDEX, KEY, run as _memo_run
 
 
 def _run(folder, prior=None):
+    if prior is None:
+        return _memo_run(folder)
     sub = json.loads((DATA_DIR / folder / "submission.json").read_text())
     return sub, pipeline.run(sub, DATA_DIR / folder, registry.policy(), lambda t, p: None, prior=prior)
 
@@ -75,3 +71,10 @@ def test_document_names_keep_their_acronyms():
     assert pipeline._lc("Cancelled cheque") == "cancelled cheque"
     _, res = _run("submissions/V09")
     assert "Your GST registration certificate is too blurred" in res["decision"]["vendor_asks"][0]["ask"]
+
+
+def test_bank_cut_off_inside_a_suffix_still_matches():
+    from app import namematch
+    rules = registry.policy()["name_match"]
+    assert namematch.compare("SWIFTLINE COURIERS PRIVATE LIMI", "Swiftline Couriers Private Limited", rules)["match"]
+    assert not namematch.compare("SWIFTLINE COURIERS PRIVATE LIMI", "Swiftway Couriers Private Limited", rules)["match"]

@@ -26,6 +26,10 @@ def compare(a: str, b: str, rules: dict) -> dict:
     if sim >= rules.get("min_similarity", 92) and edits <= rules.get("max_edits", 2):
         return {"match": True, "similarity": sim, "edits": edits, "how": "minor spelling difference"}
     if rules.get("bank_names_may_be_truncated") and len(na) >= 12:
+        # a bank cut-off often lands inside a suffix word ("...PRIVATE LIMI"): drop that trailing fragment
+        head, _, last = na.rpartition(" ")
+        if head and any(w.startswith(last) for w in ignore):
+            na = head
         if nb.startswith(na) and len(na) >= 0.75 * len(nb):
             return {"match": True, "similarity": sim, "edits": edits, "how": "bank truncated the name"}
     return {"match": False, "similarity": sim, "edits": edits, "how": "different name"}

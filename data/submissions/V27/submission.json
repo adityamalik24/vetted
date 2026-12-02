@@ -1,0 +1,60 @@
+{
+  "submission_id": "SUB-V27",
+  "version": 1,
+  "submitted_at": "2026-11-18T16:52:00+05:30",
+  "buyer": "Halcyon Retail Private Limited",
+  "vendor": {
+    "legal_name": "Kumar Swamy (Prop. Sri Sai Weighing Systems)",
+    "trade_name": "Sri Sai Weighing Systems",
+    "constitution": "Proprietorship",
+    "pan": "LNFPS8930N",
+    "gstin": "29LNFPS8930N1ZS",
+    "cin": null,
+    "llpin": null,
+    "msme_declared": true,
+    "msme_number": "MSME-KA-00-5386458",
+    "registered_address": {
+      "line1": "No. 112, Hebbal Industrial Area",
+      "city": "Mysuru",
+      "state": "Karnataka",
+      "pincode": "570016"
+    },
+    "goods_or_services": "Weighing scales and calibration"
+  },
+  "contact": {
+    "name": "Kumar Swamy",
+    "designation": "Proprietor",
+    "email": "accounts@srisaiweighingsystems.example",
+    "phone": "+91-00000-75639"
+  },
+  "bank": {
+    "account_holder_name": "Kumar Swamy",
+    "account_number": "521575759302204",
+    "ifsc": "XDSB0572692",
+    "bank_name": "Deccan Sahakari Bank",
+    "branch": "Mysuru Hebbal",
+    "account_type": "Savings"
+  },
+  "declarations": {
+    "related_party_with_buyer": false,
+    "information_is_true": true
+  },
+  "documents": [
+    {
+      "type": "gst_certificate",
+      "file": "documents/gst_certificate.png"
+    },
+    {
+      "type": "pan_card",
+      "file": "documents/pan_card.png"
+    },
+    {
+      "type": "cancelled_cheque",
+      "file": "documents/cancelled_cheque.png"
+    },
+    {
+      "type": "msme_certificate",
+      "file": "documents/msme_certificate.png"
+    }
+  ]
+}

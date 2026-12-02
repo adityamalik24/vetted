@@ -1,0 +1,60 @@
+{
+  "submission_id": "SUB-V23",
+  "version": 1,
+  "submitted_at": "2026-11-18T12:58:00+05:30",
+  "buyer": "Halcyon Retail Private Limited",
+  "vendor": {
+    "legal_name": "Ramesh Choudhary (Prop. Marudhar Handicrafts)",
+    "trade_name": "Marudhar Handicrafts",
+    "constitution": "Proprietorship",
+    "pan": "DLPPC8239S",
+    "gstin": "08DLPPC8239S1Z2",
+    "cin": null,
+    "llpin": null,
+    "msme_declared": true,
+    "msme_number": "MSME-RJ-00-8285752",
+    "registered_address": {
+      "line1": "Shop 7, Johari Bazaar",
+      "city": "Jaipur",
+      "state": "Rajasthan",
+      "pincode": "302003"
+    },
+    "goods_or_services": "Home decor and handicraft items"
+  },
+  "contact": {
+    "name": "Ramesh Choudhary",
+    "designation": "Proprietor",
+    "email": "accounts@marudharhandicrafts.example",
+    "phone": "+91-00000-99336"
+  },
+  "bank": {
+    "account_holder_name": "Marudhar Handicrafts",
+    "account_number": "145739315118438",
+    "ifsc": "XBCB0459647",
+    "bank_name": "Bharat Commerce Bank",
+    "branch": "Jaipur Johari Bazaar",
+    "account_type": "Current"
+  },
+  "declarations": {
+    "related_party_with_buyer": false,
+    "information_is_true": true
+  },
+  "documents": [
+    {
+      "type": "gst_certificate",
+      "file": "documents/gst_certificate.png"
+    },
+    {
+      "type": "pan_card",
+      "file": "documents/pan_card.jpg"
+    },
+    {
+      "type": "cancelled_cheque",
+      "file": "documents/cancelled_cheque.jpg"
+    },
+    {
+      "type": "msme_certificate",
+      "file": "documents/msme_certificate.png"
+    }
+  ]
+}

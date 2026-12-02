@@ -67,7 +67,7 @@ BANKS = {  # fictional banks, IFSC prefixes start with X so they can't collide w
     "XKMB": "Konkan Mercantile Bank",
 }
 
-# ----------------------------------------------------------------------------------------------- the 12 scenarios
+# ----------------------------------------------------------------------------------------------- the 12 designed scenarios
 # Each scenario is one vendor submission. Facts here drive the form, the documents and the registries.
 S = []
 
@@ -217,7 +217,7 @@ def short_ltd(name: str) -> str:
     return name.replace("Private Limited", "Pvt Ltd")
 
 
-for sc in S:
+def derive(sc):
     st_code, st_abbr = STATES[sc["state"]]
     sc["state_code"], sc["state_abbr"] = st_code, st_abbr
     sc["pan"] = make_pan(PAN_LETTER[sc["constitution"]], initial_for_pan(sc))
@@ -238,6 +238,10 @@ for sc in S:
     holder = sc["bank"][2] or short_ltd(sc["legal"]).upper()
     sc["name_at_bank"] = holder
     sc["cheque_name"] = holder if not holder.startswith("M/S") else "SHREE GANESH ENTERPRISES"
+
+
+for sc in S:
+    derive(sc)
 
 # V04: the GSTIN on the form and the certificate belongs to a different, real-looking firm in the registry.
 SUNRISE = dict(legal="Sunrise Stationers", trade="Sunrise Stationers", constitution="Partnership Firm",
@@ -603,6 +607,9 @@ def build_documents(sc, folder: Path) -> list[dict]:
     elif sc["id"] == "V01":
         g = capture(gst_certificate(sc), angle=-0.8, noise=4)
         docs.append({"type": "gst_certificate", "file": save(g, folder / "documents/gst_certificate.pdf", "pdf")})
+    elif sc.get("style") == "pdf":
+        g = capture(gst_certificate(sc), angle=0.6, noise=3)
+        docs.append({"type": "gst_certificate", "file": save(g, folder / "documents/gst_certificate.pdf", "pdf")})
     else:
         docs.append({"type": "gst_certificate", "file": save(gst_certificate(sc), folder / "documents/gst_certificate.png")})
     # PAN card
@@ -616,7 +623,7 @@ def build_documents(sc, folder: Path) -> list[dict]:
         p = pan_card(sc["legal"], sc["pan"], kind, "Date of Incorporation / Formation", sc["inc_date"])
     if sc.get("wrong_doc"):  # V12 uploaded the incorporation certificate where the PAN card should be
         docs.append({"type": "pan_card", "file": save(incorporation_certificate(sc), folder / "documents/pan_card.png")})
-    elif sc["id"] == "V02":
+    elif sc["id"] == "V02" or sc.get("style") == "phone":
         docs.append({"type": "pan_card", "file": save(capture(p, angle=2.0, noise=5, shade=0.12), folder / "documents/pan_card.jpg", "jpg")})
     else:
         docs.append({"type": "pan_card", "file": save(p, folder / "documents/pan_card.png")})
@@ -626,7 +633,7 @@ def build_documents(sc, folder: Path) -> list[dict]:
     # Cancelled cheque and MSME: V07 leaves both out of its first submission
     if sc["id"] != "V07":
         chq = cancelled_cheque(sc)
-        if sc["id"] in ("V02", "V05", "V11"):
+        if sc["id"] in ("V02", "V05", "V11") or sc.get("style") == "phone":
             chq = capture(chq, angle=-2.5, noise=6, shade=0.18)
             docs.append({"type": "cancelled_cheque", "file": save(chq, folder / "documents/cancelled_cheque.jpg", "jpg", quality=80)})
         else:
@@ -672,7 +679,89 @@ def write_csv(path: Path, rows: list[dict]):
         w.writerows(rows)
 
 
+# ----------------------------------------------------------------------------------------------- routine traffic
+# Twenty ordinary, clean suppliers (V13-V32). Most real submissions look like these, so the dashboard shows a
+# realistic mix instead of only edge cases. Every one still goes through all the checks; none is approved by fiat.
+# They are generated after everything else, on their own RNG, so V01-V12 and the registries stay byte-for-byte the same.
+PVT, PROP, FIRM, LLP = "Private Limited Company", "Proprietorship", "Partnership Firm", "Limited Liability Partnership"
+DESIG = {PVT: "Director", PROP: "Proprietor", FIRM: "Partner", LLP: "Designated Partner"}
+ROUTINE_ROWS = [
+    # id, legal, constitution, city, state, pin, street, inc_date, nic, people, goods, msme, activity, bank prefix, branch, name at bank, account type, style
+    ("V13", "Lumen Retail Lighting Private Limited", PVT, "Mumbai", "Maharashtra", "400072", "Unit 304, Andheri Kurla Road, Saki Naka", "2016-05-11", "27400",
+     ["Siddharth Bhosale", "Ananya Bhosale"], "LED store lighting and installation", "Small", "Manufacturing", "XBCB", "Mumbai Saki Naka", None, "Current", "pdf"),
+    ("V14", "Bhavesh Thakkar (Prop. Annapurna Farsan House)", PROP, "Surat", "Gujarat", "395003", "Shop 12, Ring Road Market", "2018-02-14", None,
+     ["Bhavesh Thakkar"], "Gujarati farsan and packaged snacks", "Micro", "Trading", "XKMB", "Surat Ring Road", "BHAVESH THAKKAR", "Savings", "phone"),
+    ("V15", "Saptarishi Packaging LLP", LLP, "Chennai", "Tamil Nadu", "600058", "Plot 9, SIDCO Industrial Estate, Ambattur", "2019-11-04", None,
+     ["Venkatesh Subramanian", "Lakshmi Narayanan"], "Paper carry bags and gift boxes", "Small", "Manufacturing", "XDSB", "Chennai Ambattur", None, "Current", None),
+    ("V16", "Northgate Security Systems Private Limited", PVT, "New Delhi", "Delhi", "110044", "A-22, Mohan Cooperative Industrial Estate", "2015-08-20", "80200",
+     ["Manish Arora", "Ritu Arora"], "CCTV and access control for stores", None, "Services", "XIUB", "New Delhi Mathura Road", None, "Current", None),
+    ("V17", "Kesar Dairy Products", FIRM, "Ahmedabad", "Gujarat", "382445", "Survey 214, Vatva GIDC Phase 1", "2013-06-18", None,
+     ["Jignesh Shah", "Hetal Shah"], "Paneer, curd and buttermilk", "Micro", "Manufacturing", "XKMB", "Ahmedabad Vatva", None, "Current", "pdf"),
+    ("V18", "Quickfold Uniforms Private Limited", PVT, "Ludhiana", "Punjab", "141010", "Plot 31, Industrial Area A", "2018-09-03", "14101",
+     ["Gurpreet Kaur", "Amandeep Sandhu"], "Staff uniforms and aprons", "Small", "Manufacturing", "XBCB", "Ludhiana Industrial Area", None, "Current", None),
+    ("V19", "Selvi Ramasamy (Prop. Thendral Housekeeping Supplies)", PROP, "Coimbatore", "Tamil Nadu", "641018", "No. 41, Avinashi Road, Peelamedu", "2019-01-09", None,
+     ["Selvi Ramasamy"], "Mops, brooms and cleaning chemicals", "Micro", "Trading", "XDSB", "Coimbatore Peelamedu", "THENDRAL HOUSEKEEPING SUPPLIES", "Current", "phone"),
+    ("V20", "Bayside Cold Chain Private Limited", PVT, "Kochi", "Kerala", "682030", "Building 7, Kakkanad Industrial Area", "2020-03-16", "52101",
+     ["Joseph Kurian", "Reshma Varghese"], "Refrigerated transport for fresh produce", None, "Services", "XKMB", "Kochi Kakkanad", None, "Current", None),
+    ("V21", "Indigo Print House", FIRM, "Kolkata", "West Bengal", "700001", "22, Brabourne Road", "2012-10-01", None,
+     ["Sourav Banerjee", "Moumita Banerjee"], "In-store posters and shelf talkers", "Micro", "Manufacturing", "XIUB", "Kolkata Brabourne Road", None, "Current", "pdf"),
+    ("V22", "Hillcrest Agro Foods Private Limited", PVT, "Nagpur", "Maharashtra", "440016", "Plot B-19, MIDC Hingna", "2017-04-27", "10611",
+     ["Ashwin Deshmukh", "Shalini Deshmukh"], "Packaged rice, flour and pulses", "Medium", "Manufacturing", "XBCB", "Nagpur Hingna", None, "Current", None),
+    ("V23", "Ramesh Choudhary (Prop. Marudhar Handicrafts)", PROP, "Jaipur", "Rajasthan", "302003", "Shop 7, Johari Bazaar", "2016-12-05", None,
+     ["Ramesh Choudhary"], "Home decor and handicraft items", "Micro", "Manufacturing", "XBCB", "Jaipur Johari Bazaar", "MARUDHAR HANDICRAFTS", "Current", "phone"),
+    ("V24", "Cloudnest Technologies Private Limited", PVT, "Bengaluru", "Karnataka", "560103", "3rd Floor, Outer Ring Road, Bellandur", "2021-07-12", "62020",
+     ["Abhishek Kamath", "Nandini Rao"], "Store Wi-Fi and network support", "Small", "Services", "XDSB", "Bengaluru Bellandur", None, "Current", None),
+    ("V25", "Tulsi Textiles LLP", LLP, "Surat", "Gujarat", "394230", "Unit 18, Sachin GIDC", "2018-05-30", None,
+     ["Paresh Desai", "Nirali Desai"], "Bed linen and towels", "Small", "Manufacturing", "XKMB", "Surat Sachin", None, "Current", "pdf"),
+    ("V26", "Greenway Pest Management", FIRM, "Hyderabad", "Telangana", "500034", "Plot 8, Road No. 2, Banjara Hills", "2017-09-19", None,
+     ["Srinivas Goud", "Padma Goud"], "Pest control for stores and warehouses", None, "Services", "XIUB", "Hyderabad Banjara Hills", None, "Current", None),
+    ("V27", "Kumar Swamy (Prop. Sri Sai Weighing Systems)", PROP, "Mysuru", "Karnataka", "570016", "No. 112, Hebbal Industrial Area", "2014-03-22", None,
+     ["Kumar Swamy"], "Weighing scales and calibration", "Micro", "Trading", "XDSB", "Mysuru Hebbal", "KUMAR SWAMY", "Savings", None),
+    ("V28", "Monsoon Beverages Private Limited", PVT, "Lucknow", "Uttar Pradesh", "226010", "Plot 44, Chinhat Industrial Area", "2019-06-07", "11040",
+     ["Alok Tripathi", "Swati Tripathi"], "Bottled juices and soft drinks", "Small", "Manufacturing", "XIUB", "Lucknow Chinhat", None, "Current", None),
+    ("V29", "Aravali Facility Care LLP", LLP, "Faridabad", "Haryana", "121005", "Plot 77, Sector 24", "2020-10-14", None,
+     ["Deepak Yadav", "Sunil Chauhan"], "Air-conditioning maintenance for stores", None, "Services", "XBCB", "Faridabad Sector 24", None, "Current", None),
+    ("V30", "Navrang Plastics", FIRM, "Mumbai", "Maharashtra", "400093", "Gala 5, MIDC Marol, Andheri East", "2011-01-17", None,
+     ["Hitendra Jain", "Kamal Jain"], "Plastic crates and storage bins", "Small", "Manufacturing", "XKMB", "Mumbai Marol", None, "Current", "pdf"),
+    ("V31", "Antony Fernandes (Prop. Fort Kochi Bakers)", PROP, "Kochi", "Kerala", "682002", "17/432, Bazaar Road, Mattancherry", "2015-11-30", None,
+     ["Antony Fernandes"], "Bread, buns and cakes", "Micro", "Manufacturing", "XKMB", "Kochi Mattancherry", "ANTONY FERNANDES", "Savings", "phone"),
+    ("V32", "Swiftline Couriers Private Limited", PVT, "Noida", "Uttar Pradesh", "201301", "C-56, Sector 63", "2016-02-25", "53200",
+     ["Rajat Saxena", "Megha Saxena"], "Inter-store courier and document delivery", None, "Services", "XIUB", "Noida Sector 63", "SWIFTLINE COURIERS PRIVATE LIMI", "Current", None),
+]
+
+
+def routine_scenarios() -> list[dict]:
+    out = []
+    for (vid, legal, cons, city, state, pin, street, inc, nic, people, goods, msme, activity, bank, branch, at_bank, acct_type, style) in ROUTINE_ROWS:
+        sc = dict(id=vid, legal=legal, constitution=cons, city=city, state=state, pin=pin, street=street, inc_date=inc,
+                  people=[(n, DESIG[cons]) for n in people], goods=goods, msme=msme, activity=activity,
+                  bank=(bank, branch, at_bank), acct_type=acct_type, expected="approved", tag="Routine: clean submission")
+        if cons == PROP:
+            sc["proprietor"] = people[0]
+            sc["trade"] = legal.split("(Prop. ")[1].rstrip(")")
+        else:
+            sc["trade"] = legal.replace(" Private Limited", "").replace(" LLP", "")
+        if cons == PVT:
+            sc["nic"], sc["inc_year"] = nic, int(inc[:4])
+        handle = sc["trade"].lower().replace(" ", "")
+        sc["contact"] = (people[0], DESIG[cons], f"accounts@{handle}.example")
+        if style:
+            sc["style"] = style
+        out.append(sc)
+    return out
+
+
+def append_csv(path: Path, rows: list[dict]):
+    if not rows:
+        return
+    with path.open(newline="") as fh:
+        fields = next(csv.reader(fh))
+    with path.open("a", newline="") as fh:
+        csv.DictWriter(fh, fieldnames=fields).writerows(rows)
+
+
 def main():
+    global RNG
     if OUT.exists():
         shutil.rmtree(OUT)
     (OUT / "submissions").mkdir(parents=True)
@@ -812,8 +901,29 @@ def main():
         ("SUB-V12", "pending", "wrong_document", "The file in the PAN card slot is a Certificate of Incorporation", "", "Ask for the company's PAN card"),
     ]
     write_csv(OUT / "answer_key.csv", [dict(zip(["submission_id", "expected_status", "primary_reason", "evidence", "internal_note", "tell_the_vendor"], k)) for k in key])
-    print(f"Wrote {OUT}")
-    print(f"  submissions: {len(index)}  gst: {len(gst_rows)}  pan: {len(pan_rows)}  mca: {len(mca_rows)}  msme: {len(msme_rows)}  "
+    # --- routine traffic, appended last on its own RNG so everything above is unchanged
+    RNG = random.Random(13)
+    gst_rows, pan_rows, mca_rows, msme_rows, ifsc_rows, bav_rows = [], [], [], [], [], []
+    routine = routine_scenarios()
+    for sc in routine:
+        derive(sc)
+        folder = OUT / "submissions" / sc["id"]
+        docs = build_documents(sc, folder)
+        sub = submission_json(sc, docs)
+        (folder / "submission.json").write_text(json.dumps(sub, indent=2))
+        index.append({"submission_id": sub["submission_id"], "folder": f"submissions/{sc['id']}", "vendor": sc["legal"],
+                      "constitution": sc["constitution"], "submitted_at": sub["submitted_at"]})
+        add_entity(sc)
+        ifsc_rows.append({"ifsc": sc["ifsc"], "bank": BANKS[sc["ifsc"][:4]], "branch": sc["branch"], "city": sc["city"], "state": sc["state"],
+                          "micr": f"{RNG.randint(100, 999)}{RNG.randint(100, 999)}{RNG.randint(100, 999)}"})
+    write_csv(OUT / "submissions/index.csv", index)
+    for name, rows in [("gstin_registry", gst_rows), ("pan_registry", pan_rows), ("mca_registry", mca_rows), ("msme_registry", msme_rows),
+                       ("ifsc_directory", ifsc_rows), ("bank_account_verification", bav_rows)]:
+        append_csv(reg / f"{name}.csv", rows)
+    append_csv(OUT / "answer_key.csv", [{"submission_id": f"SUB-{sc['id']}", "expected_status": "approved", "primary_reason": "all_checks_pass",
+                                         "evidence": "Routine clean submission", "internal_note": "", "tell_the_vendor": "Welcome email"} for sc in routine])
+    print(f"Wrote {OUT}  (plus {len(routine)} routine vendors)")
+    print(f"  routine rows added  submissions: {len(routine)}  gst: {len(gst_rows)}  pan: {len(pan_rows)}  mca: {len(mca_rows)}  msme: {len(msme_rows)}  "
           f"ifsc: {len(ifsc_rows)}  bank: {len(bav_rows)}  vendor master: {len(vm)}")
 
 

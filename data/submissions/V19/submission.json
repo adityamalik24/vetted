@@ -1,0 +1,60 @@
+{
+  "submission_id": "SUB-V19",
+  "version": 1,
+  "submitted_at": "2026-11-18T09:20:00+05:30",
+  "buyer": "Halcyon Retail Private Limited",
+  "vendor": {
+    "legal_name": "Selvi Ramasamy (Prop. Thendral Housekeeping Supplies)",
+    "trade_name": "Thendral Housekeeping Supplies",
+    "constitution": "Proprietorship",
+    "pan": "UCQPR1048E",
+    "gstin": "33UCQPR1048E1Z3",
+    "cin": null,
+    "llpin": null,
+    "msme_declared": true,
+    "msme_number": "MSME-TN-00-6210779",
+    "registered_address": {
+      "line1": "No. 41, Avinashi Road, Peelamedu",
+      "city": "Coimbatore",
+      "state": "Tamil Nadu",
+      "pincode": "641018"
+    },
+    "goods_or_services": "Mops, brooms and cleaning chemicals"
+  },
+  "contact": {
+    "name": "Selvi Ramasamy",
+    "designation": "Proprietor",
+    "email": "accounts@thendralhousekeepingsupplies.example",
+    "phone": "+91-00000-53876"
+  },
+  "bank": {
+    "account_holder_name": "Thendral Housekeeping Supplies",
+    "account_number": "302907678704941",
+    "ifsc": "XDSB0517408",
+    "bank_name": "Deccan Sahakari Bank",
+    "branch": "Coimbatore Peelamedu",
+    "account_type": "Current"
+  },
+  "declarations": {
+    "related_party_with_buyer": false,
+    "information_is_true": true
+  },
+  "documents": [
+    {
+      "type": "gst_certificate",
+      "file": "documents/gst_certificate.png"
+    },
+    {
+      "type": "pan_card",
+      "file": "documents/pan_card.jpg"
+    },
+    {
+      "type": "cancelled_cheque",
+      "file": "documents/cancelled_cheque.jpg"
+    },
+    {
+      "type": "msme_certificate",
+      "file": "documents/msme_certificate.png"
+    }
+  ]
+}

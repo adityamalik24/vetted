@@ -12,3 +12,23 @@ SUB-V09,pending,document_unreadable,GST certificate is blurred and tilted; regis
 SUB-V10,rejected,company_struck_off,"MCA status Strike Off since 2026-06-12, although GST still shows Active",,Explain the company is not active at the Registrar
 SUB-V11,approved,all_checks_pass,"Bank returns 'M/S SHREE GANESH ENTERPRIS': prefix and truncation, accepted as the same name",Logged as a name variant,Welcome email
 SUB-V12,pending,wrong_document,The file in the PAN card slot is a Certificate of Incorporation,,Ask for the company's PAN card
+SUB-V13,approved,all_checks_pass,Routine clean submission,,Welcome email
+SUB-V14,approved,all_checks_pass,Routine clean submission,,Welcome email
+SUB-V15,approved,all_checks_pass,Routine clean submission,,Welcome email
+SUB-V16,approved,all_checks_pass,Routine clean submission,,Welcome email
+SUB-V17,approved,all_checks_pass,Routine clean submission,,Welcome email
+SUB-V18,approved,all_checks_pass,Routine clean submission,,Welcome email
+SUB-V19,approved,all_checks_pass,Routine clean submission,,Welcome email
+SUB-V20,approved,all_checks_pass,Routine clean submission,,Welcome email
+SUB-V21,approved,all_checks_pass,Routine clean submission,,Welcome email
+SUB-V22,approved,all_checks_pass,Routine clean submission,,Welcome email
+SUB-V23,approved,all_checks_pass,Routine clean submission,,Welcome email
+SUB-V24,approved,all_checks_pass,Routine clean submission,,Welcome email
+SUB-V25,approved,all_checks_pass,Routine clean submission,,Welcome email
+SUB-V26,approved,all_checks_pass,Routine clean submission,,Welcome email
+SUB-V27,approved,all_checks_pass,Routine clean submission,,Welcome email
+SUB-V28,approved,all_checks_pass,Routine clean submission,,Welcome email
+SUB-V29,approved,all_checks_pass,Routine clean submission,,Welcome email
+SUB-V30,approved,all_checks_pass,Routine clean submission,,Welcome email
+SUB-V31,approved,all_checks_pass,Routine clean submission,,Welcome email
+SUB-V32,approved,all_checks_pass,Routine clean submission,,Welcome email

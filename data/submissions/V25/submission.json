@@ -1,0 +1,64 @@
+{
+  "submission_id": "SUB-V25",
+  "version": 1,
+  "submitted_at": "2026-11-24T11:39:00+05:30",
+  "buyer": "Halcyon Retail Private Limited",
+  "vendor": {
+    "legal_name": "Tulsi Textiles LLP",
+    "trade_name": "Tulsi Textiles",
+    "constitution": "Limited Liability Partnership",
+    "pan": "ERJFT5272C",
+    "gstin": "24ERJFT5272C1Z7",
+    "cin": null,
+    "llpin": "LBA-3736",
+    "msme_declared": true,
+    "msme_number": "MSME-GJ-00-1261435",
+    "registered_address": {
+      "line1": "Unit 18, Sachin GIDC",
+      "city": "Surat",
+      "state": "Gujarat",
+      "pincode": "394230"
+    },
+    "goods_or_services": "Bed linen and towels"
+  },
+  "contact": {
+    "name": "Paresh Desai",
+    "designation": "Designated Partner",
+    "email": "accounts@tulsitextiles.example",
+    "phone": "+91-00000-98377"
+  },
+  "bank": {
+    "account_holder_name": "Tulsi Textiles LLP",
+    "account_number": "102482856345881",
+    "ifsc": "XKMB0833377",
+    "bank_name": "Konkan Mercantile Bank",
+    "branch": "Surat Sachin",
+    "account_type": "Current"
+  },
+  "declarations": {
+    "related_party_with_buyer": false,
+    "information_is_true": true
+  },
+  "documents": [
+    {
+      "type": "gst_certificate",
+      "file": "documents/gst_certificate.pdf"
+    },
+    {
+      "type": "pan_card",
+      "file": "documents/pan_card.png"
+    },
+    {
+      "type": "incorporation_certificate",
+      "file": "documents/incorporation_certificate.png"
+    },
+    {
+      "type": "cancelled_cheque",
+      "file": "documents/cancelled_cheque.png"
+    },
+    {
+      "type": "msme_certificate",
+      "file": "documents/msme_certificate.png"
+    }
+  ]
+}

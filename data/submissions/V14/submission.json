@@ -1,0 +1,60 @@
+{
+  "submission_id": "SUB-V14",
+  "version": 1,
+  "submitted_at": "2026-11-23T15:40:00+05:30",
+  "buyer": "Halcyon Retail Private Limited",
+  "vendor": {
+    "legal_name": "Bhavesh Thakkar (Prop. Annapurna Farsan House)",
+    "trade_name": "Annapurna Farsan House",
+    "constitution": "Proprietorship",
+    "pan": "CZZPT5299O",
+    "gstin": "24CZZPT5299O1ZS",
+    "cin": null,
+    "llpin": null,
+    "msme_declared": true,
+    "msme_number": "MSME-GJ-00-8327703",
+    "registered_address": {
+      "line1": "Shop 12, Ring Road Market",
+      "city": "Surat",
+      "state": "Gujarat",
+      "pincode": "395003"
+    },
+    "goods_or_services": "Gujarati farsan and packaged snacks"
+  },
+  "contact": {
+    "name": "Bhavesh Thakkar",
+    "designation": "Proprietor",
+    "email": "accounts@annapurnafarsanhouse.example",
+    "phone": "+91-00000-51125"
+  },
+  "bank": {
+    "account_holder_name": "Bhavesh Thakkar",
+    "account_number": "400623982773557",
+    "ifsc": "XKMB0912998",
+    "bank_name": "Konkan Mercantile Bank",
+    "branch": "Surat Ring Road",
+    "account_type": "Savings"
+  },
+  "declarations": {
+    "related_party_with_buyer": false,
+    "information_is_true": true
+  },
+  "documents": [
+    {
+      "type": "gst_certificate",
+      "file": "documents/gst_certificate.png"
+    },
+    {
+      "type": "pan_card",
+      "file": "documents/pan_card.jpg"
+    },
+    {
+      "type": "cancelled_cheque",
+      "file": "documents/cancelled_cheque.jpg"
+    },
+    {
+      "type": "msme_certificate",
+      "file": "documents/msme_certificate.png"
+    }
+  ]
+}

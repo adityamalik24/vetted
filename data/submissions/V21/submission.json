@@ -1,0 +1,60 @@
+{
+  "submission_id": "SUB-V21",
+  "version": 1,
+  "submitted_at": "2026-11-18T18:58:00+05:30",
+  "buyer": "Halcyon Retail Private Limited",
+  "vendor": {
+    "legal_name": "Indigo Print House",
+    "trade_name": "Indigo Print House",
+    "constitution": "Partnership Firm",
+    "pan": "SJNFI4339U",
+    "gstin": "19SJNFI4339U1Z8",
+    "cin": null,
+    "llpin": null,
+    "msme_declared": true,
+    "msme_number": "MSME-WB-00-6885771",
+    "registered_address": {
+      "line1": "22, Brabourne Road",
+      "city": "Kolkata",
+      "state": "West Bengal",
+      "pincode": "700001"
+    },
+    "goods_or_services": "In-store posters and shelf talkers"
+  },
+  "contact": {
+    "name": "Sourav Banerjee",
+    "designation": "Partner",
+    "email": "accounts@indigoprinthouse.example",
+    "phone": "+91-00000-10536"
+  },
+  "bank": {
+    "account_holder_name": "Indigo Print House",
+    "account_number": "97778124815199",
+    "ifsc": "XIUB0424507",
+    "bank_name": "Indraprastha Urban Bank",
+    "branch": "Kolkata Brabourne Road",
+    "account_type": "Current"
+  },
+  "declarations": {
+    "related_party_with_buyer": false,
+    "information_is_true": true
+  },
+  "documents": [
+    {
+      "type": "gst_certificate",
+      "file": "documents/gst_certificate.pdf"
+    },
+    {
+      "type": "pan_card",
+      "file": "documents/pan_card.png"
+    },
+    {
+      "type": "cancelled_cheque",
+      "file": "documents/cancelled_cheque.png"
+    },
+    {
+      "type": "msme_certificate",
+      "file": "documents/msme_certificate.png"
+    }
+  ]
+}

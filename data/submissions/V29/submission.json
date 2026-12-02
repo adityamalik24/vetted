@@ -1,0 +1,60 @@
+{
+  "submission_id": "SUB-V29",
+  "version": 1,
+  "submitted_at": "2026-11-18T17:44:00+05:30",
+  "buyer": "Halcyon Retail Private Limited",
+  "vendor": {
+    "legal_name": "Aravali Facility Care LLP",
+    "trade_name": "Aravali Facility Care",
+    "constitution": "Limited Liability Partnership",
+    "pan": "YIHFA8970A",
+    "gstin": "06YIHFA8970A1ZH",
+    "cin": null,
+    "llpin": "TDH-6182",
+    "msme_declared": false,
+    "msme_number": null,
+    "registered_address": {
+      "line1": "Plot 77, Sector 24",
+      "city": "Faridabad",
+      "state": "Haryana",
+      "pincode": "121005"
+    },
+    "goods_or_services": "Air-conditioning maintenance for stores"
+  },
+  "contact": {
+    "name": "Deepak Yadav",
+    "designation": "Designated Partner",
+    "email": "accounts@aravalifacilitycare.example",
+    "phone": "+91-00000-65992"
+  },
+  "bank": {
+    "account_holder_name": "Aravali Facility Care LLP",
+    "account_number": "735253832157246",
+    "ifsc": "XBCB0109685",
+    "bank_name": "Bharat Commerce Bank",
+    "branch": "Faridabad Sector 24",
+    "account_type": "Current"
+  },
+  "declarations": {
+    "related_party_with_buyer": false,
+    "information_is_true": true
+  },
+  "documents": [
+    {
+      "type": "gst_certificate",
+      "file": "documents/gst_certificate.png"
+    },
+    {
+      "type": "pan_card",
+      "file": "documents/pan_card.png"
+    },
+    {
+      "type": "incorporation_certificate",
+      "file": "documents/incorporation_certificate.png"
+    },
+    {
+      "type": "cancelled_cheque",
+      "file": "documents/cancelled_cheque.png"
+    }
+  ]
+}

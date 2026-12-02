@@ -2,6 +2,9 @@ import { createContext, useContext, useState, type ReactNode } from 'react'
 
 export type RoleId = 'analyst' | 'lead' | 'exec' | 'vendor'
 
+/** A guide step. `run` starts that demo vendor live; `to` opens a page. */
+export type GuideStep = { t: string; run?: string; to?: string }
+
 export type Role = {
   id: RoleId
   label: string
@@ -10,7 +13,7 @@ export type Role = {
   blurb: string
   home: string
   nav: { to: string; label: string; badge?: 'review' }[]
-  guide: string[]
+  guide: GuideStep[]
   canAct: boolean
 }
 
@@ -29,9 +32,9 @@ export const ROLES: Record<RoleId, Role> = {
       { to: '/vendors', label: 'Vendor master' },
     ],
     guide: [
-      'Open New run and run V01: watch the 9 stages fill in live, then see the vendor written to the vendor master.',
-      'Run V06: every field looks fine, but the bank account belongs to another vendor. Propose a decision.',
-      'Run V07, then open the vendor’s fix link from the decision card.',
+      { t: 'Run V01 and watch the 9 stages fill in, then see it written to the vendor master.', run: 'V01' },
+      { t: 'Run V06: every field looks fine, but the bank account belongs to another vendor. Propose a decision.', run: 'V06' },
+      { t: 'Run V07, then open the vendor’s fix link from the decision card.', run: 'V07' },
     ],
     canAct: true,
   },
@@ -48,8 +51,8 @@ export const ROLES: Record<RoleId, Role> = {
       { to: '/vendors', label: 'Vendor master' },
     ],
     guide: [
-      'Open a rejection waiting for you (for example Zenith Infra, struck off) and confirm it.',
-      'If an analyst proposed a decision on V06, confirm it here. You can’t confirm a proposal you made yourself.',
+      { t: 'Open a rejection waiting for you, Zenith Infra (struck off), and confirm it.', to: '/cases/V10' },
+      { t: 'If an analyst proposed a decision on V06, confirm it. You can’t confirm your own proposal.', to: '/cases/V06' },
     ],
     canAct: true,
   },
@@ -66,9 +69,9 @@ export const ROLES: Record<RoleId, Role> = {
       { to: '/vendors', label: 'Vendor master' },
     ],
     guide: [
-      'Read the outcome split and the top reasons cases stop.',
-      'See where pending cases are waiting: on vendors, on an owner, or on a second person.',
-      'Check that micro and small vendors were set up with 45-day payment terms.',
+      { t: 'Read the outcome split and the top reasons cases stop.', to: '/insights' },
+      { t: 'See where pending cases are waiting: on vendors, on an owner, or on a second person.', to: '/insights' },
+      { t: 'Check that micro and small vendors got 45-day payment terms.', to: '/vendors' },
     ],
     canAct: false,
   },
@@ -80,7 +83,7 @@ export const ROLES: Record<RoleId, Role> = {
     blurb: 'Only sees the emails sent to them and a link listing exactly what is still needed. Never sees internal checks.',
     home: '/portal',
     nav: [],
-    guide: ['Pick a vendor with “Action needed”, open the link, and answer only what is asked.'],
+    guide: [{ t: 'Pick a vendor with “Action needed”, open the link, and answer only what is asked.' }],
     canAct: false,
   },
 }

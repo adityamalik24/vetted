@@ -1,0 +1,60 @@
+{
+  "submission_id": "SUB-V31",
+  "version": 1,
+  "submitted_at": "2026-11-26T13:21:00+05:30",
+  "buyer": "Halcyon Retail Private Limited",
+  "vendor": {
+    "legal_name": "Antony Fernandes (Prop. Fort Kochi Bakers)",
+    "trade_name": "Fort Kochi Bakers",
+    "constitution": "Proprietorship",
+    "pan": "ETXPF9381A",
+    "gstin": "32ETXPF9381A1ZF",
+    "cin": null,
+    "llpin": null,
+    "msme_declared": true,
+    "msme_number": "MSME-KL-00-8750263",
+    "registered_address": {
+      "line1": "17/432, Bazaar Road, Mattancherry",
+      "city": "Kochi",
+      "state": "Kerala",
+      "pincode": "682002"
+    },
+    "goods_or_services": "Bread, buns and cakes"
+  },
+  "contact": {
+    "name": "Antony Fernandes",
+    "designation": "Proprietor",
+    "email": "accounts@fortkochibakers.example",
+    "phone": "+91-00000-59749"
+  },
+  "bank": {
+    "account_holder_name": "Antony Fernandes",
+    "account_number": "643051513469250",
+    "ifsc": "XKMB0490691",
+    "bank_name": "Konkan Mercantile Bank",
+    "branch": "Kochi Mattancherry",
+    "account_type": "Savings"
+  },
+  "declarations": {
+    "related_party_with_buyer": false,
+    "information_is_true": true
+  },
+  "documents": [
+    {
+      "type": "gst_certificate",
+      "file": "documents/gst_certificate.png"
+    },
+    {
+      "type": "pan_card",
+      "file": "documents/pan_card.jpg"
+    },
+    {
+      "type": "cancelled_cheque",
+      "file": "documents/cancelled_cheque.jpg"
+    },
+    {
+      "type": "msme_certificate",
+      "file": "documents/msme_certificate.png"
+    }
+  ]
+}

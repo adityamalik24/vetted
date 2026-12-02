@@ -1,0 +1,60 @@
+{
+  "submission_id": "SUB-V20",
+  "version": 1,
+  "submitted_at": "2026-11-21T13:27:00+05:30",
+  "buyer": "Halcyon Retail Private Limited",
+  "vendor": {
+    "legal_name": "Bayside Cold Chain Private Limited",
+    "trade_name": "Bayside Cold Chain",
+    "constitution": "Private Limited Company",
+    "pan": "PHVCB4395J",
+    "gstin": "32PHVCB4395J1ZB",
+    "cin": "U52101KL2020PTC116640",
+    "llpin": null,
+    "msme_declared": false,
+    "msme_number": null,
+    "registered_address": {
+      "line1": "Building 7, Kakkanad Industrial Area",
+      "city": "Kochi",
+      "state": "Kerala",
+      "pincode": "682030"
+    },
+    "goods_or_services": "Refrigerated transport for fresh produce"
+  },
+  "contact": {
+    "name": "Joseph Kurian",
+    "designation": "Director",
+    "email": "accounts@baysidecoldchain.example",
+    "phone": "+91-00000-87071"
+  },
+  "bank": {
+    "account_holder_name": "Bayside Cold Chain Pvt Ltd",
+    "account_number": "164896771469666",
+    "ifsc": "XKMB0831260",
+    "bank_name": "Konkan Mercantile Bank",
+    "branch": "Kochi Kakkanad",
+    "account_type": "Current"
+  },
+  "declarations": {
+    "related_party_with_buyer": false,
+    "information_is_true": true
+  },
+  "documents": [
+    {
+      "type": "gst_certificate",
+      "file": "documents/gst_certificate.png"
+    },
+    {
+      "type": "pan_card",
+      "file": "documents/pan_card.png"
+    },
+    {
+      "type": "incorporation_certificate",
+      "file": "documents/incorporation_certificate.png"
+    },
+    {
+      "type": "cancelled_cheque",
+      "file": "documents/cancelled_cheque.png"
+    }
+  ]
+}

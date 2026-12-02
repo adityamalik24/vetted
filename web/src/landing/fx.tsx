@@ -26,11 +26,12 @@ export function useSmoothScroll() {
   }, [])
 }
 
-export function scrollToId(id: string) {
+export function scrollToId(id: string, { center = false } = {}) {
   const el = document.getElementById(id)
   if (!el) return
-  if (lenis) lenis.scrollTo(el, { offset: -64 })
-  else el.scrollIntoView({ behavior: 'smooth' })
+  const offset = center ? -Math.max(64, (window.innerHeight - el.getBoundingClientRect().height) / 2) : -64
+  if (lenis) lenis.scrollTo(el, { offset })
+  else window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY + offset, behavior: 'smooth' })
 }
 
 /* ------------------------------------------------------------------ progress bar */

@@ -1,0 +1,56 @@
+{
+  "submission_id": "SUB-V26",
+  "version": 1,
+  "submitted_at": "2026-11-26T09:34:00+05:30",
+  "buyer": "Halcyon Retail Private Limited",
+  "vendor": {
+    "legal_name": "Greenway Pest Management",
+    "trade_name": "Greenway Pest Management",
+    "constitution": "Partnership Firm",
+    "pan": "DJMFG7351P",
+    "gstin": "36DJMFG7351P1Z2",
+    "cin": null,
+    "llpin": null,
+    "msme_declared": false,
+    "msme_number": null,
+    "registered_address": {
+      "line1": "Plot 8, Road No. 2, Banjara Hills",
+      "city": "Hyderabad",
+      "state": "Telangana",
+      "pincode": "500034"
+    },
+    "goods_or_services": "Pest control for stores and warehouses"
+  },
+  "contact": {
+    "name": "Srinivas Goud",
+    "designation": "Partner",
+    "email": "accounts@greenwaypestmanagement.example",
+    "phone": "+91-00000-43950"
+  },
+  "bank": {
+    "account_holder_name": "Greenway Pest Management",
+    "account_number": "506962617584273",
+    "ifsc": "XIUB0254903",
+    "bank_name": "Indraprastha Urban Bank",
+    "branch": "Hyderabad Banjara Hills",
+    "account_type": "Current"
+  },
+  "declarations": {
+    "related_party_with_buyer": false,
+    "information_is_true": true
+  },
+  "documents": [
+    {
+      "type": "gst_certificate",
+      "file": "documents/gst_certificate.png"
+    },
+    {
+      "type": "pan_card",
+      "file": "documents/pan_card.png"
+    },
+    {
+      "type": "cancelled_cheque",
+      "file": "documents/cancelled_cheque.png"
+    }
+  ]
+}

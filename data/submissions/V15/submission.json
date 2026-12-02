@@ -1,0 +1,64 @@
+{
+  "submission_id": "SUB-V15",
+  "version": 1,
+  "submitted_at": "2026-11-23T16:16:00+05:30",
+  "buyer": "Halcyon Retail Private Limited",
+  "vendor": {
+    "legal_name": "Saptarishi Packaging LLP",
+    "trade_name": "Saptarishi Packaging",
+    "constitution": "Limited Liability Partnership",
+    "pan": "ZUIFS8346R",
+    "gstin": "33ZUIFS8346R1ZJ",
+    "cin": null,
+    "llpin": "TXE-8215",
+    "msme_declared": true,
+    "msme_number": "MSME-TN-00-8439016",
+    "registered_address": {
+      "line1": "Plot 9, SIDCO Industrial Estate, Ambattur",
+      "city": "Chennai",
+      "state": "Tamil Nadu",
+      "pincode": "600058"
+    },
+    "goods_or_services": "Paper carry bags and gift boxes"
+  },
+  "contact": {
+    "name": "Venkatesh Subramanian",
+    "designation": "Designated Partner",
+    "email": "accounts@saptarishipackaging.example",
+    "phone": "+91-00000-89363"
+  },
+  "bank": {
+    "account_holder_name": "Saptarishi Packaging LLP",
+    "account_number": "588597189466402",
+    "ifsc": "XDSB0400307",
+    "bank_name": "Deccan Sahakari Bank",
+    "branch": "Chennai Ambattur",
+    "account_type": "Current"
+  },
+  "declarations": {
+    "related_party_with_buyer": false,
+    "information_is_true": true
+  },
+  "documents": [
+    {
+      "type": "gst_certificate",
+      "file": "documents/gst_certificate.png"
+    },
+    {
+      "type": "pan_card",
+      "file": "documents/pan_card.png"
+    },
+    {
+      "type": "incorporation_certificate",
+      "file": "documents/incorporation_certificate.png"
+    },
+    {
+      "type": "cancelled_cheque",
+      "file": "documents/cancelled_cheque.png"
+    },
+    {
+      "type": "msme_certificate",
+      "file": "documents/msme_certificate.png"
+    }
+  ]
+}

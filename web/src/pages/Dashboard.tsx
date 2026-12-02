@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { api, type CaseRow, type Metrics } from '../api'
+import { api, type CaseRow, type Metrics, type Sample } from '../api'
 import { PageHeader } from '../Layout'
 import { REASONS, ago, nextStep } from '../labels'
 import { Button, Card, Empty, Kpi, Label, StatusPill, cx } from '../ui'
@@ -10,6 +10,8 @@ const FILTERS = ['all', 'approved', 'pending', 'rejected'] as const
 export default function Dashboard() {
   const [m, setM] = useState<Metrics | null>(null)
   const [cases, setCases] = useState<CaseRow[]>([])
+  const [waiting, setWaiting] = useState<Sample[]>([])
+  const [starting, setStarting] = useState(false)
   const [filter, setFilter] = useState<(typeof FILTERS)[number]>('all')
   const [resetting, setResetting] = useState(false)
   const nav = useNavigate()
@@ -17,14 +19,24 @@ export default function Dashboard() {
   const load = () => {
     api.metrics().then(setM)
     api.cases().then(setCases)
+    api.samples().then((s) => setWaiting(s.filter((x) => !x.case)))
   }
+  const busy = starting || cases.some((c) => c.status === 'running')
   useEffect(() => {
     load()
-    const t = setInterval(load, 3000)
+    // refresh quickly while runs are landing, slowly otherwise
+    const t = setInterval(load, busy ? 1000 : 3000)
     return () => clearInterval(t)
-  }, [])
+  }, [busy])
 
   const shown = cases.filter((c) => filter === 'all' || c.status === filter)
+  const runAll = async () => {
+    setStarting(true)
+    await api.runWaiting()
+    setWaiting([])
+    setTimeout(() => setStarting(false), 4000)
+    load()
+  }
   const reset = async () => {
     setResetting(true)
     await api.reset()
@@ -67,6 +79,27 @@ export default function Dashboard() {
             sub={m ? `${m.awaiting.vendor} vendor · ${m.awaiting.owner} owner · ${m.awaiting.checker} checker` : ''}
           />
         </Card>
+
+        {waiting.length > 0 && (
+          <Card className="mb-6 flex items-center justify-between gap-6 border-accent/30 bg-accent-soft/40 px-5 py-4">
+            <div className="min-w-0">
+              <div className="text-sm font-medium">
+                {waiting.length} {waiting.length === 1 ? 'vendor is' : 'vendors are'} waiting to be run live
+              </div>
+              <div className="mt-0.5 truncate text-[13px] text-ink-3">
+                {waiting.map((w) => w.vendor.replace(/ Private Limited$/, '')).join(' · ')}
+              </div>
+            </div>
+            <div className="flex shrink-0 gap-2">
+              <Button variant="ghost" onClick={() => nav('/new')}>
+                Pick one
+              </Button>
+              <Button onClick={runAll} disabled={starting}>
+                {starting ? 'Starting…' : `Run all ${waiting.length}`}
+              </Button>
+            </div>
+          </Card>
+        )}
 
         <div className="mb-3 flex items-center justify-between">
           <div className="flex items-center gap-4">
