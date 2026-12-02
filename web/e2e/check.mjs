@@ -195,6 +195,7 @@ for (const [path, must] of [
   ['/cases/V50', 'MSME certificate is out of date'],
   ['/accuracy', 'Does it decide like the answer key'],
   ['/cases/V05/memo', 'decision memo'],
+  ['/apply', 'Start from a test company'],
 ]) {
   await step(`screen ${path} renders cleanly`, async () => {
     if (path !== '/portal') await asRole('analyst') // the portal switches to the vendor's view, which can't open internal pages
@@ -218,6 +219,11 @@ await step('vendor master: approved vendors are re-checked, lapsed registrations
   await go('/vendors', 1400)
   const t = await seen()
   assert(t.includes('need attention') && t.includes('gst cancelled'), 'lapsed GST registrations not flagged')
+  assert(t.includes('debarred since'), 'a vendor debarred after onboarding is not flagged')
+  assert(t.includes('stored in postgresql'), 'the browser checks should run against PostgreSQL')
+  const vm = await api('/api/vendor-master')
+  const approved = (await api('/api/cases')).filter((c) => c.status === 'approved').length
+  assert(vm.filter((v) => v.source_case).length === approved, 'every approved case should be in the vendor master')
   await screenIsSound('vendor master')
   await shot('11-vendor-master-alerts')
 })
@@ -393,6 +399,53 @@ await step('decision memo: one page with the reasons and checks, and the case fi
   assert(file.disp.includes('V05-case-file.json') && file.runs > 0, 'case file did not download')
   await screenIsSound('memo')
   await shot('47-memo')
+})
+
+await step('apply as a new vendor: a test company with a changed bank account is caught, and reaches the reviewer', async () => {
+  await go('/apply', 1200)
+  await clickText('Banyan Office Supplies')
+  await sleep(300)
+  const acct = 'input[aria-label="Account number"]'
+  await page.click(acct, { clickCount: 3 })
+  await page.type(acct, '123456789012')
+  const submit = () => page.$$eval('button', (bs) => bs.some((b) => b.textContent.trim() === 'Submit application' && !b.disabled))
+  assert(!(await submit()), 'Submit should wait for the declaration')
+  await page.click('input[aria-label="Information is true"]')
+  assert(await submit(), 'Submit should be available')
+  await clickText('Submit application')
+  await waitFor(async () => (await seen()).includes('application received'), 'the application to be received', 15000)
+  await screenIsSound('apply received')
+  await clickText('watch the checks')
+  await waitFor(async () => /cases\/A\d{3}/.test(page.url()), 'the reviewer view to open', 10000)
+  const id = page.url().match(/cases\/(A\d{3})/)[1]
+  await waitFor(async () => (await api(`/api/cases/${id}`)).case.status !== 'running', 'the run to finish', 60000)
+  const d = await api(`/api/cases/${id}`)
+  assert(d.case.status === 'pending' && d.runs.at(-1).decision.vendor_asks[0].ask.includes('Account number'), `expected the account to be questioned, got ${d.case.primary_reason}`)
+  await sleep(800)
+  await screenIsSound('application case')
+  await shot('48-apply-caught')
+})
+
+await step('apply as a new vendor: an unchanged clean test company is approved into the vendor master', async () => {
+  await go('/apply', 1200)
+  await clickText('Farida Begum')
+  await sleep(300)
+  await page.click('input[aria-label="Information is true"]')
+  await clickText('Submit application')
+  await waitFor(async () => (await seen()).includes('application received'), 'the application to be received', 15000)
+  const id = (await seen()).match(/reference (a\d{3})/)[1].toUpperCase()
+  // the applicant is in the vendor's view, which the server won't let read internal cases: check as the analyst
+  allowed = ['/api/cases']  // the next request is meant to be refused
+  const vendorView = await api('/api/cases')
+  assert(vendorView.detail && /internal/i.test(vendorView.detail), 'the vendor view should not read internal cases')
+  allowed = []
+  await api('/api/session', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ role: 'analyst' }) })
+  await waitFor(async () => (await api(`/api/cases/${id}`)).case.status !== 'running', 'the run to finish', 60000)
+  assert((await api(`/api/cases/${id}`)).case.status === 'approved', 'a clean test company should be approved')
+  assert((await api('/api/vendor-master')).some((v) => v.source_case === id), 'approved applicant missing from the vendor master')
+  await clickText('See it in the supplier portal')
+  await sleep(1000)
+  assert((await seen()).includes('noorani bakers'), 'the new vendor is not in the supplier portal')
 })
 
 await step('two-person review: a written reason, the same person cannot confirm, the finance lead confirms', async () => {

@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useState, type ReactNode } from 'react'
+import { requestRole } from './session'
 
 export type RoleId = 'analyst' | 'lead' | 'exec' | 'vendor'
 
@@ -101,6 +102,7 @@ export function RoleProvider({ children }: { children: ReactNode }) {
   const [id, setId] = useState<RoleId>(() => (localStorage.getItem('vetted.role') as RoleId) || 'analyst')
   const setRole = useCallback((r: RoleId) => {
     localStorage.setItem('vetted.role', r)
+    requestRole(r) // the server holds the role that counts; calls made after this wait for it
     setId(r)
   }, [])
   return <RoleContext.Provider value={{ role: ROLES[id] ?? ROLES.analyst, setRole }}>{children}</RoleContext.Provider>

@@ -1,0 +1,60 @@
+{
+  "submission_id": "TEST-T02",
+  "version": 1,
+  "submitted_at": "2026-11-19T11:22:00+05:30",
+  "buyer": "Halcyon Retail Private Limited",
+  "vendor": {
+    "legal_name": "Farida Begum (Prop. Noorani Bakers)",
+    "trade_name": "Noorani Bakers",
+    "constitution": "Proprietorship",
+    "pan": "IMYPB8304D",
+    "gstin": "09IMYPB8304D1ZQ",
+    "cin": null,
+    "llpin": null,
+    "msme_declared": true,
+    "msme_number": "MSME-UP-00-2570709",
+    "registered_address": {
+      "line1": "14, Chowk Bazaar",
+      "city": "Lucknow",
+      "state": "Uttar Pradesh",
+      "pincode": "226003"
+    },
+    "goods_or_services": "Biscuits, rusks and bakery items"
+  },
+  "contact": {
+    "name": "Farida Begum",
+    "designation": "Proprietor",
+    "email": "accounts@nooranibakers.example",
+    "phone": "+91-00000-80299"
+  },
+  "bank": {
+    "account_holder_name": "Noorani Bakers",
+    "account_number": "28726534782679",
+    "ifsc": "XIUB0602454",
+    "bank_name": "Indraprastha Urban Bank",
+    "branch": "Lucknow Chowk",
+    "account_type": "Current"
+  },
+  "declarations": {
+    "related_party_with_buyer": false,
+    "information_is_true": true
+  },
+  "documents": [
+    {
+      "type": "gst_certificate",
+      "file": "documents/gst_certificate.png"
+    },
+    {
+      "type": "pan_card",
+      "file": "documents/pan_card.png"
+    },
+    {
+      "type": "cancelled_cheque",
+      "file": "documents/cancelled_cheque.png"
+    },
+    {
+      "type": "msme_certificate",
+      "file": "documents/msme_certificate.png"
+    }
+  ]
+}

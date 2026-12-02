@@ -4,6 +4,7 @@ We never trust a PDF's hidden text layer: every page is rendered to pixels and r
 which is what a person would see."""
 import hashlib
 import json
+import logging
 import re
 import threading
 from pathlib import Path
@@ -16,6 +17,9 @@ from PIL import Image, ImageOps
 
 from .config import OCR_CACHE
 
+log = logging.getLogger("vetted.docreader")
+
+OCR_TIMEOUT = 30  # seconds per Tesseract pass; a pathological image must never hold a worker for minutes
 SHARPNESS_MIN = 150  # Laplacian variance; below this a page is too blurred to rely on
 EDIT_TOOLS = re.compile(r"photoshop|gimp|canva|illustrator|pixelmator|affinity|paint\.net|picsart|snapseed", re.I)
 
@@ -133,15 +137,25 @@ def read(path: Path) -> dict:
     cached = _cache().get(key)
     if cached:
         return {**cached, "cached": True}
+    try:
+        return _read_fresh(path, key)
+    except Exception as e:  # a file that won't decode, or OCR that ran out of time: ask for a clearer copy, never crash
+        timed_out = "timeout" in str(e).lower()
+        log.warning("could not read %s: %s", path.name, e)
+        return {"sha": key, "sharpness": 0, "readable": False, "text": "", "type": None, "fields": {}, "edit_signal": None,
+                "size": [0, 0], "cached": False, "failed": "timeout" if timed_out else "unreadable"}
+
+
+def _read_fresh(path: Path, key: str) -> dict:
     im = _load_image(path)
     gray = cv2.cvtColor(np.array(im), cv2.COLOR_RGB2GRAY)
     sharp = float(cv2.Laplacian(gray, cv2.CV_64F).var())
-    text = pytesseract.image_to_string(im)
+    text = pytesseract.image_to_string(im, timeout=OCR_TIMEOUT)
     doc_type = classify(text)
     fields = extract(doc_type, text)
     if sharp >= SHARPNESS_MIN and (doc_type is None or not all(fields.values())):
         # Second pass for phone photos: greyscale with stretched contrast.
-        text2 = pytesseract.image_to_string(ImageOps.autocontrast(im.convert("L")))
+        text2 = pytesseract.image_to_string(ImageOps.autocontrast(im.convert("L")), timeout=OCR_TIMEOUT)
         type2 = classify(text2)
         if doc_type is None and type2:
             doc_type, text, fields = type2, text2, extract(type2, text2)

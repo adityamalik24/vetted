@@ -4,6 +4,7 @@ import { api, type CaseRow, type Metrics, type Sample } from '../api'
 import { PageHeader } from '../Layout'
 import { REASONS, ago, nextStep } from '../labels'
 import { Button, Card, Empty, Kpi, Label, StatusPill, cx } from '../ui'
+import { useRole } from '../role'
 
 const FILTERS = ['all', 'approved', 'pending', 'rejected'] as const
 
@@ -37,6 +38,7 @@ export default function Dashboard() {
     setTimeout(() => setStarting(false), 4000)
     load()
   }
+  const { role } = useRole() // the read-only view gets no buttons it couldn't use (the server refuses them anyway)
   const reset = async () => {
     setResetting(true)
     await api.reset()
@@ -47,10 +49,14 @@ export default function Dashboard() {
   return (
     <div>
       <PageHeader eyebrow="Overview" title={<>Vendor onboarding, checked end to end.</>}>
-        <Button variant="ghost" onClick={reset} disabled={resetting}>
-          {resetting ? 'Resetting…' : 'Reset demo'}
-        </Button>
-        <Button onClick={() => nav('/new')}>New run</Button>
+        {role.canAct && (
+          <>
+            <Button variant="ghost" onClick={reset} disabled={resetting}>
+              {resetting ? 'Resetting…' : 'Reset demo'}
+            </Button>
+            <Button onClick={() => nav('/new')}>New run</Button>
+          </>
+        )}
       </PageHeader>
 
       <div className="px-10 py-8">
@@ -90,14 +96,16 @@ export default function Dashboard() {
                 {waiting.map((w) => w.vendor.replace(/ Private Limited$/, '')).join(' · ')}
               </div>
             </div>
-            <div className="flex shrink-0 gap-2">
-              <Button variant="ghost" onClick={() => nav('/new')}>
-                Pick one
-              </Button>
-              <Button onClick={runAll} disabled={starting}>
-                {starting ? 'Starting…' : `Run all ${waiting.length}`}
-              </Button>
-            </div>
+            {role.canAct && (
+              <div className="flex shrink-0 gap-2">
+                <Button variant="ghost" onClick={() => nav('/new')}>
+                  Pick one
+                </Button>
+                <Button onClick={runAll} disabled={starting}>
+                  {starting ? 'Starting…' : `Run all ${waiting.length}`}
+                </Button>
+              </div>
+            )}
           </Card>
         )}
 

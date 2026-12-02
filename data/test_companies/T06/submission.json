@@ -1,0 +1,56 @@
+{
+  "submission_id": "TEST-T06",
+  "version": 1,
+  "submitted_at": "2026-11-27T15:21:00+05:30",
+  "buyer": "Halcyon Retail Private Limited",
+  "vendor": {
+    "legal_name": "Marigold Event Decorators",
+    "trade_name": "Marigold Event Decorators",
+    "constitution": "Partnership Firm",
+    "pan": "ANHFM6278N",
+    "gstin": "36ANHFM6278N1ZS",
+    "cin": null,
+    "llpin": null,
+    "msme_declared": false,
+    "msme_number": null,
+    "registered_address": {
+      "line1": "8-2-293, Begumpet",
+      "city": "Hyderabad",
+      "state": "Telangana",
+      "pincode": "500016"
+    },
+    "goods_or_services": "Store-launch decor and events"
+  },
+  "contact": {
+    "name": "Sameer Ali",
+    "designation": "Partner",
+    "email": "accounts@marigoldeventdecorators.example",
+    "phone": "+91-00000-44054"
+  },
+  "bank": {
+    "account_holder_name": "Marigold Event Decorators",
+    "account_number": "921078763192804",
+    "ifsc": "XDSB0175940",
+    "bank_name": "Deccan Sahakari Bank",
+    "branch": "Hyderabad Begumpet",
+    "account_type": "Current"
+  },
+  "declarations": {
+    "related_party_with_buyer": false,
+    "information_is_true": true
+  },
+  "documents": [
+    {
+      "type": "gst_certificate",
+      "file": "documents/gst_certificate.png"
+    },
+    {
+      "type": "pan_card",
+      "file": "documents/pan_card.png"
+    },
+    {
+      "type": "cancelled_cheque",
+      "file": "documents/cancelled_cheque.png"
+    }
+  ]
+}

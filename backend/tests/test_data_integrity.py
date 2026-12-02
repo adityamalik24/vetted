@@ -182,3 +182,21 @@ def test_policy_is_complete():
     assert POLICY["gst_returns_max_periods_behind"] >= 1 and POLICY["bank_change"]["approvals"] == 2
     assert POLICY["never_reveal_registry_values_to_vendor"] is True
     json.dumps(POLICY)
+
+
+# ------------------------------------------------------------------------------------------------ test companies
+def test_test_companies_are_registered_but_are_not_submissions():
+    import json
+    from app import registry
+    tests = csv_rows("test_companies/index.csv")
+    assert len(tests) == 8
+    names = {r["vendor"] for r in INDEX}
+    today = registry.policy()["today"]
+    for t in tests:
+        sub = json.loads((DATA_DIR / "test_companies" / t["key"] / "submission.json").read_text())
+        v = sub["vendor"]
+        assert t["name"] == v["legal_name"] and t["name"] not in names, "a test company is never one of the submissions"
+        assert registry.gst(v["gstin"]) and registry.pan(v["pan"]), t["key"]
+        assert all((DATA_DIR / "test_companies" / t["key"] / d["file"]).exists() for d in sub["documents"])
+        hit = registry.debarred(v["pan"], v["gstin"], [v["legal_name"], v["trade_name"]], today)
+        assert (hit["match"] == "id") == (t["key"] == "T08") and (t["key"] == "T08" or hit["similarity"] < 75), t["key"]

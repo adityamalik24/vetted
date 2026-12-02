@@ -7,3 +7,4 @@ pytesseract
 rapidfuzz
 google-genai
 python-multipart
+psycopg[binary,pool]

@@ -1,0 +1,60 @@
+{
+  "submission_id": "TEST-T04",
+  "version": 1,
+  "submitted_at": "2026-11-18T09:42:00+05:30",
+  "buyer": "Halcyon Retail Private Limited",
+  "vendor": {
+    "legal_name": "Aurora Display Systems Private Limited",
+    "trade_name": "Aurora Display Systems",
+    "constitution": "Private Limited Company",
+    "pan": "TQECA2650Z",
+    "gstin": "27TQECA2650Z1ZF",
+    "cin": "U27900MH2014PTC242862",
+    "llpin": null,
+    "msme_declared": false,
+    "msme_number": null,
+    "registered_address": {
+      "line1": "Unit 12, Marol Industrial Estate, Andheri East",
+      "city": "Mumbai",
+      "state": "Maharashtra",
+      "pincode": "400093"
+    },
+    "goods_or_services": "Shop displays and signage"
+  },
+  "contact": {
+    "name": "Vivek Shetty",
+    "designation": "Director",
+    "email": "accounts@auroradisplaysystems.example",
+    "phone": "+91-00000-38486"
+  },
+  "bank": {
+    "account_holder_name": "Aurora Display Systems Pvt Ltd",
+    "account_number": "131429756271799",
+    "ifsc": "XBCB0859286",
+    "bank_name": "Bharat Commerce Bank",
+    "branch": "Mumbai Andheri East",
+    "account_type": "Current"
+  },
+  "declarations": {
+    "related_party_with_buyer": false,
+    "information_is_true": true
+  },
+  "documents": [
+    {
+      "type": "gst_certificate",
+      "file": "documents/gst_certificate.png"
+    },
+    {
+      "type": "pan_card",
+      "file": "documents/pan_card.png"
+    },
+    {
+      "type": "incorporation_certificate",
+      "file": "documents/incorporation_certificate.png"
+    },
+    {
+      "type": "cancelled_cheque",
+      "file": "documents/cancelled_cheque.png"
+    }
+  ]
+}

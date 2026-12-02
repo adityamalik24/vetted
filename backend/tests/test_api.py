@@ -26,6 +26,12 @@ def api():
     registry.reset_vendor_master()
 
 
+
+def act(api, path, body):
+    """A review as the person the body names: the session is switched first, as the UI's role switcher does."""
+    api.post("/api/session", json={"role": body["actor"]}).raise_for_status()
+    return api.post(path, json=body)
+
 def wait(api, case_id, timeout=60):
     t0 = time.time()
     while time.time() - t0 < timeout:
@@ -230,14 +236,14 @@ def test_a_judgement_call_needs_a_written_reason(api):
     api.post("/api/runs", json={"sample": "V06"})
     wait(api, "V06")
     for note in ("", "   ", "ok"):
-        r = api.post("/api/cases/V06/review", json={"action": "propose_approve", "actor": "analyst", "note": note})
+        r = act(api, "/api/cases/V06/review", {"action": "propose_approve", "actor": "analyst", "note": note})
         assert r.status_code == 400 and "reason" in r.json()["detail"]
     assert api.get("/api/cases/V06").json()["case"]["review_state"] == "awaiting_owner", "a refused proposal changes nothing"
-    assert api.post("/api/cases/V06/review", json={"action": "propose_approve", "actor": "analyst",
+    assert act(api, "/api/cases/V06/review", {"action": "propose_approve", "actor": "analyst",
                                                      "note": "  Same owner, separate GST registration  "}).status_code == 200
-    r = api.post("/api/cases/V06/review", json={"action": "decline", "actor": "lead", "note": "no"})
+    r = act(api, "/api/cases/V06/review", {"action": "decline", "actor": "lead", "note": "no"})
     assert r.status_code == 400, "sending back needs a reason too"
-    assert api.post("/api/cases/V06/review", json={"action": "confirm", "actor": "lead"}).status_code == 200, "confirming does not"
+    assert act(api, "/api/cases/V06/review", {"action": "confirm", "actor": "lead"}).status_code == 200, "confirming does not"
     notes = [(x["action"], x["note"]) for x in api.get("/api/cases/V06").json()["reviews"]]
     assert ("propose_approve", "Same owner, separate GST registration") in notes
 
@@ -246,11 +252,11 @@ def test_internal_case_needs_two_different_people(api):
     api.post("/api/runs", json={"sample": "V06"})
     d = wait(api, "V06")
     assert d["case"]["review_state"] == "awaiting_owner"
-    assert api.post("/api/cases/V06/review", json={"action": "confirm", "actor": "lead"}).status_code == 400
-    assert api.post("/api/cases/V06/review", json={"action": "propose_approve", "actor": "analyst", "note": REASON}).status_code == 200
-    r = api.post("/api/cases/V06/review", json={"action": "confirm", "actor": "analyst"})
+    assert act(api, "/api/cases/V06/review", {"action": "confirm", "actor": "lead"}).status_code == 400
+    assert act(api, "/api/cases/V06/review", {"action": "propose_approve", "actor": "analyst", "note": REASON}).status_code == 200
+    r = act(api, "/api/cases/V06/review", {"action": "confirm", "actor": "analyst"})
     assert r.status_code == 400 and "Maker-checker" in r.json()["detail"]
-    r = api.post("/api/cases/V06/review", json={"action": "confirm", "actor": "lead"}).json()
+    r = act(api, "/api/cases/V06/review", {"action": "confirm", "actor": "lead"}).json()
     assert r["status"] == "approved" and r["review_state"] == "confirmed" and r["vendor_id"]
     assert any(v.get("source_case") == "V06" and v.get("approved_by_review") for v in api.get("/api/vendor-master").json())
     m = api.get("/api/metrics").json()
@@ -260,8 +266,8 @@ def test_internal_case_needs_two_different_people(api):
 def test_send_back_returns_the_case_to_its_owner(api):
     api.post("/api/runs", json={"sample": "V06"})
     wait(api, "V06")
-    api.post("/api/cases/V06/review", json={"action": "propose_reject", "actor": "analyst", "note": REASON})
-    r = api.post("/api/cases/V06/review", json={"action": "decline", "actor": "lead", "note": REASON}).json()
+    act(api, "/api/cases/V06/review", {"action": "propose_reject", "actor": "analyst", "note": REASON})
+    r = act(api, "/api/cases/V06/review", {"action": "decline", "actor": "lead", "note": REASON}).json()
     assert r["review_state"] == "awaiting_owner" and r["status"] == "pending"
 
 
@@ -270,8 +276,8 @@ def test_rejection_is_held_until_a_second_person_confirms(api):
     wait(api, "V04")
     inbox = {i["case_id"]: i for i in api.get("/api/vendor-inbox").json()}
     assert inbox["V04"]["state"] == "Under review" and inbox["V04"]["message"] is None, "nothing is sent before confirmation"
-    assert api.post("/api/cases/V04/review", json={"action": "bogus", "actor": "lead"}).status_code == 400
-    r = api.post("/api/cases/V04/review", json={"action": "confirm", "actor": "lead"}).json()
+    assert act(api, "/api/cases/V04/review", {"action": "bogus", "actor": "lead"}).status_code == 400
+    r = act(api, "/api/cases/V04/review", {"action": "confirm", "actor": "lead"}).json()
     assert r["status"] == "rejected" and r["review_state"] == "confirmed"
     msg = {i["case_id"]: i for i in api.get("/api/vendor-inbox").json()}["V04"]
     assert msg["state"] == "Not approved" and msg["message"]
@@ -303,9 +309,9 @@ def test_an_approved_bank_change_updates_the_existing_vendor(api):
     d = wait(api, "V36")
     assert (d["case"]["status"], d["case"]["primary_reason"], d["case"]["owner"]) == ("pending", "bank_change_callback", "Finance")
     assert [c for c in api.get("/api/cases").json() if c["id"] == "V36"][0]["request"] == {"type": "bank_change", "vendor_id": "VND-0047"}
-    assert api.post("/api/cases/V36/review", json={"action": "propose_approve", "actor": "analyst", "note": REASON}).status_code == 200
-    assert api.post("/api/cases/V36/review", json={"action": "confirm", "actor": "analyst"}).status_code == 400
-    r = api.post("/api/cases/V36/review", json={"action": "confirm", "actor": "lead"}).json()
+    assert act(api, "/api/cases/V36/review", {"action": "propose_approve", "actor": "analyst", "note": REASON}).status_code == 200
+    assert act(api, "/api/cases/V36/review", {"action": "confirm", "actor": "analyst"}).status_code == 400
+    r = act(api, "/api/cases/V36/review", {"action": "confirm", "actor": "lead"}).json()
     assert r["status"] == "approved" and r["vendor_id"] == "VND-0047"
     after = _vendor(api, "VND-0047")
     new = json.loads((DATA_DIR / "submissions/V36/submission.json").read_text())["bank"]
@@ -419,10 +425,29 @@ def test_the_accuracy_page_api_runs_and_reports(api):
 def test_the_case_file_downloads_with_everything_an_auditor_needs(api):
     api.post("/api/runs", json={"sample": "V06"})
     wait(api, "V06")
-    api.post("/api/cases/V06/review", json={"action": "propose_reject", "actor": "analyst", "note": "Same account as VND-0117"})
+    act(api, "/api/cases/V06/review", {"action": "propose_reject", "actor": "analyst", "note": "Same account as VND-0117"})
     r = api.get("/api/cases/V06/export")
     assert r.status_code == 200 and 'attachment; filename="V06-case-file.json"' == r.headers["content-disposition"]
     body = r.json()
     assert body["policy"]["buyer"] and body["runs"][-1]["result"]["findings"]
     assert body["reviews"][-1]["note"] == "Same account as VND-0117"
     assert api.get("/api/cases/NOPE/export").status_code == 404
+
+
+# ------------------------------------------------------------------------------------------------ serving the frontend
+def test_the_frontend_route_never_serves_files_outside_the_build(api, tmp_path, monkeypatch):
+    """A public server must not hand out its own files: "../" in any spelling stays inside the build folder."""
+    from app import main
+    dist = tmp_path / "dist"
+    (dist / "assets").mkdir(parents=True)
+    (dist / "index.html").write_text("<!doctype html><title>app</title>")
+    (dist / "logo.svg").write_text("<svg/>")
+    (tmp_path / "secret.txt").write_text("TOP SECRET")
+    monkeypatch.setattr(main, "WEB_DIST", dist)
+    assert api.get("/logo.svg").text == "<svg/>"
+    assert "<title>app</title>" in api.get("/cases/V01").text, "app routes get the app"
+    for attack in ("/..%2Fsecret.txt", "/%2e%2e/secret.txt", "/..%2F..%2F..%2Fetc%2Fpasswd", "/%2e%2e%2f%2e%2e%2fREADME.md",
+                   "/..%5csecret.txt", "/proc/self/environ"):
+        r = api.get(attack)
+        assert "TOP SECRET" not in r.text and "root:" not in r.text and "GEMINI" not in r.text, attack
+    assert api.get("/api/no-such-thing").status_code == 404, "unknown API paths are a 404, not the app"

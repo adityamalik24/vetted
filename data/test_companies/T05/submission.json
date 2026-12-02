@@ -1,0 +1,60 @@
+{
+  "submission_id": "TEST-T05",
+  "version": 1,
+  "submitted_at": "2026-11-22T14:02:00+05:30",
+  "buyer": "Halcyon Retail Private Limited",
+  "vendor": {
+    "legal_name": "Pradeep Singh (Prop. Singh Auto Works)",
+    "trade_name": "Singh Auto Works",
+    "constitution": "Proprietorship",
+    "pan": "XVBPS7978W",
+    "gstin": "08XVBPS7978W1ZC",
+    "cin": null,
+    "llpin": null,
+    "msme_declared": true,
+    "msme_number": "MSME-RJ-00-3138941",
+    "registered_address": {
+      "line1": "G-118, Vishwakarma Industrial Area",
+      "city": "Jaipur",
+      "state": "Rajasthan",
+      "pincode": "302013"
+    },
+    "goods_or_services": "Delivery-van servicing and repairs"
+  },
+  "contact": {
+    "name": "Pradeep Singh",
+    "designation": "Proprietor",
+    "email": "accounts@singhautoworks.example",
+    "phone": "+91-00000-78080"
+  },
+  "bank": {
+    "account_holder_name": "Singh Auto Works",
+    "account_number": "82145642931145",
+    "ifsc": "XBCB0578394",
+    "bank_name": "Bharat Commerce Bank",
+    "branch": "Jaipur Vishwakarma",
+    "account_type": "Current"
+  },
+  "declarations": {
+    "related_party_with_buyer": false,
+    "information_is_true": true
+  },
+  "documents": [
+    {
+      "type": "gst_certificate",
+      "file": "documents/gst_certificate.png"
+    },
+    {
+      "type": "pan_card",
+      "file": "documents/pan_card.png"
+    },
+    {
+      "type": "cancelled_cheque",
+      "file": "documents/cancelled_cheque.png"
+    },
+    {
+      "type": "msme_certificate",
+      "file": "documents/msme_certificate.png"
+    }
+  ]
+}

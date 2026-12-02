@@ -1,0 +1,9 @@
+key,name,constitution,situation,expected_status,expected_reason
+T01,Banyan Office Supplies Private Limited,Private Limited Company,Everything active and in order,approved,all_checks_pass
+T02,Farida Begum (Prop. Noorani Bakers),Proprietorship,"Proprietor, MSME Micro: 45-day payment terms",approved,all_checks_pass
+T03,Suresh Nair (Prop. Kerala Spice Traders),Proprietorship,GST registration cancelled last month,rejected,gst_cancelled
+T04,Aurora Display Systems Private Limited,Private Limited Company,Struck off at the Registrar; GST still active,rejected,company_struck_off
+T05,Pradeep Singh (Prop. Singh Auto Works),Proprietorship,Proprietor's PAN is inoperative (not linked with Aadhaar),pending,pan_inoperative
+T06,Marigold Event Decorators,Partnership Firm,Last GST return filed for April: months behind,pending,gst_returns_not_filed
+T07,Cobalt Cold Storage Private Limited,Private Limited Company,"The bank account belongs to a director, not the company",pending,bank_holder_not_entity
+T08,Sterling Hardware Distributors Private Limited,Private Limited Company,On the debarred-supplier list,rejected,debarred_supplier

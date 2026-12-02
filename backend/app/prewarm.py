@@ -12,7 +12,7 @@ DOC_TYPES = {".png", ".jpg", ".jpeg", ".pdf"}
 
 
 def main() -> None:
-    files = sorted(p for p in (DATA_DIR / "submissions").rglob("*") if p.suffix.lower() in DOC_TYPES)
+    files = sorted(p for d in ("submissions", "test_companies") for p in (DATA_DIR / d).rglob("*") if p.suffix.lower() in DOC_TYPES)
     for p in files:
         docreader.read(p)
     print(f"read {len(files)} documents into {OCR_CACHE}")

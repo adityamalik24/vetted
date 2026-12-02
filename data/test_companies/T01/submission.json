@@ -1,0 +1,64 @@
+{
+  "submission_id": "TEST-T01",
+  "version": 1,
+  "submitted_at": "2026-11-24T15:15:00+05:30",
+  "buyer": "Halcyon Retail Private Limited",
+  "vendor": {
+    "legal_name": "Banyan Office Supplies Private Limited",
+    "trade_name": "Banyan Office Supplies",
+    "constitution": "Private Limited Company",
+    "pan": "DJWCB8527O",
+    "gstin": "29DJWCB8527O1ZW",
+    "cin": "U46497KA2015PTC171491",
+    "llpin": null,
+    "msme_declared": true,
+    "msme_number": "MSME-KA-00-6405055",
+    "registered_address": {
+      "line1": "No. 31, Peenya Industrial Area Phase 2",
+      "city": "Bengaluru",
+      "state": "Karnataka",
+      "pincode": "560058"
+    },
+    "goods_or_services": "Stationery and office supplies"
+  },
+  "contact": {
+    "name": "Naveen Hegde",
+    "designation": "Director",
+    "email": "accounts@banyanofficesupplies.example",
+    "phone": "+91-00000-62415"
+  },
+  "bank": {
+    "account_holder_name": "Banyan Office Supplies Pvt Ltd",
+    "account_number": "673416333370099",
+    "ifsc": "XDSB0939790",
+    "bank_name": "Deccan Sahakari Bank",
+    "branch": "Bengaluru Peenya",
+    "account_type": "Current"
+  },
+  "declarations": {
+    "related_party_with_buyer": false,
+    "information_is_true": true
+  },
+  "documents": [
+    {
+      "type": "gst_certificate",
+      "file": "documents/gst_certificate.png"
+    },
+    {
+      "type": "pan_card",
+      "file": "documents/pan_card.png"
+    },
+    {
+      "type": "incorporation_certificate",
+      "file": "documents/incorporation_certificate.png"
+    },
+    {
+      "type": "cancelled_cheque",
+      "file": "documents/cancelled_cheque.png"
+    },
+    {
+      "type": "msme_certificate",
+      "file": "documents/msme_certificate.png"
+    }
+  ]
+}

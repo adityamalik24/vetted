@@ -19,6 +19,7 @@ const PAGES: { to: string; label: string; hint: string; role: RoleId }[] = [
   { to: '/insights', label: 'Insights', hint: 'Outcomes, risk caught, hours saved', role: 'exec' },
   { to: '/accuracy', label: 'Accuracy', hint: 'Every decision against the answer key', role: 'analyst' },
   { to: '/portal', label: 'Supplier portal', hint: 'What vendors see', role: 'vendor' },
+  { to: '/apply', label: 'Apply as a new vendor', hint: 'The vendor’s form, with test companies', role: 'vendor' },
   { to: '/', label: 'Home', hint: 'The landing page', role: 'analyst' },
 ]
 
@@ -57,13 +58,13 @@ export function PaletteProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (!open) return
-    api.cases().then(setCases)
+    if (role.id !== 'vendor') api.cases().then(setCases) // case search is internal; the vendor view gets pages only
     setTimeout(() => input.current?.focus(), 20)
-  }, [open])
+  }, [open, role.id])
 
   const items = useMemo<Item[]>(() => {
     const go = (to: string, as?: RoleId) => () => {
-      if (as && as !== role.id && (to === '/insights' || to === '/portal')) setRole(as)
+      if (as && as !== role.id && (to === '/insights' || to === '/portal' || to === '/apply')) setRole(as)
       nav(to)
     }
     const out: Item[] = [

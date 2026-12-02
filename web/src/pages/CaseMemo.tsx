@@ -22,10 +22,16 @@ export default function CaseMemo() {
   const [stages, setStages] = useState<Stage[]>([])
   const [err, setErr] = useState<string | null>(null)
   const [generated] = useState(() => Date.now() / 1000)
+  const [audit, setAudit] = useState<{ ok: boolean; events: number; broken_at: number | null; last_hash?: string } | null>(null)
   useEffect(() => {
     api.case(id).then(setD).catch((e) => setErr(e.message))
     api.meta().then((m) => setStages(m.stages))
   }, [id])
+  // recompute the audit trail's hash chain for the run this memo describes
+  const runId = d ? [...d.runs].reverse().find((r) => r.version === d.case.current_version && r.decision)?.id : undefined
+  useEffect(() => {
+    if (runId) api.verify(runId).then(setAudit).catch(() => undefined)
+  }, [runId])
 
   if (role.id === 'vendor') return <Navigate to="/portal" replace />
   if (err) return <div className="p-10 text-sm text-bad">{err}</div>
@@ -146,7 +152,7 @@ export default function CaseMemo() {
             </ul>
           )}
           <p className="mt-2 text-xs text-ink-3">
-            {findings.length} checks{!!run?.duration_ms && <> in {(run.duration_ms / 1000).toFixed(1)} s</>}
+            {findings.length} checks{!!run?.duration_ms && <> in {run.duration_ms < 1000 ? `${run.duration_ms} ms` : `${(run.duration_ms / 1000).toFixed(1)} s`}</>}
             {dec && dec.reused > 0 && <>, {dec.reused} reused unchanged from the previous version</>}. Policy version {run?.policy_version ?? 1}.
           </p>
         </section>
@@ -176,6 +182,18 @@ export default function CaseMemo() {
               “{msg.subject}”{msg.to && <> to {msg.to}</>}
               {c.status === 'rejected' && c.review_state !== 'confirmed' && <>, held until a second person confirms the rejection</>}.
             </p>
+          </section>
+        )}
+
+        {audit && (
+          <section>
+            <h2 className="mb-2 text-[15px] font-medium">Audit trail</h2>
+            <p className={audit.ok ? 'text-ink-2' : 'font-medium text-bad'}>
+              {audit.ok
+                ? `${audit.events} events, each sealed with a hash of the one before. Recomputed now: intact, nothing edited, removed or reordered.`
+                : `The audit trail does not verify: event ${audit.broken_at} was changed after it was written.`}
+            </p>
+            {audit.ok && audit.last_hash && <p className="mt-1 font-mono text-[11px] break-all text-ink-4">Seal {audit.last_hash}</p>}
           </section>
         )}
 

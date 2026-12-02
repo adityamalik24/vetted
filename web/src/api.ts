@@ -1,3 +1,4 @@
+import { sessionReady } from './session'
 export type Evidence = { label: string; value: string; status?: string }
 export type Finding = {
   id: string
@@ -103,6 +104,34 @@ export type Sample = {
   request: { type: string; vendor_id: string } | null
 }
 
+export type AppForm = {
+  vendor: {
+    legal_name: string
+    trade_name: string
+    constitution: string
+    pan: string
+    gstin: string
+    cin: string
+    llpin: string
+    msme_number: string
+    goods_or_services: string
+    msme_declared: boolean
+  }
+  address: Record<string, string>
+  contact: Record<string, string>
+  bank: Record<string, string>
+  related_party: boolean
+}
+export type TestCompany = {
+  key: string
+  name: string
+  constitution: string
+  situation: string
+  expected_status: string
+  expected_reason: string
+  form: AppForm
+  documents: string[]
+}
 export type EvalCase = {
   submission_id: string
   case: string
@@ -135,6 +164,9 @@ export type Evaluation = {
 }
 export type EvalStatus = { state: 'idle' | 'running' | 'done' | 'error'; done: number; total: number; error: string | null; result: Evaluation | null }
 
+/** fetch, after the latest role switch has reached the server */
+const call = (input: string, init?: RequestInit) => sessionReady().then(() => fetch(input, init))
+
 async function j<T>(r: Response): Promise<T> {
   if (!r.ok) {
     let msg = r.statusText
@@ -149,29 +181,33 @@ async function j<T>(r: Response): Promise<T> {
 }
 
 export const api = {
-  meta: () => fetch('/api/meta').then(j<{ buyer: string; stages: Stage[]; policy_version: number; actors: Record<string, string> }>),
-  samples: () => fetch('/api/samples').then(j<Sample[]>),
-  cases: () => fetch('/api/cases').then(j<CaseRow[]>),
-  case: (id: string) => fetch(`/api/cases/${id}`).then(j<CaseDetail>),
-  metrics: () => fetch('/api/metrics').then(j<Metrics>),
-  vendors: () => fetch('/api/vendor-master').then(j<any[]>),
+  meta: () => call('/api/meta').then(j<{ buyer: string; stages: Stage[]; policy_version: number; actors: Record<string, string>; database: string; states: string[]; required_documents: Record<string, string[]> }>),
+  samples: () => call('/api/samples').then(j<Sample[]>),
+  cases: () => call('/api/cases').then(j<CaseRow[]>),
+  case: (id: string) => call(`/api/cases/${id}`).then(j<CaseDetail>),
+  metrics: () => call('/api/metrics').then(j<Metrics>),
+  vendors: () => call('/api/vendor-master').then(j<any[]>),
   run: (sample: string) =>
-    fetch('/api/runs', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ sample }) }).then(
+    call('/api/runs', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ sample }) }).then(
       j<{ run_id: string; case_id: string; version: number }>,
     ),
   review: (id: string, action: string, actor: string, note = '') =>
-    fetch(`/api/cases/${id}/review`, {
+    call(`/api/cases/${id}/review`, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ action, actor, note }),
     }).then(j<CaseRow>),
-  runWaiting: () => fetch('/api/runs/waiting', { method: 'POST' }).then(j<{ started: string[] }>),
-  reset: () => fetch('/api/demo/reset', { method: 'POST' }).then(j<{ ok: boolean }>),
-  fix: (token: string) => fetch(`/api/fix/${token}`).then(j<any>),
+  runWaiting: () => call('/api/runs/waiting', { method: 'POST' }).then(j<{ started: string[] }>),
+  reset: () => call('/api/demo/reset', { method: 'POST' }).then(j<{ ok: boolean }>),
+  fix: (token: string) => call(`/api/fix/${token}`).then(j<any>),
   submitFix: (token: string, body: FormData) =>
-    fetch(`/api/fix/${token}`, { method: 'POST', body }).then(j<{ run_id: string; case_id: string; version: number }>),
+    call(`/api/fix/${token}`, { method: 'POST', body }).then(j<{ run_id: string; case_id: string; version: number }>),
   exportUrl: (id: string) => `/api/cases/${id}/export`,
-  evaluation: () => fetch('/api/evaluation').then(j<EvalStatus>),
-  runEvaluation: () => fetch('/api/evaluation/run', { method: 'POST' }).then(j<EvalStatus>),
+  verify: (runId: string) => call(`/api/runs/${runId}/verify`).then(j<{ ok: boolean; events: number; broken_at: number | null; last_hash?: string }>),
+  testCompanies: () => call('/api/test-companies').then(j<TestCompany[]>),
+  testDocUrl: (key: string, type: string) => `/api/test-companies/${key}/doc/${type}`,
+  apply: (body: FormData) => call('/api/applications', { method: 'POST', body }).then(j<{ run_id: string; case_id: string; version: number }>),
+  evaluation: () => call('/api/evaluation').then(j<EvalStatus>),
+  runEvaluation: () => call('/api/evaluation/run', { method: 'POST' }).then(j<EvalStatus>),
   docUrl: (caseId: string, version: number, type: string) => `/api/cases/${caseId}/v/${version}/doc/${type}`,
 }

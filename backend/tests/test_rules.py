@@ -324,8 +324,23 @@ def test_follow_on_graph_has_no_cycles():
         seen.add(n)
     for k in graph:
         visit(k)
-    codes_and_checks = set(pipeline.PRIORITY) | {k for k in graph if "." in k}
-    assert set(graph) <= codes_and_checks and set().union(*graph.values()) <= set(pipeline.PRIORITY)
+    from app.docreader import DOC_LABELS
+    real_checks = {f"read.{d}" for d in DOC_LABELS}  # the check ids FOLLOW_ON may name
+    codes_and_checks = set(pipeline.PRIORITY) | real_checks
+    assert set(graph) <= codes_and_checks and set().union(*graph.values()) <= codes_and_checks
+
+
+def test_a_wrong_pan_with_the_right_pan_card_is_still_one_question():
+    """The vendor typed a director's PAN but uploaded the company's PAN card: the card now disagrees with the form,
+    which is the same mistake. One question, with a slot for the PAN card; the mismatch stays in the evidence."""
+    import json
+    base = DATA_DIR / "test_companies/T01"
+    sub = json.loads((base / "submission.json").read_text())
+    sub["vendor"]["pan"] = "ABCPD1234K"
+    res = pipeline.run(sub, base, registry.policy(), lambda *a: None)
+    d = res["decision"]
+    assert [a["code"] for a in d["vendor_asks"]] == ["pan_is_individual"]
+    assert any(f["id"] == "read.pan_card" and f["result"] == "fail" for f in res["findings"])
 
 
 def _f(code, outcome, fid=None):
@@ -704,7 +719,7 @@ def test_a_similar_name_alone_goes_to_compliance_never_rejects():
 def test_the_gstin_alone_is_enough_to_match():
     row = next(r for r in registry.tables()["debarred"] if r["gstin"] and r["pan"] != load("submissions/V48")["vendor"]["pan"])
     hit = registry.debarred("ZZZZZ0000Z", row["gstin"], ["Completely Different Name"], registry.policy()["today"])
-    assert hit["match"] == "id" and hit["row"] is row
+    assert hit["match"] == "id" and hit["row"] == row
 
 
 def test_a_debarment_that_has_ended_no_longer_counts():

@@ -68,7 +68,8 @@ def mask(value: str, keep: int = 4) -> str:
     if not value:
         return ""
     v = str(value)
-    return "•" * max(0, len(v) - keep) + v[-keep:]
+    shown = v[-keep:] if keep > 0 else ""  # v[-0:] would be the whole value: keep=0 must hide everything
+    return "•" * (len(v) - len(shown)) + shown
 
 
 def compare_read(read: str | None, typed: str | None) -> str:

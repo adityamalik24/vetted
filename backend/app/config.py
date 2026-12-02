@@ -12,6 +12,9 @@ STATE_DIR.mkdir(parents=True, exist_ok=True)
 UPLOAD_DIR = STATE_DIR / "uploads"
 UPLOAD_DIR.mkdir(exist_ok=True)
 DB_PATH = STATE_DIR / "vetted.db"
+# PostgreSQL when a URL is given (Railway, Render and most hosts provide DATABASE_URL); otherwise a SQLite file in
+# the state folder, so the app still runs with no database server (the Docker build, a quick local run).
+DATABASE_URL = os.environ.get("DATABASE_URL", "").strip()
 OCR_CACHE = STATE_DIR / "ocr_cache.json"
 # OCR results computed when the image was built (see app/prewarm.py); copied in when the state has none.
 OCR_SEED = Path(os.environ["VETTED_OCR_SEED"]).resolve() if os.environ.get("VETTED_OCR_SEED") else None

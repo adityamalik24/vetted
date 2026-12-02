@@ -1,0 +1,60 @@
+{
+  "submission_id": "TEST-T08",
+  "version": 1,
+  "submitted_at": "2026-11-26T17:34:00+05:30",
+  "buyer": "Halcyon Retail Private Limited",
+  "vendor": {
+    "legal_name": "Sterling Hardware Distributors Private Limited",
+    "trade_name": "Sterling Hardware Distributors",
+    "constitution": "Private Limited Company",
+    "pan": "RYLCS8655X",
+    "gstin": "19RYLCS8655X1ZW",
+    "cin": "U46632WB2011PTC183845",
+    "llpin": null,
+    "msme_declared": false,
+    "msme_number": null,
+    "registered_address": {
+      "line1": "22, Netaji Subhas Road",
+      "city": "Kolkata",
+      "state": "West Bengal",
+      "pincode": "700001"
+    },
+    "goods_or_services": "Hardware and electrical supplies"
+  },
+  "contact": {
+    "name": "Debashis Roy",
+    "designation": "Director",
+    "email": "accounts@sterlinghardwaredistributors.example",
+    "phone": "+91-00000-14674"
+  },
+  "bank": {
+    "account_holder_name": "Sterling Hardware Distributors Pvt Ltd",
+    "account_number": "514376336705419",
+    "ifsc": "XKMB0769349",
+    "bank_name": "Konkan Mercantile Bank",
+    "branch": "Kolkata BBD Bagh",
+    "account_type": "Current"
+  },
+  "declarations": {
+    "related_party_with_buyer": false,
+    "information_is_true": true
+  },
+  "documents": [
+    {
+      "type": "gst_certificate",
+      "file": "documents/gst_certificate.png"
+    },
+    {
+      "type": "pan_card",
+      "file": "documents/pan_card.png"
+    },
+    {
+      "type": "incorporation_certificate",
+      "file": "documents/incorporation_certificate.png"
+    },
+    {
+      "type": "cancelled_cheque",
+      "file": "documents/cancelled_cheque.png"
+    }
+  ]
+}

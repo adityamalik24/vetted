@@ -37,7 +37,7 @@ STAGES = [
 # Which failure becomes the headline reason when several apply (first wins within an outcome).
 PRIORITY = [
     "debarred_supplier", "gstin_belongs_to_other_entity", "gst_cancelled", "gst_inactive", "company_struck_off", "company_inactive",
-    "bank_change_not_this_vendor", "bank_change_suspicious", "document_contains_instructions", "possible_debarred_match",
+    "bank_change_not_this_vendor", "registry_unavailable", "bank_change_suspicious", "document_contains_instructions", "possible_debarred_match",
     "bank_account_on_existing_vendor", "duplicate_vendor", "existing_vendor_new_state", "matches_blocked_vendor", "related_party",
     "gst_returns_not_filed", "bank_change_callback",
     "missing_documents", "wrong_document", "document_unreadable", "pan_is_individual", "pan_type_mismatch",
@@ -177,7 +177,12 @@ def stage_documents(ctx: Ctx):
         ctx.reads[dtype] = r
         ev = [{"label": "Sharpness", "value": f"{r['sharpness']} (needs {docreader.SHARPNESS_MIN}+)"},
               {"label": "Looks like", "value": DOC_LABELS.get(r["type"], "nothing recognisable")}]
-        if r["sharpness"] < docreader.SHARPNESS_MIN or r["type"] is None:
+        if r.get("failed"):
+            f = _finding(f"doc.{dtype}", 2, f"{label}: readable", "fail", outcome="pending_vendor", code="document_unreadable",
+                         detail=("Reading the file took too long" if r["failed"] == "timeout" else "The file could not be opened as an image")
+                                + ". A file we can't read is never a reason to reject.", evidence=ev, doc=dtype,
+                         ask=f"We couldn't read your {_lc(label)}. Please upload a clear scan or a PDF of it.")
+        elif r["sharpness"] < docreader.SHARPNESS_MIN or r["type"] is None:
             f = _finding(f"doc.{dtype}", 2, f"{label}: readable", "fail", outcome="pending_vendor", code="document_unreadable",
                          detail=f"Too blurred to read (sharpness {r['sharpness']}). A bad photo is never a reason to reject.",
                          evidence=ev, doc=dtype,
@@ -659,7 +664,9 @@ def stage_bank_change(ctx: Ctx, rows: list[dict]) -> dict | None:
 def stage_vendor_master(ctx: Ctx):
     v, b = ctx.v, ctx.b
     me = ctx.sub.get("case_id")
-    rows = [r for r in registry.vendor_master() if not (me and r.get("source_case") == me)]
+    trial = ctx.sub.get("test_company")
+    # each application made with a test company is its own trial: earlier trials of the same test company don't count
+    rows = [r for r in registry.vendor_master() if not (me and r.get("source_case") == me) and not (trial and r.get("trial_of") == trial)]
     if ctx.change:
         own = stage_bank_change(ctx, rows)
         rows = [r for r in rows if not own or r["vendor_id"] != own["vendor_id"]]
@@ -754,8 +761,9 @@ def _debarred(ctx: Ctx):
 
 
 # ------------------------------------------------------------------------------------------- stage 8-9
-_PAN_FOLLOW_ON = {"gstin_pan_mismatch", "pan_name_mismatch", "pan_not_found", "msme_not_found"}
-# Keys are a reason code or a check id; values are the reason codes that one root problem drags along with it.
+# a wrong PAN also makes the PAN card disagree with the form (read.pan_card): the same mistake, so one question
+_PAN_FOLLOW_ON = {"gstin_pan_mismatch", "pan_name_mismatch", "pan_not_found", "msme_not_found", "read.pan_card"}
+# Keys are a reason code or a check id; values are the reason codes or check ids one root problem drags along with it.
 # The graph must stay acyclic (tests/test_rules.py checks it), so some root always remains to ask about.
 FOLLOW_ON = {
     "pan_is_individual": _PAN_FOLLOW_ON,
@@ -795,7 +803,7 @@ def decide(findings: list[dict], policy: dict, msme_type: str | None) -> dict:
     # Those follow-on findings stay in the evidence, but the vendor is only asked the root question.
     roots = {f["code"] for f in vendor} | {f["id"] for f in vendor}
     hidden = set().union(*(FOLLOW_ON.get(c, set()) for c in roots))
-    shown = [f for f in vendor if f["code"] not in hidden] or vendor
+    shown = [f for f in vendor if f["code"] not in hidden and f["id"] not in hidden] or vendor
     if lane == "vendor":
         head = shown[0]
     asks, seen = [], set()
@@ -832,7 +840,16 @@ def run(sub: dict, base: Path, policy: dict, emit: Callable[[str, dict], None], 
            6: stage_bank, 7: stage_vendor_master}
     for n, name, blurb in STAGES[:7]:
         emit("stage", {"n": n, "name": name, "state": "running"})
-        fns[n](ctx)
+        try:
+            fns[n](ctx)
+        except registry.RegistryUnavailable as e:
+            # a check that couldn't run is never a pass: the case waits for a person, and can simply be run again
+            _record(ctx, _finding(f"sys.{e.registry}.{n}", n, f"{registry.LABELS[e.registry][0].upper()}{registry.LABELS[e.registry][1:]} answered",
+                                  "fail", outcome="pending_internal", code="registry_unavailable",
+                                  detail=f"{e}. The rest of this stage's checks could not run, so the case can't be approved yet.",
+                                  owner="Operations",
+                                  question=f"The {registry.LABELS[e.registry]} didn't answer during this run. Run the case again once it's back."),
+                    deps=["always"])
         stage_f = [f for f in ctx.findings if f["stage"] == n]
         fails = [f for f in stage_f if f["result"] == "fail"]
         state = "fail" if any(f["outcome"] == "reject" for f in fails) else ("warn" if fails or any(f["result"] == "warn" for f in stage_f) else "pass")

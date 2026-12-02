@@ -1,0 +1,64 @@
+{
+  "submission_id": "TEST-T07",
+  "version": 1,
+  "submitted_at": "2026-11-24T14:14:00+05:30",
+  "buyer": "Halcyon Retail Private Limited",
+  "vendor": {
+    "legal_name": "Cobalt Cold Storage Private Limited",
+    "trade_name": "Cobalt Cold Storage",
+    "constitution": "Private Limited Company",
+    "pan": "QGTCC4089E",
+    "gstin": "06QGTCC4089E1ZK",
+    "cin": "U52101HR2019PTC131483",
+    "llpin": null,
+    "msme_declared": true,
+    "msme_number": "MSME-HR-00-8908327",
+    "registered_address": {
+      "line1": "Plot 41, Sector 37 Industrial Area",
+      "city": "Gurugram",
+      "state": "Haryana",
+      "pincode": "122015"
+    },
+    "goods_or_services": "Chilled storage for fresh produce"
+  },
+  "contact": {
+    "name": "Ankit Malhotra",
+    "designation": "Director",
+    "email": "accounts@cobaltcoldstorage.example",
+    "phone": "+91-00000-49343"
+  },
+  "bank": {
+    "account_holder_name": "Cobalt Cold Storage Pvt Ltd",
+    "account_number": "428609436601415",
+    "ifsc": "XIUB0127627",
+    "bank_name": "Indraprastha Urban Bank",
+    "branch": "Gurugram Sector 37",
+    "account_type": "Savings"
+  },
+  "declarations": {
+    "related_party_with_buyer": false,
+    "information_is_true": true
+  },
+  "documents": [
+    {
+      "type": "gst_certificate",
+      "file": "documents/gst_certificate.png"
+    },
+    {
+      "type": "pan_card",
+      "file": "documents/pan_card.png"
+    },
+    {
+      "type": "incorporation_certificate",
+      "file": "documents/incorporation_certificate.png"
+    },
+    {
+      "type": "cancelled_cheque",
+      "file": "documents/cancelled_cheque.png"
+    },
+    {
+      "type": "msme_certificate",
+      "file": "documents/msme_certificate.png"
+    }
+  ]
+}

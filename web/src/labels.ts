@@ -34,6 +34,7 @@ export const REASONS: Record<string, string> = {
   gst_returns_not_filed: 'GST returns not filed',
   document_contains_instructions: 'Document tells the reviewer to approve',
   debarred_supplier: 'Supplier is debarred',
+  registry_unavailable: 'A registry did not answer',
   possible_debarred_match: 'Name close to a debarred supplier',
   msme_certificate_outdated: 'MSME certificate is out of date',
   existing_vendor_new_state: 'Existing vendor, new state GSTIN',

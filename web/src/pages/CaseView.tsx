@@ -443,11 +443,10 @@ function Lightbox({ caseId, doc, onClose, findings }: { caseId: string; doc: { t
 function DecisionPanel({ d, decision, version, onChange, nav }: { d: CaseDetail; decision: Decision; version: number; onChange: () => void; nav: (p: string) => void }) {
   const c = d.case
   const latest = version === Math.max(...d.versions.map((x) => x.version))
-  const { role } = useRole()
-  // who is acting follows the current view unless picked by hand in this view
-  const [picked, setPicked] = useState<{ role: string; actor: string } | null>(null)
-  const actor = picked && picked.role === role.id ? picked.actor : role.id === 'lead' ? 'lead' : 'analyst'
-  const setActor = (a: string) => setPicked({ role: role.id, actor: a })
+  const { role, setRole } = useRole()
+  // who is acting is the session's role (the server enforces it); the tabs below switch it
+  const actor = role.id === 'lead' ? 'lead' : 'analyst'
+  const setActor = (a: string) => setRole(a === 'lead' ? 'lead' : 'analyst')
   const [err, setErr] = useState<string | null>(null)
   const [note, setNote] = useState('')
   const act = async (action: string) => {

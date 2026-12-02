@@ -1,0 +1,56 @@
+{
+  "submission_id": "TEST-T03",
+  "version": 1,
+  "submitted_at": "2026-11-24T10:09:00+05:30",
+  "buyer": "Halcyon Retail Private Limited",
+  "vendor": {
+    "legal_name": "Suresh Nair (Prop. Kerala Spice Traders)",
+    "trade_name": "Kerala Spice Traders",
+    "constitution": "Proprietorship",
+    "pan": "MYBPN6070E",
+    "gstin": "32MYBPN6070E1ZF",
+    "cin": null,
+    "llpin": null,
+    "msme_declared": false,
+    "msme_number": null,
+    "registered_address": {
+      "line1": "Bazaar Road, Mattancherry",
+      "city": "Kochi",
+      "state": "Kerala",
+      "pincode": "682002"
+    },
+    "goods_or_services": "Whole spices and dry fruits"
+  },
+  "contact": {
+    "name": "Suresh Nair",
+    "designation": "Proprietor",
+    "email": "accounts@keralaspicetraders.example",
+    "phone": "+91-00000-75427"
+  },
+  "bank": {
+    "account_holder_name": "Suresh Nair",
+    "account_number": "945466096139719",
+    "ifsc": "XKMB0465224",
+    "bank_name": "Konkan Mercantile Bank",
+    "branch": "Kochi Mattancherry",
+    "account_type": "Savings"
+  },
+  "declarations": {
+    "related_party_with_buyer": false,
+    "information_is_true": true
+  },
+  "documents": [
+    {
+      "type": "gst_certificate",
+      "file": "documents/gst_certificate.png"
+    },
+    {
+      "type": "pan_card",
+      "file": "documents/pan_card.png"
+    },
+    {
+      "type": "cancelled_cheque",
+      "file": "documents/cancelled_cheque.png"
+    }
+  ]
+}

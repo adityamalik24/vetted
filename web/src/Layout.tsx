@@ -203,10 +203,14 @@ export default function Layout() {
   const { open } = usePalette()
   const [waiting, setWaiting] = useState(0)
   const [buyer, setBuyer] = useState('')
+  const [db, setDb] = useState('')
   const nav = useNavigate()
   const loc = useLocation()
   useEffect(() => {
-    api.meta().then((m) => setBuyer(m.buyer))
+    api.meta().then((m) => {
+      setBuyer(m.buyer)
+      setDb(m.database)
+    })
     const tick = () => api.metrics().then((m) => setWaiting(m.awaiting.owner + m.awaiting.checker))
     tick()
     const t = setInterval(tick, 4000)
@@ -265,7 +269,9 @@ export default function Layout() {
           <div className="rounded-lg border border-line bg-bone/60 p-3">
             <div className="mono-label mb-1">Buyer</div>
             <div className="text-sm font-medium">{buyer || '…'}</div>
-            <div className="mt-1.5 text-[11px] leading-snug text-ink-3">Registries are mocked over generated test data.</div>
+            <div className="mt-1.5 text-[11px] leading-snug text-ink-3">
+              Registries are mocked over generated test data{db ? `, stored in ${db}` : ''}.
+            </div>
           </div>
           <div>
             <div className="mb-1.5 flex items-center justify-between px-1">

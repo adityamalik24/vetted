@@ -60,7 +60,11 @@ export default function NewRun() {
 
   return (
     <div>
-      <PageHeader eyebrow="New run" title="Pick a vendor submission to process" />
+      <PageHeader eyebrow="New run" title="Pick a vendor submission to process">
+        <Button variant="secondary" onClick={() => nav('/apply')}>
+          Apply as a new vendor →
+        </Button>
+      </PageHeader>
       <div className="px-10 py-8">
         <p className="mb-8 max-w-2xl text-[15px] leading-relaxed text-ink-2">
           Each submission is a form (JSON) plus uploaded documents: scans, phone photos and PDFs. The run reads the documents, checks

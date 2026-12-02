@@ -945,6 +945,40 @@ LAST_KEY = [
 ]
 
 
+# ----------------------------------------------------------------------------------------------- test companies
+# Fictional companies registered in the mock registries for people trying the "Apply as a new vendor" form, like a
+# payment provider's test card numbers: each one is a known registry situation. They are not submissions, so they are
+# not in the index or the answer key; data/test_companies/index.csv says what each should get.
+TEST_ROWS = [
+    ("T01", "Banyan Office Supplies Private Limited", PVT, "Bengaluru", "Karnataka", "560058", "No. 31, Peenya Industrial Area Phase 2", "2015-08-10", "46497",
+     ["Naveen Hegde", "Shruti Hegde"], "Stationery and office supplies", "Small", "Trading", "XDSB", "Bengaluru Peenya", None, "Current", None),
+    ("T02", "Farida Begum (Prop. Noorani Bakers)", PROP, "Lucknow", "Uttar Pradesh", "226003", "14, Chowk Bazaar", "2019-02-18", None,
+     ["Farida Begum"], "Biscuits, rusks and bakery items", "Micro", "Manufacturing", "XIUB", "Lucknow Chowk", "NOORANI BAKERS", "Current", None),
+    ("T03", "Suresh Nair (Prop. Kerala Spice Traders)", PROP, "Kochi", "Kerala", "682002", "Bazaar Road, Mattancherry", "2016-11-07", None,
+     ["Suresh Nair"], "Whole spices and dry fruits", None, "Trading", "XKMB", "Kochi Mattancherry", "SURESH NAIR", "Savings", None),
+    ("T04", "Aurora Display Systems Private Limited", PVT, "Mumbai", "Maharashtra", "400093", "Unit 12, Marol Industrial Estate, Andheri East", "2014-04-22", "27900",
+     ["Vivek Shetty", "Rina Shetty"], "Shop displays and signage", None, "Manufacturing", "XBCB", "Mumbai Andheri East", None, "Current", None),
+    ("T05", "Pradeep Singh (Prop. Singh Auto Works)", PROP, "Jaipur", "Rajasthan", "302013", "G-118, Vishwakarma Industrial Area", "2018-06-25", None,
+     ["Pradeep Singh"], "Delivery-van servicing and repairs", "Micro", "Services", "XBCB", "Jaipur Vishwakarma", "SINGH AUTO WORKS", "Current", None),
+    ("T06", "Marigold Event Decorators", FIRM, "Hyderabad", "Telangana", "500016", "8-2-293, Begumpet", "2017-09-04", None,
+     ["Sameer Ali", "Nazia Ali"], "Store-launch decor and events", None, "Services", "XDSB", "Hyderabad Begumpet", None, "Current", None),
+    ("T07", "Cobalt Cold Storage Private Limited", PVT, "Gurugram", "Haryana", "122015", "Plot 41, Sector 37 Industrial Area", "2019-12-03", "52101",
+     ["Ankit Malhotra", "Pooja Malhotra"], "Chilled storage for fresh produce", "Small", "Services", "XIUB", "Gurugram Sector 37", "ANKIT MALHOTRA", "Savings", None),
+    ("T08", "Sterling Hardware Distributors Private Limited", PVT, "Kolkata", "West Bengal", "700001", "22, Netaji Subhas Road", "2011-03-15", "46632",
+     ["Debashis Roy", "Moumita Roy"], "Hardware and electrical supplies", None, "Trading", "XKMB", "Kolkata BBD Bagh", None, "Current", None),
+]
+TEST_SITUATIONS = {  # key: (what the registries say, expected status, expected reason, registry tweaks)
+    "T01": ("Everything active and in order", "approved", "all_checks_pass", {}),
+    "T02": ("Proprietor, MSME Micro: 45-day payment terms", "approved", "all_checks_pass", {}),
+    "T03": ("GST registration cancelled last month", "rejected", "gst_cancelled", {"gst_status": "Cancelled", "gst_cancelled": "2026-10-15"}),
+    "T04": ("Struck off at the Registrar; GST still active", "rejected", "company_struck_off", {"mca_status": "Strike Off", "mca_status_date": "2026-09-01"}),
+    "T05": ("Proprietor's PAN is inoperative (not linked with Aadhaar)", "pending", "pan_inoperative", {"pan_status": "Inoperative"}),
+    "T06": ("Last GST return filed for April: months behind", "pending", "gst_returns_not_filed", {"last_return": "2026-04"}),
+    "T07": ("The bank account belongs to a director, not the company", "pending", "bank_holder_not_entity", {}),
+    "T08": ("On the debarred-supplier list", "rejected", "debarred_supplier", {}),
+}
+
+
 def append_csv(path: Path, rows: list[dict]):
     if not rows:
         return
@@ -1222,7 +1256,35 @@ def main():
         append_csv(reg / f"{name}.csv", rows)
     append_csv(OUT / "answer_key.csv", [{"submission_id": f"SUB-{sc['id']}", "expected_status": "approved", "primary_reason": "all_checks_pass",
                                          "evidence": "Routine clean submission", "internal_note": "", "tell_the_vendor": "Welcome email"} for sc in routine3])
-    print(f"Wrote {OUT}  ({len(routine) + len(routine2) + len(routine3)} routine vendors and {len(more) + len(last)} more designed cases)")
+    # --- test companies for the new-vendor form (T01-T08), on their own RNG; registered, but not submissions
+    RNG = random.Random(70)
+    gst_rows, pan_rows, mca_rows, msme_rows, ifsc_rows, bav_rows = [], [], [], [], [], []
+    tests, test_index = routine_scenarios(TEST_ROWS), []
+    for sc in tests:
+        situation, status, reason, tweak = TEST_SITUATIONS[sc["id"]]
+        sc.update({k: v for k, v in tweak.items() if k in ("pan_status", "last_return")})
+        derive(sc)
+        folder = OUT / "test_companies" / sc["id"]
+        docs = build_documents(sc, folder)
+        sub = submission_json(sc, docs)
+        sub["submission_id"] = f"TEST-{sc['id']}"
+        (folder / "submission.json").write_text(json.dumps(sub, indent=2))
+        add_entity(sc, gst_status=tweak.get("gst_status", "Active"), cancelled=tweak.get("gst_cancelled", ""),
+                   mca_status=tweak.get("mca_status", "Active"), mca_date=tweak.get("mca_status_date", ""))
+        ifsc_rows.append({"ifsc": sc["ifsc"], "bank": BANKS[sc["ifsc"][:4]], "branch": sc["branch"], "city": sc["city"], "state": sc["state"],
+                          "micr": f"{RNG.randint(100, 999)}{RNG.randint(100, 999)}{RNG.randint(100, 999)}"})
+        test_index.append({"key": sc["id"], "name": sc["legal"], "constitution": sc["constitution"], "situation": situation,
+                           "expected_status": status, "expected_reason": reason})
+    for name, rows in [("gstin_registry", gst_rows), ("pan_registry", pan_rows), ("mca_registry", mca_rows), ("msme_registry", msme_rows),
+                       ("ifsc_directory", ifsc_rows), ("bank_account_verification", bav_rows)]:
+        append_csv(reg / f"{name}.csv", rows)
+    t08 = tests[-1]
+    append_csv(reg / "debarred_suppliers.csv", [{"name": t08["legal"], "pan": t08["pan"], "gstin": t08["gstin"], "state": t08["state"],
+                                                "debarred_on": "2026-05-20", "debarred_until": "2029-05-19",
+                                                "authority": f"Central procurement portal {SYNTH}", "reason": "Supplied counterfeit electrical goods"}])
+    write_csv(OUT / "test_companies/index.csv", test_index)
+    print(f"Wrote {OUT}  ({len(routine) + len(routine2) + len(routine3)} routine vendors, {len(more) + len(last)} more designed cases, "
+          f"{len(tests)} test companies)")
     print(f"  vendor master: {len(vm)} rows")
 
 

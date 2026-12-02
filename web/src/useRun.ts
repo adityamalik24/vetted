@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { Decision, Finding, Stage } from './api'
+import { sessionReady } from './session'
 
 export type StageState = 'idle' | 'running' | 'pass' | 'fail' | 'warn'
 export type RunView = {
@@ -23,32 +24,42 @@ export function useRunStream(runId: string | null): RunView {
     if (!runId) return
     // each update starts from this run's view, so a new run id never shows the previous run's events
     const setV = (f: (s: RunView) => RunView) => setState((s) => ({ id: runId, view: f(s.id === runId ? s.view : empty) }))
-    const es = new EventSource(`/api/runs/${runId}/events`)
-    es.addEventListener('start', (e) => {
-      const d = JSON.parse((e as MessageEvent).data)
-      setV((s) => ({ ...s, stages: d.stages, changed: d.changed ?? [], startedAt: d._ts }))
+    let es: EventSource | null = null
+    let gone = false
+    sessionReady().then(() => {
+      if (gone) return
+      es = new EventSource(`/api/runs/${runId}/events`)
+      const src = es
+      src.addEventListener('start', (e) => {
+        const d = JSON.parse((e as MessageEvent).data)
+        // a run retried after a crash starts again: show only the new attempt
+        setV(() => ({ ...empty, stages: d.stages, changed: d.changed ?? [], startedAt: d._ts }))
+      })
+      src.addEventListener('stage', (e) => {
+        const d = JSON.parse((e as MessageEvent).data)
+        setV((s) => ({ ...s, stageState: { ...s.stageState, [d.n]: d.state } }))
+      })
+      src.addEventListener('check', (e) => {
+        const d = JSON.parse((e as MessageEvent).data) as Finding
+        setV((s) => ({ ...s, findings: [...s.findings.filter((f) => f.id !== d.id), d] }))
+      })
+      src.addEventListener('done', (e) => {
+        const d = JSON.parse((e as MessageEvent).data)
+        setV((s) => ({ ...s, decision: d.decision, done: true, durationMs: d.duration_ms }))
+        src.close()
+      })
+      src.addEventListener('error', (e) => {
+        const data = (e as MessageEvent).data
+        if (data) {
+          setV((s) => ({ ...s, error: JSON.parse(data).message, done: true }))
+          src.close()
+        }
+      })
     })
-    es.addEventListener('stage', (e) => {
-      const d = JSON.parse((e as MessageEvent).data)
-      setV((s) => ({ ...s, stageState: { ...s.stageState, [d.n]: d.state } }))
-    })
-    es.addEventListener('check', (e) => {
-      const d = JSON.parse((e as MessageEvent).data) as Finding
-      setV((s) => ({ ...s, findings: [...s.findings.filter((f) => f.id !== d.id), d] }))
-    })
-    es.addEventListener('done', (e) => {
-      const d = JSON.parse((e as MessageEvent).data)
-      setV((s) => ({ ...s, decision: d.decision, done: true, durationMs: d.duration_ms }))
-      es.close()
-    })
-    es.addEventListener('error', (e) => {
-      const data = (e as MessageEvent).data
-      if (data) {
-        setV((s) => ({ ...s, error: JSON.parse(data).message, done: true }))
-        es.close()
-      }
-    })
-    return () => es.close()
+    return () => {
+      gone = true
+      es?.close()
+    }
   }, [runId])
   return state.id === runId ? state.view : empty
 }

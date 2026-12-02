@@ -70,6 +70,9 @@ export default function VendorPortal() {
           <span className="mono-label mr-3 !text-accent">Guide · Vendor</span>
           A supplier sees only the emails sent to them and, when something is missing, a link listing exactly what to send. Each row
           below is a different demo vendor’s inbox.
+          <button onClick={() => nav('/apply')} className="ml-3 font-medium text-accent underline">
+            Apply as a new vendor →
+          </button>
         </div>
       </div>
       <div className="mx-auto grid max-w-5xl grid-cols-[300px_minmax(0,1fr)] gap-6 px-6 py-8">
