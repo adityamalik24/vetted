@@ -2,6 +2,19 @@
 
 A working process for the Zamp AI Solutions Analyst case study (PS-2). It takes a vendor submission (a form plus uploaded documents) and returns **approved**, **pending** or **rejected**, with the reasoning visible. For anything not approved, it tells the right person exactly what is needed, with one question per item.
 
+**Live: https://vetted-production.up.railway.app**
+
+## Try it in two minutes
+
+1. **Overview** → **Run all**: the seven demo vendors run live, stage by stage. Open any case to see every check, the evidence and the decision.
+2. **New run → Apply as a new vendor**: pick a **test company** (each is registered in a known situation: clean, GST cancelled, struck off, debarred…), change anything you like (the bank account, the PAN, a document), and submit. Every check, the registry ones included, runs on what you sent.
+3. **Supplier portal** (switch **Viewing as → Vendor**): what a vendor sees, and the fix link that asks only for what's missing.
+4. **Review queue** as the analyst, then as the **finance lead**: one person proposes with a written reason, a different person confirms.
+5. **Accuracy**: every submission in the dataset against the answer key (63/63), and what a basic form check would have let through.
+6. On any case, **Decision memo**: one page for an auditor, with the audit trail's hash chain verified.
+
+**Reset demo** on the Overview puts everything back to the starting state.
+
 ## What it does
 
 The process runs nine stages. Each stage is a set of checks, and each check records a finding.
