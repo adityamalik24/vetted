@@ -27,10 +27,11 @@ export default function VendorPortal() {
   const [sel, setSel] = useState<string | null>(null)
   const nav = useNavigate()
   const { open } = usePalette()
-  const { role, setRole } = useRole()
+  const { setRole } = useRole()
+  // Opening the portal means viewing as the vendor. Only on arrival: switching role from here must leave the portal.
   useEffect(() => {
-    if (role.id !== 'vendor') setRole('vendor')
-  }, [role.id, setRole])
+    setRole('vendor')
+  }, [setRole])
   useEffect(() => {
     fetch('/api/vendor-inbox')
       .then((r) => r.json())

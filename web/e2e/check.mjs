@@ -369,6 +369,20 @@ await step('vendor portal: shows each vendor only its own status and message', a
   await shot('60-portal')
 })
 
+await step('vendor portal: "Viewing as" switches to every internal role and leaves the portal', async () => {
+  for (const [label, home, id] of [['Procurement analyst', '/overview', 'analyst'], ['Finance lead', '/review', 'lead'], ['Head of procurement', '/insights', 'exec']]) {
+    await asRole('vendor')
+    await go('/portal', 1000)
+    await clickText('Viewing as')
+    await sleep(300)
+    await clickText(label)
+    await sleep(1200)
+    const where = new URL(page.url()).pathname
+    const role = await page.evaluate(() => localStorage.getItem('vetted.role'))
+    assert(where === home && role === id, `picked ${label} on the portal, but ended on ${where} as ${role}`)
+  }
+})
+
 await asRole('analyst')
 await step('command palette opens with ⌘K and navigates', async () => {
   await go('/overview', 1000)
