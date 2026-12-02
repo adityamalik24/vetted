@@ -31,6 +31,9 @@
     ],
     "if_msme_declared": [
       "msme_certificate"
+    ],
+    "bank_change": [
+      "cancelled_cheque"
     ]
   },
   "pan_fourth_letter": {
@@ -60,6 +63,12 @@
     "bank_names_may_be_truncated": true
   },
   "msme_payment_terms_days": 45,
+  "gst_returns_max_periods_behind": 2,
+  "bank_change": {
+    "confirm_by": "a call to the phone number already on file, never one given in the request",
+    "approvals": 2,
+    "reply_to": "the email on file"
+  },
   "duplicate_checks": [
     "pan",
     "gstin",

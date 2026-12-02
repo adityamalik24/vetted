@@ -20,7 +20,7 @@ export default function Insights() {
   const { role, setRole } = useRole()
   useEffect(() => {
     if (role.id !== 'exec') setRole('exec')
-  }, [role.id])
+  }, [role.id, setRole])
   useEffect(() => {
     const load = () => {
       api.metrics().then(setM)
@@ -38,12 +38,12 @@ export default function Insights() {
     done.filter((c) => c.primary_reason && c.primary_reason !== 'all_checks_pass').forEach((c) => (counts[c.primary_reason!] = (counts[c.primary_reason!] ?? 0) + 1))
     return Object.entries(counts).sort((a, b) => b[1] - a[1])
   }, [done])
-  const maxReason = Math.max(1, ...reasons.map(([, n]) => n))
+  const stopped = Math.max(1, reasons.reduce((t, [, n]) => t + n, 0))
   const caught = done.filter((c) => c.status === 'rejected' || c.lane === 'internal')
   const added = vendors.filter((v) => v.source_case)
   const waits = [
     { k: 'On the vendor', v: m?.awaiting.vendor ?? 0, d: 'Fix link sent, one question per item', st: (c: CaseRow) => c.status === 'pending' && c.lane === 'vendor' },
-    { k: 'On an owner', v: m?.awaiting.owner ?? 0, d: 'Procurement has one question to answer', st: (c: CaseRow) => ['awaiting_owner', 'proposed_approve', 'proposed_reject'].includes(c.review_state ?? '') },
+    { k: 'On an owner', v: m?.awaiting.owner ?? 0, d: 'Procurement, Finance or Compliance has one question to answer', st: (c: CaseRow) => ['awaiting_owner', 'proposed_approve', 'proposed_reject'].includes(c.review_state ?? '') },
     { k: 'On a second person', v: m?.awaiting.checker ?? 0, d: 'Rejections waiting to be confirmed', st: (c: CaseRow) => c.review_state === 'awaiting_checker' },
   ]
 
@@ -104,13 +104,15 @@ export default function Insights() {
             <Card className="space-y-3 p-5">
               {reasons.length === 0 && <div className="text-sm text-ink-3">No stopped cases yet.</div>}
               {reasons.map(([code, n]) => (
-                <div key={code} title={`${REASONS[code] ?? code}: ${n}`}>
+                <div key={code} title={`${REASONS[code] ?? code}: ${n} of ${stopped} stopped cases`}>
                   <div className="mb-1 flex justify-between text-sm">
                     <span className="text-ink-2">{REASONS[code] ?? code}</span>
-                    <span className="font-mono text-xs tabular-nums">{n}</span>
+                    <span className="font-mono text-xs text-ink-3 tabular-nums">
+                      <span className="text-ink">{n}</span> of {stopped}
+                    </span>
                   </div>
                   <div className="h-1.5 rounded-r bg-bone">
-                    <div className="h-full rounded-r bg-ink-2" style={{ width: `${(100 * n) / maxReason}%` }} />
+                    <div className="h-full rounded-r bg-ink-2" style={{ width: `${(100 * n) / stopped}%` }} />
                   </div>
                 </div>
               ))}

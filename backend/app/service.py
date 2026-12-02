@@ -16,13 +16,13 @@ from . import messages, pipeline, registry, store
 from .config import DATA_DIR, LIVE_STEP_DELAY, MANUAL_MINUTES_PER_VENDOR, UPLOAD_DIR
 
 POLICY_VERSION = 1
-DEMO_LIVE = ["V01", "V03", "V04", "V06", "V07"]   # left un-run after a reset, to run live in the demo
+DEMO_LIVE = ["V01", "V03", "V04", "V06", "V07", "V33", "V37"]   # left un-run after a reset, to run live in the demo
 HUMAN_MINUTES = {"review": 4, "confirm": 1}         # assumed reviewer effort, stated on the dashboard
 
 
 # ------------------------------------------------------------------------------------------ samples
 def samples() -> list[dict]:
-    out = []
+    out: list[dict] = []
     with open(DATA_DIR / "submissions/index.csv", newline="") as f:
         for r in csv.DictReader(f):
             if "resubmission" in r["folder"]:
@@ -30,9 +30,11 @@ def samples() -> list[dict]:
             key = r["submission_id"].replace("SUB-", "")
             sub = json.loads((DATA_DIR / r["folder"] / "submission.json").read_text())
             case = store.row("SELECT status, lane, primary_reason FROM cases WHERE id=?", key)
+            req = sub.get("request") or {}
             out.append({"key": key, "submission_id": r["submission_id"], "vendor": r["vendor"], "constitution": r["constitution"],
                         "documents": [d["type"] for d in sub["documents"]], "msme": sub["vendor"]["msme_declared"],
-                        "folder": r["folder"], "case": case, "demo": key in DEMO_LIVE})
+                        "folder": r["folder"], "case": case, "demo": key in DEMO_LIVE,
+                        "request": {"type": req["type"], "vendor_id": req.get("vendor_id")} if req.get("type") else None})
     return out
 
 
@@ -55,7 +57,7 @@ def start_sample(key: str, live: bool = True) -> dict:
                   "VALUES (?,?,?,?,?,?,?,?,?)", (key, sub["submission_id"], sub["vendor"]["legal_name"], sub["vendor"]["constitution"],
                                                  "sample", "running", 1, now, now))
         c.execute("INSERT INTO versions VALUES (?,?,?,?,?,?)", (key, 1, sub.get("submitted_at"), str(folder), json.dumps(sub), "[]"))
-    registry_remove_case(key)
+    registry.remove_case(key)
     return _start_run(key, 1, live)
 
 
@@ -70,14 +72,6 @@ def run_waiting(live: bool = True) -> list[str]:
 
     threading.Thread(target=go, daemon=True).start()
     return keys
-
-
-def registry_remove_case(case_id: str):
-    import json as _j
-    p = registry.VENDOR_MASTER_ADDED
-    if p.exists():
-        rows = [r for r in _j.loads(p.read_text()) if r.get("source_case") != case_id]
-        p.write_text(_j.dumps(rows, indent=2))
 
 
 def _start_run(case_id: str, version: int, live: bool) -> dict:
@@ -167,8 +161,10 @@ def _act(run_id, case_id, version, sub, d, res, emit, live):
                                  f"{n} question{'s' if n != 1 else ''}, one per item; the vendor sees nothing else",
                                  evidence=[{"label": "Link", "value": fix_url}]))
     elif d["lane"] == "internal":
+        change = (sub.get("request") or {}).get("type") == "bank_change"
+        told = "We'll confirm by phone on the number on file; payments stay on the current account" if change else "Under review (no details)"
         acts.append(_act_finding("act.route", f"Routed to {d['owner']}", d["owner_question"] or "",
-                                 evidence=[{"label": "Owner", "value": d["owner"]}, {"label": "Vendor told", "value": "Under review (no details)"}]))
+                                 evidence=[{"label": "Owner", "value": d["owner"]}, {"label": "Vendor told", "value": told}]))
     else:
         acts.append(_act_finding("act.route", "Rejection waits for a second person",
                                  f"{d['owner'] or 'Compliance'} must confirm before the vendor is told. {d['owner_question'] or ''}",
@@ -177,13 +173,13 @@ def _act(run_id, case_id, version, sub, d, res, emit, live):
         emit("check", f)
         pause()
     subj, body = messages.vendor_template(sub, d, fix_url)
-    subj, body, source = messages.polish(subj, body)
+    subj, body, source = messages.polish(subj, body, must_keep=messages.facts(d, fix_url))
     with store.tx() as c:
         c.execute("INSERT INTO messages (case_id, version, audience, subject, body, source, ts) VALUES (?,?,?,?,?,?,?)",
                   (case_id, version, "vendor", subj, body, source, time.time()))
     held = d["status"] == "rejected"
     f = _act_finding("act.message", "Vendor message drafted" + (" (held until confirmed)" if held else ""),
-                     f"Written by {'Claude from the reason codes' if source == 'claude' else 'template from the reason codes'}; "
+                     f"Written by {'Gemini from the reason codes' if source == 'gemini' else 'template from the reason codes'}; "
                      "registry values are never shown to the vendor", evidence=[{"label": "Subject", "value": subj}])
     emit("check", f)
     acts.append(f)
@@ -318,6 +314,12 @@ def _approve_after_review(case_id: str):
     ver = store.row("SELECT * FROM versions WHERE case_id=? ORDER BY version DESC LIMIT 1", case_id)
     sub = json.loads(ver["submission"])
     v, b = sub["vendor"], sub["bank"]
+    req = sub.get("request") or {}
+    if req.get("type") == "bank_change":  # two people approved: the existing vendor's account changes, nothing new is created
+        registry.change_vendor_bank(req["vendor_id"], b["account_number"], b["ifsc"], time.strftime("%Y-%m-%d"), case_id)
+        with store.tx() as c:
+            c.execute("UPDATE cases SET vendor_id=? WHERE id=?", (req["vendor_id"], case_id))
+        return
     vid = _next_vendor_id()
     registry.add_vendor({"vendor_id": vid, "legal_name": v["legal_name"], "constitution": v["constitution"], "pan": v["pan"],
                          "gstin": v["gstin"], "bank_account_number": b["account_number"], "ifsc": b["ifsc"],
@@ -344,9 +346,23 @@ def case_detail(case_id: str) -> dict | None:
         r["decision"] = json.loads(r["decision"]) if r["decision"] else None
         r["result"] = json.loads(r["result"]) if r["result"] else None
     msgs = store.rows("SELECT * FROM messages WHERE case_id=? ORDER BY id", case_id)
+    to = recipient(versions[-1]["submission"]) if versions else None
+    for m in msgs:
+        m["to"] = to
     revs = store.rows("SELECT * FROM reviews WHERE case_id=? ORDER BY id", case_id)
     link = store.row("SELECT token, used_at FROM fix_links WHERE case_id=? ORDER BY created_at DESC LIMIT 1", case_id)
     return {"case": case, "versions": versions, "runs": runs, "messages": msgs, "reviews": revs, "fix_link": link}
+
+
+def recipient(sub: dict) -> str | None:
+    """Who a vendor message goes to. A bank-change reply goes to the email already on file, never to the
+    address the request came from: that address may be the fraudster's."""
+    req = sub.get("request") or {}
+    if req.get("type") == "bank_change":
+        row = next((r for r in registry.vendor_master() if r["vendor_id"] == req.get("vendor_id")), None)
+        if row:
+            return row.get("contact_email")
+    return (sub.get("contact") or {}).get("email")
 
 
 def doc_path(case_id: str, version: int, dtype: str) -> Path | None:
@@ -362,7 +378,11 @@ def doc_path(case_id: str, version: int, dtype: str) -> Path | None:
 
 def list_cases() -> list[dict]:
     cases = store.rows("SELECT * FROM cases ORDER BY updated_at DESC")
+    kinds = {r["case_id"]: (json.loads(r["submission"]).get("request") or {})
+             for r in store.rows("SELECT case_id, submission FROM versions WHERE version=1")}
     for c in cases:
+        req = kinds.get(c["id"]) or {}
+        c["request"] = {"type": req["type"], "vendor_id": req.get("vendor_id")} if req.get("type") else None
         r = store.row("SELECT duration_ms, decision FROM runs WHERE case_id=? AND state='done' ORDER BY started_at DESC LIMIT 1", c["id"])
         d = json.loads(r["decision"]) if r and r["decision"] else {}
         c["duration_ms"] = r["duration_ms"] if r else None

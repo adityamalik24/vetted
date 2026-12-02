@@ -30,7 +30,7 @@ export default function VendorPortal() {
   const { role, setRole } = useRole()
   useEffect(() => {
     if (role.id !== 'vendor') setRole('vendor')
-  }, [role.id])
+  }, [role.id, setRole])
   useEffect(() => {
     fetch('/api/vendor-inbox')
       .then((r) => r.json())

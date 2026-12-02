@@ -1,0 +1,56 @@
+{
+  "submission_id": "SUB-V35",
+  "version": 1,
+  "submitted_at": "2026-11-19T10:09:00+05:30",
+  "buyer": "Halcyon Retail Private Limited",
+  "vendor": {
+    "legal_name": "Gulmohar Florists",
+    "trade_name": "Gulmohar Florists",
+    "constitution": "Partnership Firm",
+    "pan": "RMMFG4038V",
+    "gstin": "29RMMFG4038V1Z7",
+    "cin": null,
+    "llpin": null,
+    "msme_declared": false,
+    "msme_number": null,
+    "registered_address": {
+      "line1": "No. 9, Johnson Market, Hosur Road",
+      "city": "Bengaluru",
+      "state": "Karnataka",
+      "pincode": "560025"
+    },
+    "goods_or_services": "Fresh flowers and store-front displays"
+  },
+  "contact": {
+    "name": "Deepa Rao",
+    "designation": "Partner",
+    "email": "orders@gulmoharflorists.example",
+    "phone": "+91-00000-22224"
+  },
+  "bank": {
+    "account_holder_name": "Gulmohar Florists",
+    "account_number": "841564097400539",
+    "ifsc": "XDSB0473993",
+    "bank_name": "Deccan Sahakari Bank",
+    "branch": "Bengaluru Richmond Town",
+    "account_type": "Current"
+  },
+  "declarations": {
+    "related_party_with_buyer": false,
+    "information_is_true": true
+  },
+  "documents": [
+    {
+      "type": "gst_certificate",
+      "file": "documents/gst_certificate.png"
+    },
+    {
+      "type": "pan_card",
+      "file": "documents/pan_card.png"
+    },
+    {
+      "type": "cancelled_cheque",
+      "file": "documents/cancelled_cheque.png"
+    }
+  ]
+}

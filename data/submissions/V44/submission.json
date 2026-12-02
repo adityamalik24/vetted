@@ -1,0 +1,60 @@
+{
+  "submission_id": "SUB-V44",
+  "version": 1,
+  "submitted_at": "2026-11-21T18:19:00+05:30",
+  "buyer": "Halcyon Retail Private Limited",
+  "vendor": {
+    "legal_name": "Sangam Spices",
+    "trade_name": "Sangam Spices",
+    "constitution": "Partnership Firm",
+    "pan": "GMSFS2762S",
+    "gstin": "08GMSFS2762S1Z7",
+    "cin": null,
+    "llpin": null,
+    "msme_declared": true,
+    "msme_number": "MSME-RJ-00-6435463",
+    "registered_address": {
+      "line1": "B-6, Sitapura Industrial Area",
+      "city": "Jaipur",
+      "state": "Rajasthan",
+      "pincode": "302004"
+    },
+    "goods_or_services": "Ground spices and masala blends"
+  },
+  "contact": {
+    "name": "Mohit Agarwal",
+    "designation": "Partner",
+    "email": "accounts@sangamspices.example",
+    "phone": "+91-00000-18997"
+  },
+  "bank": {
+    "account_holder_name": "Sangam Spices",
+    "account_number": "650725984475634",
+    "ifsc": "XBCB0273122",
+    "bank_name": "Bharat Commerce Bank",
+    "branch": "Jaipur Sitapura",
+    "account_type": "Current"
+  },
+  "declarations": {
+    "related_party_with_buyer": false,
+    "information_is_true": true
+  },
+  "documents": [
+    {
+      "type": "gst_certificate",
+      "file": "documents/gst_certificate.pdf"
+    },
+    {
+      "type": "pan_card",
+      "file": "documents/pan_card.png"
+    },
+    {
+      "type": "cancelled_cheque",
+      "file": "documents/cancelled_cheque.png"
+    },
+    {
+      "type": "msme_certificate",
+      "file": "documents/msme_certificate.png"
+    }
+  ]
+}

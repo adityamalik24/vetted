@@ -1,0 +1,60 @@
+{
+  "submission_id": "SUB-V43",
+  "version": 1,
+  "submitted_at": "2026-11-18T15:16:00+05:30",
+  "buyer": "Halcyon Retail Private Limited",
+  "vendor": {
+    "legal_name": "Orbit Logistics Private Limited",
+    "trade_name": "Orbit Logistics",
+    "constitution": "Private Limited Company",
+    "pan": "HMBCO2542Q",
+    "gstin": "06HMBCO2542Q1ZB",
+    "cin": "U52109HR2015PTC389058",
+    "llpin": null,
+    "msme_declared": false,
+    "msme_number": null,
+    "registered_address": {
+      "line1": "Plot 88, Sector 18 Udyog Vihar",
+      "city": "Gurugram",
+      "state": "Haryana",
+      "pincode": "122016"
+    },
+    "goods_or_services": "Warehouse-to-store trucking"
+  },
+  "contact": {
+    "name": "Harpreet Bedi",
+    "designation": "Director",
+    "email": "accounts@orbitlogistics.example",
+    "phone": "+91-00000-63644"
+  },
+  "bank": {
+    "account_holder_name": "Orbit Logistics Pvt Ltd",
+    "account_number": "433439068078697",
+    "ifsc": "XIUB0809553",
+    "bank_name": "Indraprastha Urban Bank",
+    "branch": "Gurugram Sector 18",
+    "account_type": "Current"
+  },
+  "declarations": {
+    "related_party_with_buyer": false,
+    "information_is_true": true
+  },
+  "documents": [
+    {
+      "type": "gst_certificate",
+      "file": "documents/gst_certificate.png"
+    },
+    {
+      "type": "pan_card",
+      "file": "documents/pan_card.png"
+    },
+    {
+      "type": "incorporation_certificate",
+      "file": "documents/incorporation_certificate.png"
+    },
+    {
+      "type": "cancelled_cheque",
+      "file": "documents/cancelled_cheque.png"
+    }
+  ]
+}

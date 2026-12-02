@@ -1,0 +1,64 @@
+{
+  "submission_id": "SUB-V41",
+  "version": 1,
+  "submitted_at": "2026-11-27T09:34:00+05:30",
+  "buyer": "Halcyon Retail Private Limited",
+  "vendor": {
+    "legal_name": "Ironclad Shelving LLP",
+    "trade_name": "Ironclad Shelving",
+    "constitution": "Limited Liability Partnership",
+    "pan": "ENHFI6964C",
+    "gstin": "06ENHFI6964C1ZH",
+    "cin": null,
+    "llpin": "AXQ-6689",
+    "msme_declared": true,
+    "msme_number": "MSME-HR-00-1618067",
+    "registered_address": {
+      "line1": "Plot 210, Sector 25 Industrial Area",
+      "city": "Faridabad",
+      "state": "Haryana",
+      "pincode": "121003"
+    },
+    "goods_or_services": "Warehouse racking and shelving"
+  },
+  "contact": {
+    "name": "Vikas Gahlot",
+    "designation": "Designated Partner",
+    "email": "accounts@ironcladshelving.example",
+    "phone": "+91-00000-68074"
+  },
+  "bank": {
+    "account_holder_name": "Ironclad Shelving LLP",
+    "account_number": "72885340041318",
+    "ifsc": "XKMB0249800",
+    "bank_name": "Konkan Mercantile Bank",
+    "branch": "Faridabad Sector 25",
+    "account_type": "Current"
+  },
+  "declarations": {
+    "related_party_with_buyer": false,
+    "information_is_true": true
+  },
+  "documents": [
+    {
+      "type": "gst_certificate",
+      "file": "documents/gst_certificate.pdf"
+    },
+    {
+      "type": "pan_card",
+      "file": "documents/pan_card.png"
+    },
+    {
+      "type": "incorporation_certificate",
+      "file": "documents/incorporation_certificate.png"
+    },
+    {
+      "type": "cancelled_cheque",
+      "file": "documents/cancelled_cheque.png"
+    },
+    {
+      "type": "msme_certificate",
+      "file": "documents/msme_certificate.png"
+    }
+  ]
+}

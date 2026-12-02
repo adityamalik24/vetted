@@ -1,0 +1,64 @@
+{
+  "submission_id": "SUB-V33",
+  "version": 1,
+  "submitted_at": "2026-11-22T15:19:00+05:30",
+  "buyer": "Halcyon Retail Private Limited",
+  "vendor": {
+    "legal_name": "Kestrel Home Essentials Private Limited",
+    "trade_name": "Kestrel Home Essentials",
+    "constitution": "Private Limited Company",
+    "pan": "URQCK4055U",
+    "gstin": "27URQCK4055U1ZX",
+    "cin": "U22209MH2019PTC363923",
+    "llpin": null,
+    "msme_declared": true,
+    "msme_number": "MSME-MH-00-6385406",
+    "registered_address": {
+      "line1": "Gat 112, Chikhli Industrial Area",
+      "city": "Pune",
+      "state": "Maharashtra",
+      "pincode": "411062"
+    },
+    "goods_or_services": "Plastic homeware and storage boxes"
+  },
+  "contact": {
+    "name": "Farah Menon",
+    "designation": "Director",
+    "email": "accounts@kestrelhome.example",
+    "phone": "+91-00000-77926"
+  },
+  "bank": {
+    "account_holder_name": "Kestrel Home Essentials Pvt Ltd",
+    "account_number": "757740578545996",
+    "ifsc": "XKMB0555388",
+    "bank_name": "Konkan Mercantile Bank",
+    "branch": "Pune Chikhli",
+    "account_type": "Current"
+  },
+  "declarations": {
+    "related_party_with_buyer": false,
+    "information_is_true": true
+  },
+  "documents": [
+    {
+      "type": "gst_certificate",
+      "file": "documents/gst_certificate.png"
+    },
+    {
+      "type": "pan_card",
+      "file": "documents/pan_card.png"
+    },
+    {
+      "type": "incorporation_certificate",
+      "file": "documents/incorporation_certificate.png"
+    },
+    {
+      "type": "cancelled_cheque",
+      "file": "documents/cancelled_cheque.png"
+    },
+    {
+      "type": "msme_certificate",
+      "file": "documents/msme_certificate.png"
+    }
+  ]
+}

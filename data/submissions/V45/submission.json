@@ -1,0 +1,64 @@
+{
+  "submission_id": "SUB-V45",
+  "version": 1,
+  "submitted_at": "2026-11-22T14:54:00+05:30",
+  "buyer": "Halcyon Retail Private Limited",
+  "vendor": {
+    "legal_name": "Bluefin Seafoods Private Limited",
+    "trade_name": "Bluefin Seafoods",
+    "constitution": "Private Limited Company",
+    "pan": "OBQCB7583P",
+    "gstin": "32OBQCB7583P1ZD",
+    "cin": "U10202KL2018PTC220156",
+    "llpin": null,
+    "msme_declared": true,
+    "msme_number": "MSME-KL-00-4363851",
+    "registered_address": {
+      "line1": "Building 12, Cochin Fisheries Harbour",
+      "city": "Kochi",
+      "state": "Kerala",
+      "pincode": "682005"
+    },
+    "goods_or_services": "Chilled fish for the fresh counter"
+  },
+  "contact": {
+    "name": "George Thomas",
+    "designation": "Director",
+    "email": "accounts@bluefinseafoods.example",
+    "phone": "+91-00000-23362"
+  },
+  "bank": {
+    "account_holder_name": "Bluefin Seafoods Pvt Ltd",
+    "account_number": "173432453409563",
+    "ifsc": "XKMB0461377",
+    "bank_name": "Konkan Mercantile Bank",
+    "branch": "Kochi Thoppumpady",
+    "account_type": "Current"
+  },
+  "declarations": {
+    "related_party_with_buyer": false,
+    "information_is_true": true
+  },
+  "documents": [
+    {
+      "type": "gst_certificate",
+      "file": "documents/gst_certificate.png"
+    },
+    {
+      "type": "pan_card",
+      "file": "documents/pan_card.png"
+    },
+    {
+      "type": "incorporation_certificate",
+      "file": "documents/incorporation_certificate.png"
+    },
+    {
+      "type": "cancelled_cheque",
+      "file": "documents/cancelled_cheque.png"
+    },
+    {
+      "type": "msme_certificate",
+      "file": "documents/msme_certificate.png"
+    }
+  ]
+}

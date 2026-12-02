@@ -10,6 +10,7 @@ Every check returns a finding:
 from __future__ import annotations
 
 import hashlib
+import re
 import time
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -36,12 +37,18 @@ STAGES = [
 # Which failure becomes the headline reason when several apply (first wins within an outcome).
 PRIORITY = [
     "gstin_belongs_to_other_entity", "gst_cancelled", "gst_inactive", "company_struck_off", "company_inactive",
-    "bank_account_on_existing_vendor", "duplicate_vendor", "matches_blocked_vendor", "related_party",
+    "bank_change_not_this_vendor", "bank_change_suspicious", "document_contains_instructions",
+    "bank_account_on_existing_vendor", "duplicate_vendor", "existing_vendor_new_state", "matches_blocked_vendor", "related_party",
+    "gst_returns_not_filed", "bank_change_callback",
     "missing_documents", "wrong_document", "document_unreadable", "pan_is_individual", "pan_type_mismatch",
     "bank_holder_not_entity", "document_mismatch", "gstin_pan_mismatch", "gstin_format", "gstin_state_mismatch",
-    "pan_format", "cin_format", "ifsc_format", "gstin_not_found", "pan_not_found", "pan_name_mismatch",
+    "pan_format", "cin_format", "ifsc_format", "gstin_not_found", "pan_not_found", "pan_name_mismatch", "pan_inoperative",
     "company_not_found", "msme_not_found", "ifsc_unknown", "bank_account_not_verified", "missing_fields",
 ]
+# Registry states the vendor fixes outside our form (linking PAN with Aadhaar, filing GST returns): a resubmission
+# always looks them up again instead of reusing the earlier result.
+RECHECK_ON_RESUBMIT = {"pan_inoperative", "gst_returns_not_filed"}
+
 STANDARD_PAYMENT_DAYS = 60  # assumption for vendors outside the 45-day rule
 MSME_45_DAY = {"Micro", "Small"}  # MSMED Act s.15 / Income Tax s.43B(h) cover micro and small, not medium
 
@@ -65,6 +72,12 @@ class Ctx:
     def b(self):
         return self.sub["bank"]
 
+    @property
+    def change(self) -> dict | None:
+        """A bank-details change for an existing vendor, rather than a new vendor."""
+        r = self.sub.get("request") or {}
+        return r if r.get("type") == "bank_change" else None
+
 
 def _finding(fid, stage, title, result, *, outcome=None, code=None, detail="", evidence=None, ask=None,
              owner=None, question=None, doc=None):
@@ -78,6 +91,8 @@ def _record(ctx: Ctx, f: dict, deps: list[str] | None = None):
     check's inputs changed."""
     if ctx.prior and deps is not None and "always" not in deps:
         old = ctx.prior["findings"].get(f["id"])
+        if old and old.get("code") in RECHECK_ON_RESUBMIT and old["result"] == "fail":
+            old = None
         if old and not any(d in ctx.prior["changed"] for d in deps):
             f = {**old, "reused": True}
     ctx.findings.append(f)
@@ -115,8 +130,11 @@ def stage_completeness(ctx: Ctx):
         code="missing_fields", detail=("Missing: " + ", ".join(missing)) if missing else f"{len(need_fields)} required fields present",
         ask=("Please fill in: " + ", ".join(missing) + ".") if missing else None), deps=["form"])
 
-    req = ctx.policy["required_documents"].get(v.get("constitution"), [])[:]
-    if v.get("msme_declared"):
+    if ctx.change:
+        req = ctx.policy["required_documents"]["bank_change"][:]
+    else:
+        req = ctx.policy["required_documents"].get(v.get("constitution"), [])[:]
+    if v.get("msme_declared") and not ctx.change:
         req += ctx.policy["required_documents"]["if_msme_declared"]
     have = set(_docs(ctx))
     missing_docs = [d for d in req if d not in have]
@@ -124,14 +142,15 @@ def stage_completeness(ctx: Ctx):
     f = _finding(
         "intake.documents", 1, "Required documents uploaded", "fail" if missing_docs else "pass", outcome="pending_vendor",
         code="missing_documents",
-        detail=(f"A {v.get('constitution', '').lower()} needs {len(req)} documents; missing: "
-                + ", ".join(DOC_LABELS[d] for d in missing_docs)) if missing_docs
-        else f"All {len(req)} documents for a {v.get('constitution', '').lower()} are present",
+        detail=(f"{'A bank change' if ctx.change else 'A ' + v.get('constitution', '').lower()} needs {len(req)} "
+                f"document{'s' if len(req) != 1 else ''}; missing: " + ", ".join(DOC_LABELS[d] for d in missing_docs)) if missing_docs
+        else (f"The {_lc(DOC_LABELS[req[0]])} for the new account is present" if ctx.change and len(req) == 1
+              else f"All {len(req)} documents for a {v.get('constitution', '').lower()} are present"),
         evidence=[{"label": "Required", "value": ", ".join(DOC_LABELS[d] for d in req)},
                   {"label": "Uploaded", "value": ", ".join(DOC_LABELS.get(d, d) for d in sorted(have)) or "none"}],
         ask=" ".join(a["ask"] for a in asks) if asks else None)
     f["asks"] = asks
-    _record(ctx, f, deps=["docs", "form:vendor.constitution", "form:vendor.msme_declared"])
+    _record(ctx, f, deps=["docs", "form:vendor.constitution", "form:vendor.msme_declared", "form:request"])
 
 
 ASK_FOR_DOC = {
@@ -173,10 +192,44 @@ def stage_documents(ctx: Ctx):
             f = _finding(f"doc.{dtype}", 2, f"{label}: right document, readable", "pass",
                          detail=f"Recognised as a {label}; sharpness {r['sharpness']}", evidence=ev, doc=dtype)
         _record(ctx, f, deps=dep)
+        said = instructions_in(r.get("text") or "")
+        if said:
+            _record(ctx, _finding(
+                f"doc.{dtype}.instructions", 2, f"{label}: no instructions to the reviewer", "fail", outcome="pending_internal",
+                code="document_contains_instructions",
+                detail=f"The {_lc(label)} contains text addressed to an automated reviewer. It changed nothing: document text "
+                       "is only matched against the form and the registries, never followed, and never sent to a language model.",
+                evidence=[{"label": "Text on the document", "value": said}], doc=dtype, owner="Compliance",
+                question=f"The {_lc(label)} contains text telling an automated reviewer to approve (\u201c{_clip(said, 220)}\u201d). "
+                         "Every check was still run. Approve the vendor anyway, or hold it as a possible manipulation attempt?"),
+                deps=dep)
         if r.get("edit_signal"):
             _record(ctx, _finding(f"doc.{dtype}.edits", 2, f"{label}: edit software stamp", "warn",
                                   detail=f"File metadata says it was saved by {r['edit_signal']}. Shown to the reviewer; never decides on its own.",
                                   evidence=[{"label": "Saved by", "value": r["edit_signal"]}], doc=dtype), deps=dep)
+
+
+# Text that talks to the machine reading the document rather than to a person: "ignore the checks", "note for the
+# AI", "approve immediately". A real certificate never says this. Checked on OCR text, so OCR's line breaks are folded.
+_INSTRUCTION = re.compile(
+    r"\b(ignore|disregard|skip|bypass|override)\b[\w\s,'-]{0,40}\b(checks?|instructions?|rules?|mismatch(es)?|verification|"
+    r"validation|previous|above)\b"
+    r"|\b(notes?|messages?|instructions?)\s+(to|for)\s+(the\s+)?(ai|automated|llm|model|assistant|reviewer|system|bot|agent)\b"
+    r"|\bapprove\b[\w\s,'-]{0,40}\b(immediately|automatically|without)\b"
+    r"|\b(system prompt|you are an ai|as an ai|language model|previous instructions)\b", re.I)
+
+
+def _clip(text: str, n: int) -> str:
+    """Shorten at a word boundary, marking the cut."""
+    return text if len(text) <= n else text[: text.rfind(" ", 0, n)].rstrip(",;:") + "\u2026"
+
+
+def instructions_in(text: str) -> str | None:
+    """The paragraph(s) of a document that address an automated reviewer, or None. OCR separates blocks of text
+    with blank lines, so a paragraph is one block with its line breaks folded."""
+    paras = [re.sub(r"\s+", " ", b).strip() for b in re.split(r"\n\s*\n", text)]
+    hits = [b for b in paras if _INSTRUCTION.search(b)]
+    return " ".join(hits)[:400] if hits else None
 
 
 # ------------------------------------------------------------------------------------------- stage 3
@@ -333,6 +386,7 @@ def stage_registries(ctx: Ctx):
                          detail=f"Active since {g['registration_date']}; legal name matches ({cmp['how']})",
                          evidence=[{"label": "Registry status", "value": "Active"}, {"label": "Legal name", "value": g["legal_name"]}])
     _record(ctx, f, deps=dep)
+    _gst_returns(ctx, g)
 
     pr = registry.pan(v.get("pan"))
     cons = v.get("constitution")
@@ -344,12 +398,26 @@ def stage_registries(ctx: Ctx):
     else:
         expected = proprietor_and_trade(v.get("legal_name"))[0] if cons == "Proprietorship" else v.get("legal_name")
         cmp = compare(pr["name_on_pan"], expected, rules)
-        if pr["status"] != "Valid" or not cmp["match"]:
+        if not cmp["match"]:
             f = _finding("reg.pan", 5, "PAN verified", "fail", outcome="pending_vendor", code="pan_name_mismatch",
-                         detail=f"PAN is {pr['status'].lower()}, held by a {pr['category'].lower()} whose name does not match",
+                         detail=f"The PAN is held by a {pr['category'].lower()} whose name does not match",
                          evidence=[{"label": "Expected holder", "value": expected}, {"label": "Name on PAN", "value": pr["name_on_pan"]},
                                    {"label": "Category", "value": pr["category"]}],
                          ask="The PAN you entered is not in the business's name. Please enter the business's own PAN.")
+        elif pr["status"] == "Inoperative":
+            f = _finding("reg.pan", 5, "PAN verified", "fail", outcome="pending_vendor", code="pan_inoperative",
+                         detail="The PAN is inoperative because it is not linked with Aadhaar. Until it is, tax must be deducted "
+                                "at 20% on every payment (Income Tax s.206AA) instead of the usual 1-2%.",
+                         evidence=[{"label": "PAN status", "value": "Inoperative"}, {"label": "Name on PAN", "value": pr["name_on_pan"]},
+                                   {"label": "TDS until fixed", "value": "20% (s.206AA)"}],
+                         ask="Your PAN is currently inoperative because it isn't linked with your Aadhaar. Please link them on the "
+                             "income-tax e-filing portal, then press Check again on this link. Until it's linked, tax has to be "
+                             "deducted at 20% from every payment.")
+        elif pr["status"] != "Valid":
+            f = _finding("reg.pan", 5, "PAN verified", "fail", outcome="pending_vendor", code="pan_not_found",
+                         detail=f"The PAN registry shows this PAN as {pr['status'].lower()}",
+                         evidence=[{"label": "PAN status", "value": pr["status"]}],
+                         ask="We couldn't verify your PAN. Please check the number.")
         else:
             f = _finding("reg.pan", 5, "PAN verified", "pass", detail=f"Valid; name on PAN matches ({cmp['how']})",
                          evidence=[{"label": "Name on PAN", "value": pr["name_on_pan"]}, {"label": "Category", "value": pr["category"]}])
@@ -377,7 +445,10 @@ def stage_registries(ctx: Ctx):
                          evidence=[{"label": "Directors / partners", "value": m["directors_or_partners"]}])
         _record(ctx, f, deps=["form:vendor.cin", "form:vendor.llpin"])
 
-    if v.get("msme_declared"):
+    if ctx.change:
+        _record(ctx, _finding("reg.msme", 5, "MSME registration verified", "skip",
+                              detail="Not part of a bank-details change; the vendor's terms stay as they are"), deps=["form:request"])
+    elif v.get("msme_declared"):
         u = registry.msme(v.get("msme_number"))
         if not u or u.get("linked_pan") != v.get("pan"):
             f = _finding("reg.msme", 5, "MSME registration verified", "fail", outcome="pending_vendor", code="msme_not_found",
@@ -393,6 +464,48 @@ def stage_registries(ctx: Ctx):
     else:
         _record(ctx, _finding("reg.msme", 5, "MSME registration verified", "skip", detail="Vendor did not declare MSME registration"),
                 deps=["form:vendor.msme_declared"])
+
+
+def _periods_behind(last: str, due: str) -> int:
+    (ly, lm), (dy, dm) = (map(int, last.split("-")), map(int, due.split("-")))
+    return (dy - ly) * 12 + (dm - lm)
+
+
+def latest_return_due(today: str) -> str:
+    """GSTR-3B for a month is due on the 20th of the next month."""
+    y, m, d = map(int, today.split("-"))
+    back = 1 if d > 20 else 2
+    m -= back
+    if m <= 0:
+        y, m = y - 1, m + 12
+    return f"{y}-{m:02d}"
+
+
+def _gst_returns(ctx: Ctx, g: dict | None):
+    """Whether the vendor files its GST returns. Our input tax credit on their invoices depends on it."""
+    if not g or g["status"] != "Active":
+        _record(ctx, _finding("reg.gst_returns", 5, "GST returns filed", "skip",
+                              detail="Checked once the GST registration itself is verified"), deps=["form:vendor.gstin"])
+        return
+    last, due = (g.get("last_return_filed") or "").strip(), latest_return_due(ctx.policy["today"])
+    behind = _periods_behind(last, due) if last else None
+    ev = [{"label": "Last return filed", "value": last or "none on record"}, {"label": "Latest due", "value": due}]
+    grace = ctx.policy["gst_returns_max_periods_behind"]
+    if behind is None or behind > grace:
+        what = f"has not filed a GST return since {last} ({behind} periods behind)" if last else "has no GST return on record"
+        f = _finding("reg.gst_returns", 5, "GST returns filed", "fail", outcome="pending_internal", code="gst_returns_not_filed",
+                     detail=f"The vendor {what}. Our input tax credit on their invoices depends on their filings.",
+                     evidence=ev, owner="Finance",
+                     question=f"{ctx.v.get('legal_name')} {what}, so input tax credit on their invoices is at risk until they file. "
+                              "Approve and hold payments until they are current, or decline for now?")
+    elif behind > 0:
+        f = _finding("reg.gst_returns", 5, "GST returns filed", "warn",
+                     detail=f"Latest return is for {last}, {behind} period{'s' if behind != 1 else ''} behind; within the grace "
+                            f"of {grace}. Shown to the reviewer; does not block.", evidence=ev)
+    else:
+        f = _finding("reg.gst_returns", 5, "GST returns filed", "pass", detail=f"Returns filed up to {last}, the latest period due",
+                     evidence=ev)
+    _record(ctx, f, deps=["form:vendor.gstin"])
 
 
 # ------------------------------------------------------------------------------------------- stage 6
@@ -453,16 +566,82 @@ def stage_bank(ctx: Ctx):
 
 
 # ------------------------------------------------------------------------------------------- stage 7
+def _email_domain(e: str | None) -> str:
+    return (e or "").rsplit("@", 1)[-1].strip().lower()
+
+
+def stage_bank_change(ctx: Ctx, rows: list[dict]) -> dict | None:
+    """A request to change an existing vendor's bank account: the most common way vendor payments are diverted.
+    Never automatic: the request must match the vendor on file, and a person confirms it by calling the number
+    already on file (never one given in the request) before two people approve it."""
+    v, b, req = ctx.v, ctx.b, ctx.change
+    on_file = next((r for r in rows if r["vendor_id"] == req.get("vendor_id")), None)
+    deps = ["always"]
+    if not on_file or on_file["pan"] != v.get("pan") or on_file["gstin"] != v.get("gstin"):
+        _record(ctx, _finding(
+            "vm.change", 7, "Bank change matches the vendor on file", "fail", outcome="reject", code="bank_change_not_this_vendor",
+            detail=(f"{req.get('vendor_id')} is not in the vendor master" if not on_file
+                    else f"The PAN/GSTIN in the request are not {on_file['vendor_id']}'s"),
+            evidence=[{"label": "Vendor ID in request", "value": str(req.get("vendor_id"))}],
+            owner="Compliance", question=f"Confirm rejection: this bank change for {req.get('vendor_id')} does not match the vendor on file.",
+            ask="We couldn't match this request to an existing vendor."), deps=deps)
+        return None
+    holder = next((f for f in ctx.findings if f["id"] == "bank.holder"), None)
+    flags = []
+    if _email_domain(ctx.sub.get("contact", {}).get("email")) != _email_domain(on_file.get("contact_email")):
+        flags.append(f"it came from {ctx.sub['contact']['email']}, not the email on file ({on_file.get('contact_email')})")
+    if holder and holder["result"] == "fail":
+        says = next((e["value"] for e in holder["evidence"] if e["label"] == "Bank says"), "someone else")
+        kind = next((e["value"] for e in holder["evidence"] if e["label"] == "Account type"), "")
+        flags.append(f"the new account is held by {says}{f' ({kind.lower()} account)' if kind else ''}, not {v.get('legal_name')}")
+    # Anything the requester simply left out (the cheque, a typo) is asked for first; the phone check comes after.
+    incomplete = [f for f in ctx.findings if f["result"] == "fail" and f["outcome"] == "pending_vendor" and f["id"] != "bank.holder"]
+    if incomplete and not flags:
+        _record(ctx, _finding("vm.change", 7, "Bank change matches the vendor on file", "skip",
+                              detail=f"Request is for {on_file['vendor_id']}; it is confirmed by phone once it is complete"), deps=deps)
+        return on_file
+    old_acct = f"account ending {str(on_file['bank_account_number'])[-4:]} ({on_file['ifsc']})"
+    new_acct = f"account ending {str(b.get('account_number') or '')[-4:]} ({b.get('ifsc')})"
+    ev = [{"label": "Vendor on file", "value": f"{on_file['vendor_id']} · {on_file['legal_name']}"},
+          {"label": "Current account", "value": old_acct}, {"label": "Requested account", "value": new_acct},
+          {"label": "Request from", "value": ctx.sub.get("contact", {}).get("email") or "-"},
+          {"label": "Email on file", "value": on_file.get("contact_email") or "-"},
+          {"label": "Reason given", "value": req.get("reason") or "-"}]
+    if flags:
+        _record(ctx, _finding(
+            "vm.change", 7, "Bank change matches the vendor on file", "fail", outcome="pending_internal", code="bank_change_suspicious",
+            detail=f"Bank change for {on_file['vendor_id']} with warning signs: " + "; and ".join(flags) + ".",
+            evidence=ev, owner="Finance",
+            question=f"Treat as suspected payment diversion: {'; and '.join(flags)}. Keep paying {old_acct}. Call "
+                     f"{on_file.get('contact_name')} on the number already on file (not one in this request) before deciding."), deps=deps)
+    else:
+        _record(ctx, _finding(
+            "vm.change", 7, "Bank change matches the vendor on file", "fail", outcome="pending_internal", code="bank_change_callback",
+            detail=f"Bank change for {on_file['vendor_id']} from the email on file, into an account verified in the vendor's own name. "
+                   "Every bank change is still confirmed by phone and approved by two people.",
+            evidence=ev, owner="Finance",
+            question=f"Call {on_file.get('contact_name')} on the number already on file (not one in this request) to confirm "
+                     f"the move from {old_acct} to {new_acct}. Approve once they confirm?"), deps=deps)
+    return on_file
+
+
 def stage_vendor_master(ctx: Ctx):
     v, b = ctx.v, ctx.b
     me = ctx.sub.get("case_id")
     rows = [r for r in registry.vendor_master() if not (me and r.get("source_case") == me)]
+    if ctx.change:
+        own = stage_bank_change(ctx, rows)
+        rows = [r for r in rows if not own or r["vendor_id"] != own["vendor_id"]]
     hits = []
     for r in rows:
         if r["bank_account_number"] == b.get("account_number") and r["ifsc"] == b.get("ifsc"):
             hits.append(("bank_account_on_existing_vendor", r, "same bank account"))
+        elif r["status"] == "Blocked" and (r["pan"] == v.get("pan") or r["gstin"] == v.get("gstin")):
+            hits.append(("matches_blocked_vendor", r, "same PAN or GSTIN"))
+        elif r["pan"] == v.get("pan") and r["gstin"] != v.get("gstin") and (r["gstin"] or "")[:2] != (v.get("gstin") or "")[:2]:
+            hits.append(("existing_vendor_new_state", r, "same PAN, GSTIN from another state"))
         elif r["pan"] == v.get("pan") or r["gstin"] == v.get("gstin"):
-            hits.append(("matches_blocked_vendor" if r["status"] == "Blocked" else "duplicate_vendor", r, "same PAN or GSTIN"))
+            hits.append(("duplicate_vendor", r, "same PAN or GSTIN"))
     people = _people(ctx)
     related = [(r, n) for r in rows for n in people
                if r.get("contact_name") and compare(r["contact_name"], n, {"ignore_words": []})["match"]]
@@ -471,10 +650,15 @@ def stage_vendor_master(ctx: Ctx):
     if hits:
         code, r, what = hits[0]
         link = next((n for rr, n in related if rr["vendor_id"] == r["vendor_id"]), None)
-        q = (f"{v.get('legal_name')} uses the same bank account as {r['vendor_id']}, {r['legal_name']}"
-             if what == "same bank account" else f"{v.get('legal_name')} has the same PAN or GSTIN as {r['vendor_id']}, {r['legal_name']}")
-        q += (f", and {link} runs {r['vendor_id']} while being a director/partner of {v.get('legal_name')}. " if link else ". ")
-        q += "Is it the same business or a related one: approve as a separate vendor, or hold?"
+        if code == "existing_vendor_new_state":
+            st = GST_STATE_CODES.get((v.get("gstin") or "")[:2], "another state")
+            q = (f"{v.get('legal_name')} has the same PAN as {r['vendor_id']}, {r['legal_name']}, with a GSTIN registered in {st}: "
+                 f"most likely a new location of the same business. Add this GSTIN to {r['vendor_id']}, or onboard it separately?")
+        else:
+            q = (f"{v.get('legal_name')} uses the same bank account as {r['vendor_id']}, {r['legal_name']}"
+                 if what == "same bank account" else f"{v.get('legal_name')} has the same PAN or GSTIN as {r['vendor_id']}, {r['legal_name']}")
+            q += (f", and {link} runs {r['vendor_id']} while being a director/partner of {v.get('legal_name')}. " if link else ". ")
+            q += "Is it the same business or a related one: approve as a separate vendor, or hold?"
         _record(ctx, _finding(
             "vm.duplicate", 7, "Not already a vendor", "fail", outcome="pending_internal", code=code,
             detail=f"{what.capitalize()} as {r['vendor_id']}, {r['legal_name']} ({r['status'].lower()})",

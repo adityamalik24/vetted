@@ -54,6 +54,7 @@ export type CaseRow = {
   asks: number
   checks: number | null
   signals: number
+  request: { type: string; vendor_id: string } | null
 }
 export type Run = {
   id: string
@@ -71,7 +72,7 @@ export type CaseDetail = {
   case: CaseRow
   versions: { version: number; submitted_at: string; submission: any; changed: string[] }[]
   runs: Run[]
-  messages: { id: number; version: number; audience: string; subject: string; body: string; source: string; ts: number }[]
+  messages: { id: number; version: number; audience: string; subject: string; body: string; source: string; ts: number; to: string | null }[]
   reviews: { id: number; action: string; actor: string; note: string; ts: number }[]
   fix_link: { token: string; used_at: number | null } | null
 }
@@ -99,6 +100,7 @@ export type Sample = {
   msme: boolean
   case: { status: string; lane: string; primary_reason: string } | null
   demo: boolean
+  request: { type: string; vendor_id: string } | null
 }
 
 async function j<T>(r: Response): Promise<T> {

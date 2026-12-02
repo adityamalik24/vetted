@@ -1,0 +1,60 @@
+{
+  "submission_id": "SUB-V40",
+  "version": 1,
+  "submitted_at": "2026-11-20T14:05:00+05:30",
+  "buyer": "Halcyon Retail Private Limited",
+  "vendor": {
+    "legal_name": "Brahmaputra Tea Traders",
+    "trade_name": "Brahmaputra Tea Traders",
+    "constitution": "Partnership Firm",
+    "pan": "JVFFB6831O",
+    "gstin": "19JVFFB6831O1ZJ",
+    "cin": null,
+    "llpin": null,
+    "msme_declared": true,
+    "msme_number": "MSME-WB-00-8025581",
+    "registered_address": {
+      "line1": "9, Pollock Street",
+      "city": "Kolkata",
+      "state": "West Bengal",
+      "pincode": "700012"
+    },
+    "goods_or_services": "Packaged tea for the grocery aisle"
+  },
+  "contact": {
+    "name": "Rupam Saikia",
+    "designation": "Partner",
+    "email": "accounts@brahmaputrateatraders.example",
+    "phone": "+91-00000-41352"
+  },
+  "bank": {
+    "account_holder_name": "Brahmaputra Tea Traders",
+    "account_number": "488176556798590",
+    "ifsc": "XIUB0752370",
+    "bank_name": "Indraprastha Urban Bank",
+    "branch": "Kolkata Pollock Street",
+    "account_type": "Current"
+  },
+  "declarations": {
+    "related_party_with_buyer": false,
+    "information_is_true": true
+  },
+  "documents": [
+    {
+      "type": "gst_certificate",
+      "file": "documents/gst_certificate.png"
+    },
+    {
+      "type": "pan_card",
+      "file": "documents/pan_card.png"
+    },
+    {
+      "type": "cancelled_cheque",
+      "file": "documents/cancelled_cheque.png"
+    },
+    {
+      "type": "msme_certificate",
+      "file": "documents/msme_certificate.png"
+    }
+  ]
+}

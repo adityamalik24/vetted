@@ -141,7 +141,7 @@ export default function Dashboard() {
                     <td className="px-4 py-3">
                       <div className="font-medium">{c.vendor_name}</div>
                       <div className="font-mono text-[11px] text-ink-4">
-                        {c.submission_id} · {c.constitution}
+                        {c.submission_id} · {c.request ? `Bank change for ${c.request.vendor_id}` : c.constitution}
                       </div>
                     </td>
                     <td className="px-4 py-3">

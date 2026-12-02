@@ -31,18 +31,18 @@ backend_tests() {
 }
 python_compiles() { "$PY" -m compileall -q backend/app tools >/dev/null; }
 typecheck() { (cd web && npx tsc -b); }
-lint() { (cd web && npx oxlint >/tmp/vetted-lint.txt 2>&1; s=$?; tail -3 /tmp/vetted-lint.txt; exit $s); }
+lint() { (cd web && npx oxlint --deny-warnings); }
 build() { (cd web && npx vite build --logLevel warn); }
 
 browser() {
   local state; state=$(mktemp -d -t vetted-e2e)
   [ $COLD = 0 ] && [ -f backend/state/ocr_cache.json ] && cp backend/state/ocr_cache.json "$state/"
-  (cd backend && VETTED_STATE_DIR="$state" VETTED_STEP_DELAY=0.12 ANTHROPIC_API_KEY= ANTHROPIC_AUTH_TOKEN= \
+  (cd backend && VETTED_STATE_DIR="$state" VETTED_STEP_DELAY=0.12 GEMINI_API_KEY= GOOGLE_API_KEY= \
     exec .venv/bin/uvicorn app.main:app --port $PORT --log-level warning) &
   local pid=$!
   trap "kill $pid 2>/dev/null; rm -rf '$state'" RETURN
   for _ in $(seq 1 240); do
-    curl -sf "http://localhost:$PORT/api/metrics" | grep -q '"cases":27' && break
+    curl -sf "http://localhost:$PORT/api/metrics" | grep -q '"cases":40' && break
     sleep 0.5
   done
   (cd web && BASE="http://localhost:$PORT" node e2e/check.mjs)
@@ -51,7 +51,7 @@ browser() {
 run "Backend: rules, data, API, contracts" backend_tests
 run "Python compiles"                      python_compiles
 run "Frontend: typecheck"                  typecheck
-run "Frontend: lint (errors)"              lint
+run "Frontend: lint (no warnings)"         lint
 run "Frontend: production build"           build
 [ $BROWSER = 1 ] && run "Browser: every screen and flow in Chrome" browser
 

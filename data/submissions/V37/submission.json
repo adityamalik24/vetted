@@ -1,0 +1,53 @@
+{
+  "submission_id": "SUB-V37",
+  "version": 1,
+  "submitted_at": "2026-11-25T14:37:00+05:30",
+  "buyer": "Halcyon Retail Private Limited",
+  "vendor": {
+    "legal_name": "Kiran Enterprises Private Limited",
+    "trade_name": "Kiran Enterprises",
+    "constitution": "Private Limited Company",
+    "pan": "OODCK7940Y",
+    "gstin": "07OODCK7940Y1Z8",
+    "cin": "U18040DL2014PTC335311",
+    "llpin": null,
+    "msme_declared": false,
+    "msme_number": null,
+    "registered_address": {
+      "line1": "Unit 238, Ring Road",
+      "city": "New Delhi",
+      "state": "Delhi",
+      "pincode": "175761"
+    },
+    "goods_or_services": "Existing supplier"
+  },
+  "contact": {
+    "name": "Kabir Das",
+    "designation": "Director",
+    "email": "accounts@kiranenterprises-payments.example",
+    "phone": "+91-00000-80649"
+  },
+  "bank": {
+    "account_holder_name": "Kiran Enterprises Pvt Ltd",
+    "account_number": "539368694706323",
+    "ifsc": "XIUB0936960",
+    "bank_name": "Indraprastha Urban Bank",
+    "branch": "Faridabad Sector 15",
+    "account_type": "Savings"
+  },
+  "declarations": {
+    "related_party_with_buyer": false,
+    "information_is_true": true
+  },
+  "documents": [
+    {
+      "type": "cancelled_cheque",
+      "file": "documents/cancelled_cheque.png"
+    }
+  ],
+  "request": {
+    "type": "bank_change",
+    "vendor_id": "VND-0059",
+    "reason": "Urgent: our old account is frozen for an audit. Please update the account before this week's payment run."
+  }
+}

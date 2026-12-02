@@ -1,0 +1,56 @@
+{
+  "submission_id": "SUB-V46",
+  "version": 1,
+  "submitted_at": "2026-11-23T17:54:00+05:30",
+  "buyer": "Halcyon Retail Private Limited",
+  "vendor": {
+    "legal_name": "Deepak Joshi (Prop. Shiv Shakti Locksmiths)",
+    "trade_name": "Shiv Shakti Locksmiths",
+    "constitution": "Proprietorship",
+    "pan": "MKIPJ7092I",
+    "gstin": "09MKIPJ7092I1ZC",
+    "cin": null,
+    "llpin": null,
+    "msme_declared": false,
+    "msme_number": null,
+    "registered_address": {
+      "line1": "17, Aminabad Market",
+      "city": "Lucknow",
+      "state": "Uttar Pradesh",
+      "pincode": "226001"
+    },
+    "goods_or_services": "Locks, keys and store-door repairs"
+  },
+  "contact": {
+    "name": "Deepak Joshi",
+    "designation": "Proprietor",
+    "email": "accounts@shivshaktilocksmiths.example",
+    "phone": "+91-00000-27507"
+  },
+  "bank": {
+    "account_holder_name": "Deepak Joshi",
+    "account_number": "470060151523889",
+    "ifsc": "XIUB0881547",
+    "bank_name": "Indraprastha Urban Bank",
+    "branch": "Lucknow Aminabad",
+    "account_type": "Savings"
+  },
+  "declarations": {
+    "related_party_with_buyer": false,
+    "information_is_true": true
+  },
+  "documents": [
+    {
+      "type": "gst_certificate",
+      "file": "documents/gst_certificate.png"
+    },
+    {
+      "type": "pan_card",
+      "file": "documents/pan_card.jpg"
+    },
+    {
+      "type": "cancelled_cheque",
+      "file": "documents/cancelled_cheque.jpg"
+    }
+  ]
+}

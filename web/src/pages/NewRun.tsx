@@ -28,7 +28,11 @@ export default function NewRun() {
       <div className="min-w-0 flex-1">
         <div className="font-medium">{s.vendor}</div>
         <div className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-ink-3">
-          <span>{s.constitution}</span>
+          {s.request ? (
+            <span className="rounded bg-warn-soft px-1.5 py-px text-warn">Bank change for {s.request.vendor_id}</span>
+          ) : (
+            <span>{s.constitution}</span>
+          )}
           {s.msme && <span className="rounded bg-bone px-1.5 py-px">MSME</span>}
           <span className="text-ink-4">·</span>
           {s.documents.map((d) => (
@@ -64,7 +68,7 @@ export default function NewRun() {
         </p>
         <div className={cx('mb-3 flex items-baseline justify-between')}>
           <h2 className="text-lg font-medium tracking-tight">Demo cases</h2>
-          <Label>Happy path and four edge cases</Label>
+          <Label>Happy path and {Math.max(0, demo.length - 1)} edge cases</Label>
         </div>
         <div className="mb-10 flex flex-col gap-2">
           {demo.map((s) => (

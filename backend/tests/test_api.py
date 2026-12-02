@@ -223,12 +223,81 @@ def test_rejection_is_held_until_a_second_person_confirms(api):
 def test_vendor_inbox_shows_only_what_was_sent(api):
     inbox = api.get("/api/vendor-inbox").json()
     raw = json.dumps(inbox)
-    for leak in ("findings", "evidence", "owner_question", "name_at_bank", "VIKRAM SETHI"):
+    for leak in ("findings", "evidence", "owner_question", "name_at_bank", "VIKRAM SETHI", "RAKESH MEHTA", "automated reviewer"):
         assert leak not in raw, leak
     states = {i["state"] for i in inbox}
     assert states <= {"Approved", "Not approved", "Action needed", "Under review"}
     for i in inbox:
         assert (i["token"] is not None) == (i["state"] == "Action needed")
+
+
+# ------------------------------------------------------------------------------------------------ bank changes, re-checks
+def _vendor(api, vid):
+    return next(v for v in api.get("/api/vendor-master").json() if v["vendor_id"] == vid)
+
+
+def test_an_approved_bank_change_updates_the_existing_vendor(api):
+    """Two people approve a bank change after the phone check; the vendor keeps its ID and gets the new account.
+    Nothing new is created, and re-running the case undoes it."""
+    before = _vendor(api, "VND-0047")
+    n_before = len(api.get("/api/vendor-master").json())
+    api.post("/api/runs", json={"sample": "V36"})
+    d = wait(api, "V36")
+    assert (d["case"]["status"], d["case"]["primary_reason"], d["case"]["owner"]) == ("pending", "bank_change_callback", "Finance")
+    assert [c for c in api.get("/api/cases").json() if c["id"] == "V36"][0]["request"] == {"type": "bank_change", "vendor_id": "VND-0047"}
+    assert api.post("/api/cases/V36/review", json={"action": "propose_approve", "actor": "analyst"}).status_code == 200
+    assert api.post("/api/cases/V36/review", json={"action": "confirm", "actor": "analyst"}).status_code == 400
+    r = api.post("/api/cases/V36/review", json={"action": "confirm", "actor": "lead"}).json()
+    assert r["status"] == "approved" and r["vendor_id"] == "VND-0047"
+    after = _vendor(api, "VND-0047")
+    new = json.loads((DATA_DIR / "submissions/V36/submission.json").read_text())["bank"]
+    assert (after["bank_account_number"], after["ifsc"]) == (new["account_number"], new["ifsc"])
+    assert after["previous_account"] == before["bank_account_number"] and after["bank_changed_on"]
+    assert len(api.get("/api/vendor-master").json()) == n_before, "a bank change creates no new vendor"
+    api.post("/api/runs", json={"sample": "V36"})
+    wait(api, "V36")
+    assert _vendor(api, "VND-0047")["bank_account_number"] == before["bank_account_number"], "re-running undoes the change"
+
+
+def test_a_bank_change_reply_goes_only_to_the_email_on_file(api):
+    api.post("/api/runs", json={"sample": "V37"})
+    d = wait(api, "V37")
+    assert d["case"]["primary_reason"] == "bank_change_suspicious"
+    on_file = _vendor(api, "VND-0059")["contact_email"]
+    inbox = {i["case_id"]: i for i in api.get("/api/vendor-inbox").json()}["V37"]
+    assert inbox["email"] == on_file and "-payments" not in json.dumps(inbox)
+    assert all(m["to"] == on_file for m in d["messages"])
+    body = d["messages"][-1]["body"]
+    assert "phone number we already have on file" in body and "RAKESH" not in body
+    assert _vendor(api, "VND-0059")["bank_account_number"] != json.loads(
+        (DATA_DIR / "submissions/V37/submission.json").read_text())["bank"]["account_number"], "payments stay on the old account"
+
+
+def test_vendor_master_is_rechecked_against_the_registries(api):
+    """Approved vendors whose registration lapsed after onboarding are flagged, not silently kept."""
+    rows = api.get("/api/vendor-master").json()
+    flagged = {r["vendor_id"]: r["alerts"] for r in rows if r["alerts"]}
+    gst = {r["gstin"]: r for r in registry.tables()["gst"].values()}
+    for r in rows:
+        g = gst.get(r["gstin"])
+        lapsed = bool(g and g["status"] != "Active")
+        assert (r["vendor_id"] in flagged) == lapsed, r["vendor_id"]
+    assert flagged and all(any(a.startswith("GST ") for a in alerts) for alerts in flagged.values())
+
+
+def test_an_inoperative_pan_is_checked_again_from_the_fix_link(api, monkeypatch):
+    """Nothing to upload: the vendor links PAN and Aadhaar elsewhere, then asks us to check again."""
+    api.post("/api/runs", json={"sample": "V34"})
+    d = wait(api, "V34")
+    assert d["case"]["primary_reason"] == "pan_inoperative"
+    token = d["fix_link"]["token"]
+    view = api.get(f"/api/fix/{token}").json()
+    assert [a["code"] for a in view["asks"]] == ["pan_inoperative"]
+    real = registry.pan
+    monkeypatch.setattr(registry, "pan", lambda p: {**real(p), "status": "Valid"} if real(p) else None)
+    assert api.post(f"/api/fix/{token}", data={}).status_code == 200
+    d = wait(api, "V34")
+    assert d["case"]["status"] == "approved" and d["case"]["current_version"] == 2
 
 
 # ------------------------------------------------------------------------------------------------ run all, re-runs, reset

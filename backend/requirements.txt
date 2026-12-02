@@ -5,5 +5,5 @@ pillow
 opencv-python-headless
 pytesseract
 rapidfuzz
-anthropic
+google-genai
 python-multipart

@@ -78,7 +78,7 @@ def test_designed_cases_cover_every_outcome():
 
 
 def test_designed_cases_are_untouched_by_the_routine_set():
-    """The 20 routine vendors were appended later; none may collide with a designed case."""
+    """The routine vendors were appended later; none may collide with a designed case."""
     def ids_of(rows):
         out = set()
         for r in rows:
@@ -101,6 +101,7 @@ def test_routine_vendor_is_clean_on_every_axis(row):
     assert ids.GST_STATE_CODES[v["gstin"][:2]] == v["registered_address"]["state"]
     g = registry.gst(v["gstin"])
     assert g and g["status"] == "Active"
+    assert g["last_return_filed"] == pipeline.latest_return_due(POLICY["today"]), "files GST returns on time"
     p = registry.pan(v["pan"])
     assert p and p["status"] == "Valid"
     if cons in ("Private Limited Company", "Limited Liability Partnership"):
@@ -144,9 +145,32 @@ def test_resubmission_exists_for_the_fix_flow_demo():
 
 
 def test_mix_matches_what_the_readme_says():
-    assert len(FIRST) == 32 and len(INDEX) == 33 and len(DESIGNED) == 12 and len(ROUTINE) == 20
+    assert len(FIRST) == 47 and len(INDEX) == 48 and len(DESIGNED) == 17 and len(ROUTINE) == 30
     first = Counter(KEY[r["submission_id"]]["expected_status"] for r in FIRST)
-    assert first["approved"] == 23, first  # 3 designed + 20 routine
+    assert first["approved"] == 33, first  # 3 designed + 30 routine
+
+
+def test_bank_change_requests_are_for_real_active_vendors():
+    """V36/V37 ask to change an existing vendor's account: identity exactly as on file, only the cheque attached,
+    and the new account is not one the vendor already had."""
+    master = {r["vendor_id"]: r for r in registry.vendor_master()}
+    changes = [load(r["folder"]) for r in FIRST if load(r["folder"]).get("request")]
+    assert len(changes) == 2
+    for sub in changes:
+        req, v, b = sub["request"], sub["vendor"], sub["bank"]
+        assert req["type"] == "bank_change" and req["reason"]
+        row = master[req["vendor_id"]]
+        assert row["status"] == "Active" and (row["pan"], row["gstin"], row["legal_name"]) == (v["pan"], v["gstin"], v["legal_name"])
+        assert [d["type"] for d in sub["documents"]] == POLICY["required_documents"]["bank_change"]
+        assert (b["ifsc"], b["account_number"]) != (row["ifsc"], row["bank_account_number"])
+        assert registry.penny_drop(b["ifsc"], b["account_number"]), "the bank can verify the new account"
+
+
+def test_registry_states_the_new_cases_rely_on():
+    v34, v35 = load("submissions/V34")["vendor"], load("submissions/V35")["vendor"]
+    assert registry.pan(v34["pan"])["status"] == "Inoperative" and v34["constitution"] == "Proprietorship", \
+        "PAN-Aadhaar linking applies to individuals, so the inoperative PAN belongs to a proprietor"
+    assert registry.gst(v35["gstin"])["last_return_filed"] < pipeline.latest_return_due(POLICY["today"])
 
 
 def test_policy_is_complete():
@@ -154,5 +178,7 @@ def test_policy_is_complete():
         assert cons in POLICY["required_documents"] and cons in POLICY["pan_fourth_letter"]
         assert {"gst_certificate", "pan_card", "cancelled_cheque"} <= set(POLICY["required_documents"][cons])
     assert POLICY["msme_payment_terms_days"] == 45
+    assert POLICY["required_documents"]["bank_change"] == ["cancelled_cheque"]
+    assert POLICY["gst_returns_max_periods_behind"] >= 1 and POLICY["bank_change"]["approvals"] == 2
     assert POLICY["never_reveal_registry_values_to_vendor"] is True
     json.dumps(POLICY)

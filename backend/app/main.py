@@ -2,6 +2,7 @@ import asyncio
 import json
 import logging
 import re
+import shutil
 
 from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
 from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
@@ -9,14 +10,21 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 from . import pipeline, registry, service, store
-from .config import WEB_DIST
+from .config import OCR_CACHE, OCR_SEED, WEB_DIST
 
 logging.basicConfig(level=logging.INFO)
 app = FastAPI(title="Vetted · vendor onboarding")
 
 
+def seed_ocr_cache(seed, cache) -> None:
+    """A fresh deploy has no OCR results yet; start from the ones read when the image was built."""
+    if seed and seed.exists() and not cache.exists():
+        shutil.copyfile(seed, cache)
+
+
 @app.on_event("startup")
 def startup():
+    seed_ocr_cache(OCR_SEED, OCR_CACHE)
     store.init()
     if not store.row("SELECT id FROM cases LIMIT 1"):
         service.reset_demo(seed=True)
@@ -131,7 +139,8 @@ def metrics():
 
 @app.get("/api/vendor-master")
 def vendor_master():
-    return list(reversed(registry.vendor_master()))
+    """The vendor master, each row re-checked against the registries today."""
+    return [{**r, "alerts": registry.health(r)} for r in reversed(registry.vendor_master())]
 
 
 @app.get("/api/vendor-inbox")
@@ -153,7 +162,7 @@ def vendor_inbox():
         ver = store.row("SELECT submission FROM versions WHERE case_id=? ORDER BY version DESC LIMIT 1", c["id"])
         sub = json.loads(ver["submission"]) if ver else {}
         out.append({"case_id": c["id"], "vendor": c["vendor_name"], "contact": (sub.get("contact") or {}).get("name"),
-                    "email": (sub.get("contact") or {}).get("email"), "state": state,
+                    "email": service.recipient(sub) if sub else None, "state": state,
                     "message": None if (held or not msg) else msg,
                     "token": link["token"] if state == "Action needed" else None})
     return out

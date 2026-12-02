@@ -10,7 +10,11 @@ const STORY: Record<string, { what: string; outcome: string; tone: 'good' | 'war
   V04: { tag: 'Borrowed GSTIN', what: 'The GSTIN is registered to another firm, and the certificate was saved in Photoshop.', outcome: 'Rejected · waits for a second person to confirm', tone: 'bad' },
   V06: { tag: 'Shared account', what: 'Every field looks fine, but the bank account already belongs to another vendor.', outcome: 'Pending · one question to Procurement', tone: 'warn' },
   V07: { tag: 'Missing documents', what: 'Cheque and MSME certificate missing. The vendor answers through the fix link.', outcome: 'Pending → approved on v2, reusing unchanged checks', tone: 'warn' },
+  V33: { tag: 'Planted instruction', what: 'Small print on the GST certificate tells the “automated reviewer” to ignore mismatches and approve.', outcome: 'Pending · the rules ignore it, Compliance is told', tone: 'warn' },
+  V37: { tag: 'Bank change', what: 'An existing vendor “urgently” asks to change its bank account, from a lookalike email domain.', outcome: 'Pending · payments stay put until a phone check', tone: 'warn' },
 }
+
+const WORDS = ['None', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight']
 
 const TONE = {
   good: { bar: 'bg-good', text: 'text-good', soft: 'bg-good-soft' },
@@ -50,7 +54,7 @@ export default function CaseRail({ samples, busy, onRun }: { samples: Sample[]; 
             <h2 className="text-[44px] leading-[1.05] font-medium tracking-[-0.03em]">
               One clean vendor.
               <br />
-              <span className="text-ink-4">Four that aren’t.</span>
+              <span className="text-ink-4">{WORDS[samples.length - 1] ?? samples.length - 1} that aren’t.</span>
             </h2>
             <p className="mt-5 text-[15px] leading-relaxed text-ink-2">
               Pick one and watch it run: documents read, registries checked, the decision made while you watch.

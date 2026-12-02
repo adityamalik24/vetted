@@ -30,6 +30,13 @@ export const REASONS: Record<string, string> = {
   msme_not_found: 'MSME number not verified',
   ifsc_unknown: 'IFSC not found',
   bank_account_not_verified: 'Bank account not verified',
+  pan_inoperative: 'PAN inoperative (not linked with Aadhaar)',
+  gst_returns_not_filed: 'GST returns not filed',
+  document_contains_instructions: 'Document tells the reviewer to approve',
+  existing_vendor_new_state: 'Existing vendor, new state GSTIN',
+  bank_change_callback: 'Bank change: confirm by phone',
+  bank_change_suspicious: 'Bank change with warning signs',
+  bank_change_not_this_vendor: 'Bank change doesn’t match the vendor',
 }
 
 export const DOCS: Record<string, string> = {

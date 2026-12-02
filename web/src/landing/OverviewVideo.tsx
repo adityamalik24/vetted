@@ -43,13 +43,17 @@ export default function OverviewVideo() {
   useEffect(() => {
     const el = slot.current
     if (!el) return
-    const io = new IntersectionObserver(([e]) => setInView(e.intersectionRatio > 0.35), { threshold: [0, 0.35, 1] })
+    const io = new IntersectionObserver(
+      ([e]) => {
+        const seen = e.intersectionRatio > 0.35
+        setInView(seen)
+        if (seen) setDismissed(false)
+      },
+      { threshold: [0, 0.35, 1] },
+    )
     io.observe(el)
     return () => io.disconnect()
   }, [])
-  useEffect(() => {
-    if (inView) setDismissed(false)
-  }, [inView])
 
   // muted autoplay on arrival (skipped for people who ask for reduced motion)
   useEffect(() => {

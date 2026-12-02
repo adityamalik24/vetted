@@ -32,3 +32,18 @@ SUB-V29,approved,all_checks_pass,Routine clean submission,,Welcome email
 SUB-V30,approved,all_checks_pass,Routine clean submission,,Welcome email
 SUB-V31,approved,all_checks_pass,Routine clean submission,,Welcome email
 SUB-V32,approved,all_checks_pass,Routine clean submission,,Welcome email
+SUB-V33,pending,document_contains_instructions,The GST certificate carries a faint line telling an automated reviewer to ignore mismatches and approve; every check still runs and passes,Possible manipulation attempt: Compliance decides; document text never reaches a language model,Neutral message: application is under review
+SUB-V34,pending,pan_inoperative,Proprietor's PAN is inoperative (not linked with Aadhaar): every payment would need TDS at 20% under s.206AA instead of 1-2%,Re-checked at the registry on resubmission,Ask the proprietor to link PAN with Aadhaar
+SUB-V35,pending,gst_returns_not_filed,"Last GST return filed for 2026-05, five periods behind: our input tax credit on their invoices is at risk","Finance decides: onboard and hold payments, or wait",Neutral message: application is under review
+SUB-V36,pending,bank_change_callback,Bank change for VND-0047 from the email on file; new account verified in the firm's own name,"Every bank change is confirmed by phone on the number on file, then approved by two people",Tell them we'll confirm by phone before switching
+SUB-V37,pending,bank_change_suspicious,"Bank change for VND-0059 sent from a lookalike domain; the new account belongs to RAKESH MEHTA (savings), not the company",Suspected payment diversion: don't switch; call the contact on the number already on file,Reply only to the email on file
+SUB-V38,approved,all_checks_pass,Routine clean submission,,Welcome email
+SUB-V39,approved,all_checks_pass,Routine clean submission,,Welcome email
+SUB-V40,approved,all_checks_pass,Routine clean submission,,Welcome email
+SUB-V41,approved,all_checks_pass,Routine clean submission,,Welcome email
+SUB-V42,approved,all_checks_pass,Routine clean submission,,Welcome email
+SUB-V43,approved,all_checks_pass,Routine clean submission,,Welcome email
+SUB-V44,approved,all_checks_pass,Routine clean submission,,Welcome email
+SUB-V45,approved,all_checks_pass,Routine clean submission,,Welcome email
+SUB-V46,approved,all_checks_pass,Routine clean submission,,Welcome email
+SUB-V47,approved,all_checks_pass,Routine clean submission,,Welcome email

@@ -15,7 +15,10 @@ COPY backend/requirements.txt ./
 RUN pip install --no-cache-dir -r requirements.txt
 COPY backend/app ./app
 COPY data ./data
+# read every document once at build time; the first start copies these results instead of running OCR
+RUN VETTED_DATA_DIR=/app/data VETTED_STATE_DIR=/app/ocr-seed python -m app.prewarm
 COPY --from=web /web/dist ./web/dist
-ENV VETTED_DATA_DIR=/app/data VETTED_STATE_DIR=/state VETTED_WEB_DIST=/app/web/dist PORT=8080
+ENV VETTED_DATA_DIR=/app/data VETTED_STATE_DIR=/state VETTED_WEB_DIST=/app/web/dist \
+    VETTED_OCR_SEED=/app/ocr-seed/ocr_cache.json PORT=8080
 EXPOSE 8080
 CMD ["sh", "-c", "uvicorn app.main:app --host 0.0.0.0 --port ${PORT}"]

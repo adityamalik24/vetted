@@ -1,0 +1,64 @@
+{
+  "submission_id": "SUB-V38",
+  "version": 1,
+  "submitted_at": "2026-11-22T14:39:00+05:30",
+  "buyer": "Halcyon Retail Private Limited",
+  "vendor": {
+    "legal_name": "Peacock Paper Products Private Limited",
+    "trade_name": "Peacock Paper Products",
+    "constitution": "Private Limited Company",
+    "pan": "UNNCP2664C",
+    "gstin": "19UNNCP2664C1ZY",
+    "cin": "U17091WB2014PTC292097",
+    "llpin": null,
+    "msme_declared": true,
+    "msme_number": "MSME-WB-00-8773648",
+    "registered_address": {
+      "line1": "P-14, Taratala Industrial Estate",
+      "city": "Kolkata",
+      "state": "West Bengal",
+      "pincode": "700088"
+    },
+    "goods_or_services": "Till rolls, tissue and paper napkins"
+  },
+  "contact": {
+    "name": "Arindam Ghosh",
+    "designation": "Director",
+    "email": "accounts@peacockpaperproducts.example",
+    "phone": "+91-00000-50351"
+  },
+  "bank": {
+    "account_holder_name": "Peacock Paper Products Pvt Ltd",
+    "account_number": "665064747172423",
+    "ifsc": "XDSB0722780",
+    "bank_name": "Deccan Sahakari Bank",
+    "branch": "Kolkata Taratala",
+    "account_type": "Current"
+  },
+  "declarations": {
+    "related_party_with_buyer": false,
+    "information_is_true": true
+  },
+  "documents": [
+    {
+      "type": "gst_certificate",
+      "file": "documents/gst_certificate.pdf"
+    },
+    {
+      "type": "pan_card",
+      "file": "documents/pan_card.png"
+    },
+    {
+      "type": "incorporation_certificate",
+      "file": "documents/incorporation_certificate.png"
+    },
+    {
+      "type": "cancelled_cheque",
+      "file": "documents/cancelled_cheque.png"
+    },
+    {
+      "type": "msme_certificate",
+      "file": "documents/msme_certificate.png"
+    }
+  ]
+}

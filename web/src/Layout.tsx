@@ -1,5 +1,5 @@
 import { motion } from 'motion/react'
-import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
+import { Navigate, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { useEffect, useState, type ReactNode } from 'react'
 import { api } from './api'
 import { usePalette } from './CommandPalette'
@@ -125,9 +125,14 @@ function GuideStrip() {
   const { role, setRole } = useRole()
   const nav = useNavigate()
   const key = `vetted.guide.${role.id}`
-  const [hidden, setHidden] = useState(() => localStorage.getItem(key) === 'hidden')
+  const [, rerender] = useState(0)
+  const hidden = localStorage.getItem(key) === 'hidden'
+  const setHidden = (h: boolean) => {
+    if (h) localStorage.setItem(key, 'hidden')
+    else localStorage.removeItem(key)
+    rerender((n) => n + 1)
+  }
   const [busy, setBusy] = useState<number | null>(null)
-  useEffect(() => setHidden(localStorage.getItem(key) === 'hidden'), [key])
   const go = async (g: GuideStep, i: number) => {
     if (g.run) {
       setBusy(i)
@@ -140,10 +145,7 @@ function GuideStrip() {
   if (hidden)
     return (
       <button
-        onClick={() => {
-          localStorage.removeItem(key)
-          setHidden(false)
-        }}
+        onClick={() => setHidden(false)}
         className="absolute top-3 right-6 z-10 rounded-full border border-line bg-raised px-2.5 py-1 font-mono text-[10px] text-ink-3 hover:text-ink"
       >
         Show guide
@@ -155,10 +157,7 @@ function GuideStrip() {
         <span className="mono-label !text-accent">Guide · {role.label}</span>
         <span className="truncate text-[13px] text-ink-2">{role.blurb}</span>
         <button
-          onClick={() => {
-            localStorage.setItem(key, 'hidden')
-            setHidden(true)
-          }}
+          onClick={() => setHidden(true)}
           className="ml-auto shrink-0 text-xs text-ink-3 hover:text-ink"
         >
           Hide
@@ -206,6 +205,8 @@ export default function Layout() {
     const t = setInterval(tick, 4000)
     return () => clearInterval(t)
   }, [role.id])
+  // The vendor view is an outside supplier: it never sees internal pages, even from a pasted link.
+  if (role.id === 'vendor') return <Navigate to="/portal" replace />
   return (
     <div className="flex min-h-screen">
       <aside className="sticky top-0 flex h-screen w-[248px] shrink-0 flex-col border-r border-line bg-paper px-4 py-5">

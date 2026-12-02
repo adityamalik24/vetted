@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 import { api } from '../api'
 import { DOCS } from '../labels'
+import { useRole } from '../role'
 import { Button, Card, Label, cx } from '../ui'
 
 const FIELD_ASKS: Record<string, { field: string; label: string }> = {
@@ -31,6 +32,8 @@ export default function FixPage() {
   const [fields, setFields] = useState<Record<string, string>>({})
   const [sent, setSent] = useState<{ case_id: string; run_id: string } | null>(null)
   const [busy, setBusy] = useState(false)
+  const { setRole } = useRole()
+  const nav = useNavigate()
 
   useEffect(() => {
     api.fix(token).then(setV).catch((e) => setErr(e.message))
@@ -41,6 +44,11 @@ export default function FixPage() {
     if (DOC_FOR[a.code]) return [DOC_FOR[a.code]]
     return []
   }
+
+  // Asks the vendor answers outside this page (linking PAN and Aadhaar): nothing to upload, just check again.
+  const elsewhere = (a: any) => !slotsFor(a).length && !FIELD_ASKS[a.code]
+  const onlyElsewhere = !!v?.asks.length && v.asks.every(elsewhere)
+  const ready = onlyElsewhere || !!Object.keys(files).length || !!Object.keys(fields).length
 
   const submit = async (useSample = false) => {
     setBusy(true)
@@ -91,6 +99,9 @@ export default function FixPage() {
                         <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-ink font-mono text-[11px] text-paper">{i + 1}</span>
                         <div className="flex-1 space-y-3">
                           <p className="text-[15px] leading-relaxed">{a.ask}</p>
+                          {elsewhere(a) && (
+                            <p className="rounded-md bg-bone px-3 py-2 text-[13px] text-ink-3">Nothing to upload here. Press Check again once it’s done.</p>
+                          )}
                           {fa && (
                             <label className="block">
                               <Label className="mb-1">{fa.label}</Label>
@@ -135,10 +146,14 @@ export default function FixPage() {
                   ) : (
                     <span />
                   )}
-                  <Button onClick={() => submit(false)} disabled={busy || (!Object.keys(files).length && !Object.keys(fields).length)}>
-                    {busy ? 'Sending…' : 'Send'}
+                  <Button onClick={() => submit(false)} disabled={busy || !ready}>
+                    {busy ? 'Sending…' : onlyElsewhere ? 'Check again' : 'Send'}
                   </Button>
                 </div>
+                <p className="pt-2 text-[13px] leading-relaxed text-ink-3">
+                  What happens next: we re-check only what you send, usually within a minute, and email you the result. Your other
+                  details are already verified and won’t be asked for again. This link works once.
+                </p>
               </div>
             )}
           </>
@@ -148,9 +163,15 @@ export default function FixPage() {
             <div className="mx-auto mb-4 flex h-10 w-10 items-center justify-center rounded-full bg-good text-white">✓</div>
             <h2 className="mb-2 text-xl font-medium">Thanks, we’re checking it now</h2>
             <p className="mb-6 text-sm text-ink-2">You’ll hear back by email shortly. You don’t need to do anything else.</p>
-            <Link to={`/cases/${sent.case_id}?run=${sent.run_id}`} className="text-xs text-ink-3 underline">
+            <button
+              onClick={() => {
+                setRole('analyst')
+                nav(`/cases/${sent.case_id}?run=${sent.run_id}`)
+              }}
+              className="text-xs text-ink-3 underline"
+            >
               Demo: watch the re-check in the reviewer’s view →
-            </Link>
+            </button>
           </Card>
         )}
       </div>

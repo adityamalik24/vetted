@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'motion/react'
-import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { api, type CaseRow } from './api'
 import { REASONS } from './labels'
@@ -31,25 +31,31 @@ export function PaletteProvider({ children }: { children: ReactNode }) {
   const { role, setRole } = useRole()
   const input = useRef<HTMLInputElement>(null)
   const list = useRef<HTMLDivElement>(null)
+  // opening always starts from an empty search with the first item selected
+  const show = useCallback((on: boolean) => {
+    if (on) {
+      setQ('')
+      setSel(0)
+    }
+    setOpen(on)
+  }, [])
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault()
-        setOpen((o) => !o)
+        show(!open)
       } else if (e.key === '/' && !open && !(e.target as HTMLElement)?.closest('input,textarea')) {
         e.preventDefault()
-        setOpen(true)
+        show(true)
       }
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [open])
+  }, [open, show])
 
   useEffect(() => {
     if (!open) return
-    setQ('')
-    setSel(0)
     api.cases().then(setCases)
     setTimeout(() => input.current?.focus(), 20)
   }, [open])
@@ -103,7 +109,6 @@ export function PaletteProvider({ children }: { children: ReactNode }) {
     return out.filter((i) => (i.label + ' ' + (i.hint ?? '') + ' ' + i.group).toLowerCase().includes(t))
   }, [cases, q, role.id, nav, setRole])
 
-  useEffect(() => setSel(0), [q])
   useEffect(() => {
     list.current?.querySelector(`[data-i="${sel}"]`)?.scrollIntoView({ block: 'nearest' })
   }, [sel])
@@ -116,7 +121,7 @@ export function PaletteProvider({ children }: { children: ReactNode }) {
 
   let last = ''
   return (
-    <Ctx.Provider value={{ open: () => setOpen(true) }}>
+    <Ctx.Provider value={{ open: () => show(true) }}>
       {children}
       <AnimatePresence>
         {open && (
@@ -144,7 +149,10 @@ export function PaletteProvider({ children }: { children: ReactNode }) {
                 <input
                   ref={input}
                   value={q}
-                  onChange={(e) => setQ(e.target.value)}
+                  onChange={(e) => {
+                    setQ(e.target.value)
+                    setSel(0)
+                  }}
                   onKeyDown={(e) => {
                     if (e.key === 'ArrowDown') {
                       e.preventDefault()

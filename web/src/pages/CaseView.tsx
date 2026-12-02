@@ -17,7 +17,8 @@ export default function CaseView() {
   const nav = useNavigate()
   const [d, setD] = useState<CaseDetail | null>(null)
   const [stages, setStages] = useState<Stage[]>([])
-  const [version, setVersion] = useState<number | null>(null)
+  // the version picked by hand; it lapses when a newer version arrives, so the newest run is always what's shown
+  const [pick, setPick] = useState<{ version: number; latest: number } | null>(null)
   const [doc, setDoc] = useState<{ type: string; version: number } | null>(null)
   const [tab, setTab] = useState<'checks' | 'message' | 'audit'>('checks')
   const roleId = useRole().role.id
@@ -36,6 +37,8 @@ export default function CaseView() {
   }, [load])
 
   const latestVersion = d ? Math.max(...d.versions.map((v) => v.version)) : 1
+  const version = pick && pick.latest === latestVersion ? pick.version : null
+  const setVersion = (x: number | null) => setPick(x === null ? null : { version: x, latest: latestVersion })
   const v = version ?? latestVersion
   const run = d ? [...d.runs].reverse().find((r) => r.version === v) : undefined
   const liveId = params.get('run') ?? (run?.state === 'running' ? run.id : null)
@@ -54,9 +57,6 @@ export default function CaseView() {
       return () => clearInterval(t)
     }
   }, [d, run?.state, load])
-  useEffect(() => {
-    setVersion(null)
-  }, [latestVersion])
 
   const findings: Finding[] = streaming ? live.findings : run?.result?.findings ?? []
   const decision: Decision | null = streaming ? live.decision : run?.decision ?? null
@@ -123,6 +123,9 @@ export default function CaseView() {
             <div className="mt-2 flex items-center gap-3 text-sm text-ink-3">
               <StatusPill status={running ? 'running' : c.status} lane={running ? null : c.lane} size="lg" />
               <span>{c.constitution}</span>
+              {sub?.request?.type === 'bank_change' && (
+                <span className="rounded bg-warn-soft px-1.5 py-px text-xs text-warn">Bank change for {sub.request.vendor_id}</span>
+              )}
               {sub?.vendor?.gstin && <span className="font-mono text-xs">GSTIN {sub.vendor.gstin}</span>}
             </div>
           </div>
@@ -436,8 +439,10 @@ function DecisionPanel({ d, decision, version, onChange, nav }: { d: CaseDetail;
   const c = d.case
   const latest = version === Math.max(...d.versions.map((x) => x.version))
   const { role } = useRole()
-  const [actor, setActor] = useState(role.id === 'lead' ? 'lead' : 'analyst')
-  useEffect(() => setActor(role.id === 'lead' ? 'lead' : 'analyst'), [role.id])
+  // who is acting follows the current view unless picked by hand in this view
+  const [picked, setPicked] = useState<{ role: string; actor: string } | null>(null)
+  const actor = picked && picked.role === role.id ? picked.actor : role.id === 'lead' ? 'lead' : 'analyst'
+  const setActor = (a: string) => setPicked({ role: role.id, actor: a })
   const [err, setErr] = useState<string | null>(null)
   const act = async (action: string) => {
     setErr(null)
@@ -599,13 +604,19 @@ function MessageView({ msg, decision }: { msg?: CaseDetail['messages'][number]; 
     <Card className="max-w-2xl">
       <div className="border-b border-line px-5 py-3">
         <div className="flex items-center justify-between">
-          <Label>To the vendor{decision.status === 'rejected' ? ' · held until a second person confirms' : ''}</Label>
-          <span className="rounded bg-bone px-1.5 py-px font-mono text-[10px] text-ink-3">{msg.source === 'claude' ? 'written by Claude' : 'template'}</span>
+          <Label>
+            To {msg.to ?? 'the vendor'}
+            {decision.status === 'rejected' ? ' · held until a second person confirms' : ''}
+          </Label>
+          <span className="rounded bg-bone px-1.5 py-px font-mono text-[10px] text-ink-3">{msg.source === 'gemini' ? 'written by Gemini' : 'template'}</span>
         </div>
         <div className="mt-1 font-medium">{msg.subject}</div>
       </div>
       <pre className="px-5 py-4 font-sans text-sm leading-relaxed whitespace-pre-wrap text-ink-2">{msg.body}</pre>
-      <div className="border-t border-line px-5 py-2.5 text-[11px] text-ink-4">Facts come only from the reason codes. Registry values are never shown to the vendor.</div>
+      <div className="border-t border-line px-5 py-2.5 text-[11px] text-ink-4">
+        Facts come only from the reason codes. Registry values are never shown to the vendor. A rewrite that drops a fact is discarded.
+        {decision.primary_reason?.startsWith('bank_change') && ' Bank-change replies go only to the email already on file.'}
+      </div>
     </Card>
   )
 }
@@ -623,7 +634,7 @@ function Audit({ d }: { d: CaseDetail }) {
           who: 'Rules',
         })
     })
-    d.messages.forEach((m) => out.push({ ts: m.ts, what: `Vendor message drafted: “${m.subject}”`, who: m.source === 'claude' ? 'Claude' : 'Template' }))
+    d.messages.forEach((m) => out.push({ ts: m.ts, what: `Vendor message drafted: “${m.subject}”`, who: m.source === 'gemini' ? 'Gemini' : 'Template' }))
     d.reviews.forEach((r) => out.push({ ts: r.ts, what: r.action.replace('_', ' '), who: labelOf(r.actor) }))
     return out.sort((a, b) => a.ts - b.ts)
   }, [d])

@@ -102,7 +102,10 @@ async function screenIsSound(label) {
 }
 
 const shot = (name) => page.screenshot({ path: `${OUT}${name}.png` })
-const EXPECT = { V01: ['approved', 'all_checks_pass'], V03: ['pending', 'bank_holder_not_entity'], V04: ['rejected', 'gstin_belongs_to_other_entity'], V06: ['pending', 'bank_account_on_existing_vendor'], V07: ['pending', 'missing_documents'] }
+const EXPECT = { V01: ['approved', 'all_checks_pass'], V03: ['pending', 'bank_holder_not_entity'], V04: ['rejected', 'gstin_belongs_to_other_entity'], V06: ['pending', 'bank_account_on_existing_vendor'], V07: ['pending', 'missing_documents'], V33: ['pending', 'document_contains_instructions'], V37: ['pending', 'bank_change_suspicious'] }
+const LIVE = Object.keys(EXPECT).length
+const TOTAL = 47
+const SEEDED = TOTAL - LIVE
 
 console.log(`Browser checks against ${BASE}\n`)
 await page.setViewport({ width: 1440, height: 900 })
@@ -184,14 +187,35 @@ for (const [path, must] of [
   ['/cases/V13', 'Every check passed'],
   ['/cases/V05', 'GST registration cancelled'],
   ['/cases/V09', 'too blurred'],
+  ['/cases/V34', 'inoperative'],
+  ['/cases/V35', 'GST returns'],
+  ['/cases/V36', 'Bank change for VND-0047'],
 ]) {
   await step(`screen ${path} renders cleanly`, async () => {
+    if (path !== '/portal') await asRole('analyst') // the portal switches to the vendor's view, which can't open internal pages
     await go(path, 1400)
     assert((await seen()).includes(must.toLowerCase()), `expected to see "${must}"`)
     await screenIsSound(path)
     await shot(`10-screen${path.replace(/\//g, '-')}`)
   })
 }
+
+await step('vendor view: a pasted internal link goes to the portal, never to internal checks', async () => {
+  await asRole('vendor')
+  await go('/cases/V05', 1500)
+  assert(page.url().endsWith('/portal'), `vendor view stayed on ${page.url()}`)
+  assert(!(await seen()).includes('question for compliance'), 'internal question visible to the vendor view')
+  await asRole('analyst')
+})
+
+await step('vendor master: approved vendors are re-checked, lapsed registrations flagged', async () => {
+  await asRole('analyst')
+  await go('/vendors', 1400)
+  const t = await seen()
+  assert(t.includes('need attention') && t.includes('gst cancelled'), 'lapsed GST registrations not flagged')
+  await screenIsSound('vendor master')
+  await shot('11-vendor-master-alerts')
+})
 
 await step('screen /fix/<bad token> shows a clear message, not a crash', async () => {
   allowed = ['/api/fix/not-a-real-token']
@@ -203,18 +227,18 @@ await step('screen /fix/<bad token> shows a clear message, not a crash', async (
 
 // ------------------------------------------------------------------------------------------- the main flows
 await asRole('analyst')
-await step('overview: banner offers the 5 waiting vendors; Run all runs them live with the right outcomes', async () => {
+await step(`overview: banner offers the ${LIVE} waiting vendors; Run all runs them live with the right outcomes`, async () => {
   await go('/overview', 1500)
   const before = await page.evaluate(() => document.body.innerText)
-  assert(before.includes('5 vendors are waiting to be run live'), 'waiting banner missing')
+  assert(before.includes(`${LIVE} vendors are waiting to be run live`), 'waiting banner missing')
   await shot('20-overview-before')
-  await clickText('Run all 5')
+  await clickText(`Run all ${LIVE}`)
   await sleep(2500)
   await shot('21-overview-running')
   await waitFor(async () => {
     const cs = await api('/api/cases')
-    return cs.length === 32 && cs.every((c) => c.status !== 'running')
-  }, 'all 32 vendors to finish')
+    return cs.length === TOTAL && cs.every((c) => c.status !== 'running')
+  }, `all ${TOTAL} vendors to finish`)
   const cs = Object.fromEntries((await api('/api/cases')).map((c) => [c.id, c]))
   for (const [k, [status, reason]] of Object.entries(EXPECT)) {
     assert(cs[k].status === status && cs[k].primary_reason === reason, `${k}: got ${cs[k].status}/${cs[k].primary_reason}`)
@@ -223,13 +247,13 @@ await step('overview: banner offers the 5 waiting vendors; Run all runs them liv
   const after = await page.evaluate(() => document.body.innerText)
   assert(!after.includes('waiting to be run live'), 'banner should disappear once everything has run')
   const rows = await page.$$eval('tbody tr', (r) => r.length)
-  assert(rows === 32, `table shows ${rows} rows, expected 32`)
+  assert(rows === TOTAL, `table shows ${rows} rows, expected ${TOTAL}`)
   await screenIsSound('overview after Run all')
   await shot('22-overview-after')
 })
 
 await step('overview: filters narrow the table to each status', async () => {
-  for (const [f, n] of [['rejected', 1], ['pending', 3], ['approved', 22]]) {
+  for (const [f, n] of [['rejected', 3], ['pending', 10], ['approved', 32]]) {
     await clickText(f)
     await sleep(300)
     const rows = await page.$$eval('tbody tr', (r) => r.length)
@@ -285,6 +309,40 @@ await step('vendor fix flow: V07 opens its fix link, sends the documents, and is
   await shot('41-fix-approved')
 })
 
+await step('planted instruction: V33 shows the quoted text, goes to Compliance, and the vendor hears nothing of it', async () => {
+  await asRole('analyst')
+  await go('/cases/V33', 1500)
+  const t = await seen()
+  assert(t.includes('note for the automated reviewer') && t.includes('question for compliance'), 'planted text or owner missing')
+  await screenIsSound('V33')
+  await shot('42-planted-instruction')
+  const inbox = (await api('/api/vendor-inbox')).find((i) => i.case_id === 'V33')
+  assert(inbox.state === 'Under review' && !/automated|instruction/i.test(JSON.stringify(inbox)), 'vendor told about the detection')
+})
+
+await step('bank change: V37 keeps paying the old account and replies only to the email on file', async () => {
+  await go('/cases/V37', 1500)
+  const t = await seen()
+  assert(t.includes('bank change for vnd-0059') && t.includes('keep paying'), 'bank-change view incomplete')
+  await clickText('Vendor message')
+  await sleep(500)
+  const m = await seen()
+  // the decision card quotes the lookalike address; the message itself must go to the address on file
+  assert(m.includes('to accounts@kiranenterprises.example') && !m.includes('to accounts@kiranenterprises-payments'), 'reply not addressed to the email on file')
+  await shot('43-bank-change')
+})
+
+await step('inoperative PAN: the fix link has nothing to upload, only Check again', async () => {
+  const token = (await api('/api/cases/V34')).fix_link.token
+  await go(`/fix/${token}`, 1500)
+  const t = await seen()
+  assert(t.includes('aadhaar') && t.includes('nothing to upload'), 'fix page does not explain the PAN step')
+  const enabled = await page.$$eval('button', (bs) => bs.some((b) => b.textContent.trim() === 'Check again' && !b.disabled))
+  assert(enabled, 'Check again should be available without an upload')
+  await screenIsSound('V34 fix page')
+  await shot('44-fix-check-again')
+})
+
 await step('two-person review: analyst proposes, the same person cannot confirm, the finance lead confirms', async () => {
   await asRole('analyst')
   await go('/cases/V06', 1500)
@@ -328,10 +386,10 @@ await step('command palette opens with ⌘K and navigates', async () => {
 await step('reset demo button restores the starting state', async () => {
   await go('/overview', 1000)
   await clickText('Reset demo')
-  await waitFor(async () => (await api('/api/metrics')).cases === 27, 'reset to 27 cases', 30000)
+  await waitFor(async () => (await api('/api/metrics')).cases === SEEDED, `reset to ${SEEDED} cases`, 30000)
   await sleep(3500)
   const text = await page.evaluate(() => document.body.innerText)
-  assert(text.includes('5 vendors are waiting to be run live'), 'banner should be back after reset')
+  assert(text.includes(`${LIVE} vendors are waiting to be run live`), 'banner should be back after reset')
 })
 
 await browser.close()

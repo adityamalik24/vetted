@@ -1,0 +1,53 @@
+{
+  "submission_id": "SUB-V36",
+  "version": 1,
+  "submitted_at": "2026-11-22T14:12:00+05:30",
+  "buyer": "Halcyon Retail Private Limited",
+  "vendor": {
+    "legal_name": "Prism Enterprises",
+    "trade_name": "Prism Enterprises",
+    "constitution": "Partnership Firm",
+    "pan": "VSVFP3943J",
+    "gstin": "19VSVFP3943J1ZU",
+    "cin": null,
+    "llpin": null,
+    "msme_declared": false,
+    "msme_number": null,
+    "registered_address": {
+      "line1": "Unit 15, Market Yard",
+      "city": "Kolkata",
+      "state": "West Bengal",
+      "pincode": "294047"
+    },
+    "goods_or_services": "Existing supplier"
+  },
+  "contact": {
+    "name": "Karthik Patel",
+    "designation": "Partner",
+    "email": "accounts@prismenterprises.example",
+    "phone": "+91-00000-35275"
+  },
+  "bank": {
+    "account_holder_name": "Prism Enterprises",
+    "account_number": "262679836028317",
+    "ifsc": "XDSB0684271",
+    "bank_name": "Deccan Sahakari Bank",
+    "branch": "Kolkata Main",
+    "account_type": "Current"
+  },
+  "declarations": {
+    "related_party_with_buyer": false,
+    "information_is_true": true
+  },
+  "documents": [
+    {
+      "type": "cancelled_cheque",
+      "file": "documents/cancelled_cheque.png"
+    }
+  ],
+  "request": {
+    "type": "bank_change",
+    "vendor_id": "VND-0047",
+    "reason": "We have moved our main account to Deccan Sahakari Bank. Please pay future invoices there."
+  }
+}

@@ -1,0 +1,60 @@
+{
+  "submission_id": "SUB-V42",
+  "version": 1,
+  "submitted_at": "2026-11-22T13:08:00+05:30",
+  "buyer": "Halcyon Retail Private Limited",
+  "vendor": {
+    "legal_name": "Lakshmi Venkatesh (Prop. Kaveri Flower Stall)",
+    "trade_name": "Kaveri Flower Stall",
+    "constitution": "Proprietorship",
+    "pan": "YSVPV5320G",
+    "gstin": "33YSVPV5320G1ZQ",
+    "cin": null,
+    "llpin": null,
+    "msme_declared": true,
+    "msme_number": "MSME-TN-00-1550240",
+    "registered_address": {
+      "line1": "No. 4, Pondy Bazaar",
+      "city": "Chennai",
+      "state": "Tamil Nadu",
+      "pincode": "600017"
+    },
+    "goods_or_services": "Fresh flowers for store displays"
+  },
+  "contact": {
+    "name": "Lakshmi Venkatesh",
+    "designation": "Proprietor",
+    "email": "accounts@kaveriflowerstall.example",
+    "phone": "+91-00000-64827"
+  },
+  "bank": {
+    "account_holder_name": "Lakshmi Venkatesh",
+    "account_number": "825745817803424",
+    "ifsc": "XDSB0805358",
+    "bank_name": "Deccan Sahakari Bank",
+    "branch": "Chennai T Nagar",
+    "account_type": "Savings"
+  },
+  "declarations": {
+    "related_party_with_buyer": false,
+    "information_is_true": true
+  },
+  "documents": [
+    {
+      "type": "gst_certificate",
+      "file": "documents/gst_certificate.png"
+    },
+    {
+      "type": "pan_card",
+      "file": "documents/pan_card.jpg"
+    },
+    {
+      "type": "cancelled_cheque",
+      "file": "documents/cancelled_cheque.jpg"
+    },
+    {
+      "type": "msme_certificate",
+      "file": "documents/msme_certificate.png"
+    }
+  ]
+}

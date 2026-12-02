@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useState, type ReactNode } from 'react'
 
 export type RoleId = 'analyst' | 'lead' | 'exec' | 'vendor'
 
@@ -32,9 +32,11 @@ export const ROLES: Record<RoleId, Role> = {
       { to: '/vendors', label: 'Vendor master' },
     ],
     guide: [
-      { t: 'Run V01 and watch the 9 stages fill in, then see it written to the vendor master.', run: 'V01' },
-      { t: 'Run V06: every field looks fine, but the bank account belongs to another vendor. Propose a decision.', run: 'V06' },
-      { t: 'Run V07, then open the vendor’s fix link from the decision card.', run: 'V07' },
+      { t: 'Run V01: watch 9 stages run and the vendor land in the vendor master.', run: 'V01' },
+      { t: 'Run V06: the bank account is another vendor’s. Propose a decision.', run: 'V06' },
+      { t: 'Run V07, then answer as the vendor through its fix link.', run: 'V07' },
+      { t: 'Run V33: a certificate tells the “automated reviewer” to approve.', run: 'V33' },
+      { t: 'Run V37: an urgent bank change from a lookalike email.', run: 'V37' },
     ],
     canAct: true,
   },
@@ -93,10 +95,10 @@ const RoleContext = createContext<Ctx>({ role: ROLES.analyst, setRole: () => {} 
 
 export function RoleProvider({ children }: { children: ReactNode }) {
   const [id, setId] = useState<RoleId>(() => (localStorage.getItem('vetted.role') as RoleId) || 'analyst')
-  const setRole = (r: RoleId) => {
+  const setRole = useCallback((r: RoleId) => {
     localStorage.setItem('vetted.role', r)
     setId(r)
-  }
+  }, [])
   return <RoleContext.Provider value={{ role: ROLES[id] ?? ROLES.analyst, setRole }}>{children}</RoleContext.Provider>
 }
 

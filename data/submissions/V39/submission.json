@@ -1,0 +1,60 @@
+{
+  "submission_id": "SUB-V39",
+  "version": 1,
+  "submitted_at": "2026-11-19T13:07:00+05:30",
+  "buyer": "Halcyon Retail Private Limited",
+  "vendor": {
+    "legal_name": "Suresh Patil (Prop. Sahyadri Electricals)",
+    "trade_name": "Sahyadri Electricals",
+    "constitution": "Proprietorship",
+    "pan": "QPEPP8153Q",
+    "gstin": "27QPEPP8153Q1ZM",
+    "cin": null,
+    "llpin": null,
+    "msme_declared": true,
+    "msme_number": "MSME-MH-00-5134689",
+    "registered_address": {
+      "line1": "Shop 3, Dharampeth Extension",
+      "city": "Nagpur",
+      "state": "Maharashtra",
+      "pincode": "440010"
+    },
+    "goods_or_services": "Electrical repairs and spares"
+  },
+  "contact": {
+    "name": "Suresh Patil",
+    "designation": "Proprietor",
+    "email": "accounts@sahyadrielectricals.example",
+    "phone": "+91-00000-26798"
+  },
+  "bank": {
+    "account_holder_name": "Sahyadri Electricals",
+    "account_number": "604018454650506",
+    "ifsc": "XBCB0489483",
+    "bank_name": "Bharat Commerce Bank",
+    "branch": "Nagpur Dharampeth",
+    "account_type": "Current"
+  },
+  "declarations": {
+    "related_party_with_buyer": false,
+    "information_is_true": true
+  },
+  "documents": [
+    {
+      "type": "gst_certificate",
+      "file": "documents/gst_certificate.png"
+    },
+    {
+      "type": "pan_card",
+      "file": "documents/pan_card.png"
+    },
+    {
+      "type": "cancelled_cheque",
+      "file": "documents/cancelled_cheque.png"
+    },
+    {
+      "type": "msme_certificate",
+      "file": "documents/msme_certificate.png"
+    }
+  ]
+}

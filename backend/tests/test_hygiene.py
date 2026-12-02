@@ -120,7 +120,7 @@ def test_readme_numbers_match_the_data():
     assert f"all {len(INDEX)} against the answer key" in readme
     assert f"{len(ROUTINE)} routine clean submissions" in readme
     assert f"vendor master of {len(csv_rows('company/vendor_master.csv'))} rows" in readme
-    assert len(FIRST) == 32
+    assert len(FIRST) == 47
 
 
 def test_video_assets_the_landing_page_needs_exist():
@@ -131,5 +131,37 @@ def test_video_assets_the_landing_page_needs_exist():
 
 def test_docker_image_ships_what_the_app_reads():
     df = (REPO_DIR / "Dockerfile").read_text()
-    for needed in ("COPY backend/app", "COPY data", "tesseract-ocr", "VETTED_DATA_DIR", "npm run build"):
+    for needed in ("COPY backend/app", "COPY data", "tesseract-ocr", "VETTED_DATA_DIR", "npm run build",
+                   "python -m app.prewarm", "VETTED_OCR_SEED"):
         assert needed in df, needed
+
+
+def test_readme_reuse_example_is_true():
+    """The README quotes how many checks V07 v2 reuses; recompute it."""
+    import json as _json
+    from app import registry
+    from app.config import DATA_DIR
+    b1 = DATA_DIR / "submissions/V07"
+    b2 = b1 / "resubmission"
+    s1, s2 = (_json.loads((b / "submission.json").read_text()) for b in (b1, b2))
+    r1 = pipeline.run(s1, b1, registry.policy(), lambda *a: None)
+    prior = {"findings": {f["id"]: f for f in r1["findings"]}, "changed": pipeline.changed_inputs(s1, s2, b1, b2), "reads": r1["reads"]}
+    d = pipeline.run(s2, b2, registry.policy(), lambda *a: None, prior=prior)["decision"]
+    assert d["status"] == "approved"
+    assert f"V07 v2 reuses {d['reused']} of {d['checks']} checks" in (REPO_DIR / "README.md").read_text()
+
+
+def test_a_fresh_deploy_starts_from_the_ocr_read_at_build_time(tmp_path):
+    """With no OCR cache in its state, startup copies the results the image computed at build time.
+    startup() calls seed_ocr_cache(OCR_SEED, OCR_CACHE) first."""
+    from app import main
+    seed, cache = tmp_path / "seed.json", tmp_path / "state" / "ocr_cache.json"
+    cache.parent.mkdir()
+    seed.write_text('{"abc": {"type": "pan_card"}}')
+    main.seed_ocr_cache(seed, cache)
+    assert cache.read_text() == seed.read_text()
+    cache.write_text("{}")
+    main.seed_ocr_cache(seed, cache)
+    assert cache.read_text() == "{}", "an existing cache is never overwritten"
+    import inspect
+    assert "seed_ocr_cache(OCR_SEED, OCR_CACHE)" in inspect.getsource(main.startup)

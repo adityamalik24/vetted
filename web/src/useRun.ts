@@ -18,10 +18,11 @@ const empty: RunView = { stages: [], stageState: {}, findings: [], decision: nul
 
 /** Streams a run's events (Server-Sent Events). Replays from the start, so it also works for finished runs. */
 export function useRunStream(runId: string | null): RunView {
-  const [v, setV] = useState<RunView>(empty)
+  const [state, setState] = useState<{ id: string | null; view: RunView }>({ id: null, view: empty })
   useEffect(() => {
     if (!runId) return
-    setV(empty)
+    // each update starts from this run's view, so a new run id never shows the previous run's events
+    const setV = (f: (s: RunView) => RunView) => setState((s) => ({ id: runId, view: f(s.id === runId ? s.view : empty) }))
     const es = new EventSource(`/api/runs/${runId}/events`)
     es.addEventListener('start', (e) => {
       const d = JSON.parse((e as MessageEvent).data)
@@ -49,7 +50,7 @@ export function useRunStream(runId: string | null): RunView {
     })
     return () => es.close()
   }, [runId])
-  return v
+  return state.id === runId ? state.view : empty
 }
 
 export function stageStateFromFindings(findings: Finding[], decision: Decision | null): Record<number, StageState> {

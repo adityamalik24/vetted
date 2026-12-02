@@ -11,8 +11,8 @@ from app.config import DATA_DIR
 KEY = {r["submission_id"]: r for r in csv.DictReader(open(DATA_DIR / "answer_key.csv", newline=""))}
 INDEX = list(csv.DictReader(open(DATA_DIR / "submissions/index.csv", newline="")))
 FIRST = [r for r in INDEX if "resubmission" not in r["folder"]]
-DESIGNED = [r for r in FIRST if int(r["submission_id"].split("V")[1]) <= 12]
-ROUTINE = [r for r in FIRST if int(r["submission_id"].split("V")[1]) > 12]
+ROUTINE = [r for r in FIRST if KEY[r["submission_id"]]["evidence"] == "Routine clean submission"]
+DESIGNED = [r for r in FIRST if r not in ROUTINE]
 
 
 def load(folder: str) -> dict:

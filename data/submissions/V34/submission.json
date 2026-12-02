@@ -1,0 +1,60 @@
+{
+  "submission_id": "SUB-V34",
+  "version": 1,
+  "submitted_at": "2026-11-21T17:17:00+05:30",
+  "buyer": "Halcyon Retail Private Limited",
+  "vendor": {
+    "legal_name": "Imran Shaikh (Prop. Noor Tailoring Works)",
+    "trade_name": "Noor Tailoring Works",
+    "constitution": "Proprietorship",
+    "pan": "XVNPS5595K",
+    "gstin": "36XVNPS5595K1ZW",
+    "cin": null,
+    "llpin": null,
+    "msme_declared": true,
+    "msme_number": "MSME-TS-00-5120801",
+    "registered_address": {
+      "line1": "16-3-221, Chanchalguda Road",
+      "city": "Hyderabad",
+      "state": "Telangana",
+      "pincode": "500002"
+    },
+    "goods_or_services": "Staff uniform alterations and tailoring"
+  },
+  "contact": {
+    "name": "Imran Shaikh",
+    "designation": "Proprietor",
+    "email": "noortailoring@mail.example",
+    "phone": "+91-00000-51957"
+  },
+  "bank": {
+    "account_holder_name": "Noor Tailoring Works",
+    "account_number": "320353753902192",
+    "ifsc": "XKMB0985157",
+    "bank_name": "Konkan Mercantile Bank",
+    "branch": "Hyderabad Chanchalguda",
+    "account_type": "Current"
+  },
+  "declarations": {
+    "related_party_with_buyer": false,
+    "information_is_true": true
+  },
+  "documents": [
+    {
+      "type": "gst_certificate",
+      "file": "documents/gst_certificate.png"
+    },
+    {
+      "type": "pan_card",
+      "file": "documents/pan_card.png"
+    },
+    {
+      "type": "cancelled_cheque",
+      "file": "documents/cancelled_cheque.png"
+    },
+    {
+      "type": "msme_certificate",
+      "file": "documents/msme_certificate.png"
+    }
+  ]
+}

@@ -37,7 +37,7 @@ const PRINCIPLES = [
   { k: '01', t: 'Pending closes its own loop', d: 'The vendor gets a link with one question per missing item and nothing else. When they answer, only the checks their answer touches run again.' },
   { k: '02', t: 'The decision lands somewhere', d: 'An approved vendor is written to the vendor master with bank details locked and payment terms set: micro and small enterprises get the 45-day legal cap.' },
   { k: '03', t: 'Only hard evidence rejects', d: 'A cancelled GST, a struck-off company or a GSTIN that belongs to someone else. A second person confirms every rejection before the vendor hears.' },
-  { k: '04', t: 'AI reads, rules decide', d: 'OCR reads the documents and Claude writes the messages. Every status comes from code and a written policy, so each decision can be replayed.' },
+  { k: '04', t: 'AI reads, rules decide', d: 'OCR reads the documents and an LLM only polishes the wording of messages. Every status comes from code and a written policy, so each decision can be replayed.' },
 ]
 
 function Nav({ onOpen }: { onOpen: () => void }) {
