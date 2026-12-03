@@ -35,6 +35,46 @@ The process runs nine stages. Each stage is a set of checks, and each check reco
 
 **AI reads, rules decide.** OCR (Tesseract) reads documents. An LLM (Google Gemini, free tier) only rewrites vendor messages, and only when an API key is set. Every decision comes from code and from `data/company/onboarding_policy.json`. Document text is only matched against the form and the registries: it is never followed, and never sent to a language model. Every PDF page is rendered to pixels before OCR, so hidden text in a PDF's text layer is never read at all.
 
+## Architecture
+
+| Layer | Technology |
+|---|---|
+| Frontend | React 19, TypeScript, Vite, Tailwind CSS, React Router |
+| API | Python 3.12, FastAPI, Uvicorn; live run view over Server-Sent Events |
+| Database | PostgreSQL (psycopg 3 with a connection pool); SQLite when no `DATABASE_URL` is set |
+| Documents | Tesseract OCR, PyMuPDF (PDF pages rendered to pixels), OpenCV (blur score), Pillow |
+| Matching | RapidFuzz (business names, bank names, debarred-list screening) |
+| AI (optional) | Google Gemini, only to reword vendor emails behind a guard that keeps every fact |
+| Deploy | One Docker image (frontend and API), on Railway with managed PostgreSQL |
+| Tests | pytest (on SQLite and PostgreSQL), Hypothesis, Puppeteer in Chrome, a load-test script |
+
+```
+ Vendor side                                Internal side
+ Supplier portal · Apply form · Fix link    Overview · Review queue · Vendor master · Insights · Accuracy · Memo
+                │                                         │
+                └────────────────────┬────────────────────┘
+                                     ▼
+            FastAPI ─ middleware: request ID, JSON log, rate limit, signed session → role → access rule
+                │     /api/health · routes (public / internal read / internal write)
+                ▼
+       service layer: cases, versions, two-person review, fix links, applications, upload checks
+                │  queues a run
+                ▼
+       worker pool ─ claims runs (FOR UPDATE SKIP LOCKED), heartbeats, recovers abandoned runs, retries
+                │
+                ▼
+       9-stage pipeline (rules) ──► docreader: OCR + cache
+                │                └► registry: GST · PAN · MCA · MSME · IFSC · bank · debarred (circuit breakers)
+                ▼
+       every finding is an event (hash-chained) ──► Server-Sent Events ──► live run view
+                ▼
+ PostgreSQL ─ cases · versions · runs (the queue) · events (audit trail) · messages · reviews · fix links
+              vendor master + bank changes · registries and debarred list (seeded from data/*.csv)
+              schema_migrations
+```
+
+Code map: `backend/app/pipeline.py` (the stages and the decision), `service.py` (runs, queue, reviews, applications), `registry.py` (lookups and breakers), `store.py` (database, migrations, audit chain), `docreader.py` (OCR), `main.py` (API, sessions, access rules); `web/src/pages/` (one file per screen).
+
 ## Design choices
 
 - **Only hard evidence rejects.** That means a cancelled GST registration, a struck-off company, a GSTIN that the registry says belongs to another business, or a PAN or GSTIN on the debarred-supplier list. Everything else is pending, and a second person must confirm every rejection.
