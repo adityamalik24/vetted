@@ -54,7 +54,7 @@ export default function VendorPortal() {
           </div>
           <div className="flex items-center gap-3">
             <button onClick={() => nav('/')} className="flex items-center gap-1.5 text-[13px] text-ink-3 hover:text-ink">
-              <Mark className="h-4 w-4" /> Vetted home
+              <Mark className="h-4 w-4" compact /> Vetted home
             </button>
             <button onClick={open} className="rounded-md border border-line px-2 py-1 font-mono text-[11px] text-ink-3 hover:text-ink">
               ⌘K

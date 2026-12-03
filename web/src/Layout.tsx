@@ -6,11 +6,30 @@ import { usePalette } from './CommandPalette'
 import { ROLES, useRole, type GuideStep, type RoleId } from './role'
 import { cx } from './ui'
 
-export function Mark({ className }: { className?: string }) {
+/** The logo: the nine-stage pipeline as a V of check dots, the last one lit blue when a vendor is approved.
+ *  Below about 20px the five dots blur, so small uses get a three-dot version (the same one as the favicon). */
+export function Mark({ className, compact }: { className?: string; compact?: boolean }) {
   return (
     <svg viewBox="0 0 32 32" className={className} aria-hidden>
-      <rect width="32" height="32" rx="7" fill="#171717" />
-      <path d="M9 16.5l4.5 4.5L23 11.5" stroke="#fdfdfd" strokeWidth="3" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+      {compact ? (
+        <>
+          <rect width="32" height="32" rx="8" fill="#171717" />
+          <path d="M8.5 10 L16 22.5 L23.5 10" stroke="#ffffff" strokeOpacity=".4" strokeWidth="2.4" fill="none" strokeLinejoin="round" />
+          <circle cx="8.5" cy="10" r="3.4" fill="#fff" />
+          <circle cx="16" cy="22.5" r="3.4" fill="#fff" />
+          <circle cx="23.5" cy="10" r="4" fill="#3d84ff" />
+        </>
+      ) : (
+        <>
+          <rect width="32" height="32" rx="8" fill="#171717" />
+          <path d="M8 9.5 L16 23 L24 9.5" stroke="#ffffff" strokeOpacity=".28" strokeWidth="1.4" fill="none" strokeLinejoin="round" />
+          <circle cx="8" cy="9.5" r="2.3" fill="#fff" />
+          <circle cx="12" cy="16.25" r="2.3" fill="#fff" />
+          <circle cx="16" cy="23" r="2.3" fill="#fff" />
+          <circle cx="20" cy="16.25" r="2.3" fill="#fff" />
+          <circle cx="24" cy="9.5" r="3" fill="#3d84ff" />
+        </>
+      )}
     </svg>
   )
 }

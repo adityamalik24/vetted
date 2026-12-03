@@ -334,7 +334,7 @@ export default function Landing() {
           <footer className="relative border-t border-line">
             <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-8 py-8 text-xs text-ink-3">
               <div className="flex items-center gap-2.5">
-                <Mark className="h-5 w-5" />
+                <Mark className="h-5 w-5" compact />
                 <span>Vetted · built for the Zamp AI Solutions Analyst case study (PS-2)</span>
               </div>
               <span>All companies, people, registries and banks are synthetic test data.</span>
