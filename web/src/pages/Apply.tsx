@@ -1,3 +1,4 @@
+import { RoleSwitcher } from '../Layout'
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { api, type AppForm, type TestCompany } from '../api'
@@ -7,6 +8,15 @@ import { Button, Card, Label, StatusPill, cx } from '../ui'
 
 const TYPES = ['Private Limited Company', 'Limited Liability Partnership', 'Partnership Firm', 'Proprietorship']
 const MAX_BYTES = 10 * 1024 * 1024
+const LABELS: Record<string, string> = {
+  'vendor.legal_name': 'Legal name', 'vendor.trade_name': 'Trade name', 'vendor.constitution': 'Type of business', 'vendor.pan': 'PAN',
+  'vendor.gstin': 'GSTIN', 'vendor.cin': 'CIN', 'vendor.llpin': 'LLPIN', 'vendor.msme_number': 'MSME number',
+  'vendor.msme_declared': 'MSME registered', 'vendor.goods_or_services': 'What you supply', 'address.line1': 'Address',
+  'address.city': 'City', 'address.state': 'State', 'address.pincode': 'PIN code', 'contact.name': 'Contact name',
+  'contact.designation': 'Designation', 'contact.email': 'Email', 'contact.phone': 'Phone',
+  'bank.account_holder_name': 'Account holder name', 'bank.account_number': 'Account number', 'bank.ifsc': 'IFSC',
+  'bank.bank_name': 'Bank', 'bank.branch': 'Branch',
+}
 const fileProblem = (f: File) =>
   !/\.(pdf|png|jpe?g)$/i.test(f.name) ? 'Please choose a PDF, JPG or PNG file.' : f.size > MAX_BYTES ? 'That file is over 10 MB.' : null
 
@@ -57,7 +67,20 @@ export default function Apply() {
   const company = v.constitution === 'Private Limited Company'
   const llp = v.constitution === 'Limited Liability Partnership'
 
+  const slot = (d: string): Slot => slots[d] ?? { kind: 'none' }
+  // what the tester changed compared with the test company: shown on each field and summed up above Submit
+  const ch = (section: 'vendor' | 'address' | 'contact' | 'bank', key: string) =>
+    !!test && String((form[section] as Record<string, unknown>)[key] ?? '') !== String((test.form[section] as Record<string, unknown>)[key] ?? '')
+  const changes = test
+    ? (Object.entries(LABELS) as [string, string][]).filter(([path]) => {
+        const [section, key] = path.split('.') as ['vendor' | 'address' | 'contact' | 'bank', string]
+        return ch(section, key)
+      }).map(([, label]) => label)
+    : []
+  const docsChanged = test ? docTypes.filter((d) => slot(d).kind !== 'test') : []
+
   const pick = (t: TestCompany | null) => {
+    if ((changes.length || docsChanged.length) && !window.confirm('Switching discards the changes you made to this application. Continue?')) return
     setTest(t)
     setForm(t ? structuredClone(t.form) : blank())
     setSlots(t ? Object.fromEntries(t.documents.map((d) => [d, { kind: 'test' } as Slot])) : {})
@@ -66,7 +89,6 @@ export default function Apply() {
   }
   const set = (section: keyof AppForm, key: string, value: string | boolean) =>
     setForm((f) => ({ ...f, [section]: { ...(f[section] as Record<string, unknown>), [key]: value } }))
-  const slot = (d: string): Slot => slots[d] ?? { kind: 'none' }
 
   const submit = async () => {
     setBusy(true)
@@ -97,7 +119,12 @@ export default function Apply() {
             <span className="flex h-7 w-7 items-center justify-center rounded-md bg-[#1f3a5f] text-[12px] font-semibold text-white">HR</span>
             <div className="text-sm font-medium">Halcyon Retail · Vendor onboarding</div>
           </div>
-          <Link to="/portal" className="mono-label hover:!text-ink">← Supplier portal</Link>
+          <div className="flex items-center gap-4">
+            <Link to="/portal" className="mono-label hover:!text-ink">← Supplier portal</Link>
+            <div className="w-56">
+              <RoleSwitcher compact />
+            </div>
+          </div>
         </div>
       </div>
 
@@ -172,8 +199,8 @@ export default function Apply() {
 
             <div className="space-y-5">
               <Section title="Your business">
-                <Field label="Legal name" value={v.legal_name} onChange={(x) => set('vendor', 'legal_name', x)} wide />
-                <Field label="Trade name" value={v.trade_name} onChange={(x) => set('vendor', 'trade_name', x)} />
+                <Field label="Legal name" value={v.legal_name} changed={ch('vendor', 'legal_name')} onChange={(x) => set('vendor', 'legal_name', x)} wide />
+                <Field label="Trade name" value={v.trade_name} changed={ch('vendor', 'trade_name')} onChange={(x) => set('vendor', 'trade_name', x)} />
                 <label className="block">
                   <Label className="mb-1">Type of business</Label>
                   <select
@@ -188,21 +215,21 @@ export default function Apply() {
                     ))}
                   </select>
                 </label>
-                <Field label="PAN" value={v.pan} onChange={(x) => set('vendor', 'pan', x.toUpperCase())} mono />
-                <Field label="GSTIN" value={v.gstin} onChange={(x) => set('vendor', 'gstin', x.toUpperCase())} mono />
-                {company && <Field label="CIN" value={v.cin} onChange={(x) => set('vendor', 'cin', x.toUpperCase())} mono />}
-                {llp && <Field label="LLPIN" value={v.llpin} onChange={(x) => set('vendor', 'llpin', x.toUpperCase())} mono />}
-                <Field label="What you supply" value={v.goods_or_services} onChange={(x) => set('vendor', 'goods_or_services', x)} wide />
+                <Field label="PAN" value={v.pan} changed={ch('vendor', 'pan')} onChange={(x) => set('vendor', 'pan', x.toUpperCase())} mono />
+                <Field label="GSTIN" value={v.gstin} changed={ch('vendor', 'gstin')} onChange={(x) => set('vendor', 'gstin', x.toUpperCase())} mono />
+                {company && <Field label="CIN" value={v.cin} changed={ch('vendor', 'cin')} onChange={(x) => set('vendor', 'cin', x.toUpperCase())} mono />}
+                {llp && <Field label="LLPIN" value={v.llpin} changed={ch('vendor', 'llpin')} onChange={(x) => set('vendor', 'llpin', x.toUpperCase())} mono />}
+                <Field label="What you supply" value={v.goods_or_services} changed={ch('vendor', 'goods_or_services')} onChange={(x) => set('vendor', 'goods_or_services', x)} wide />
                 <label className="col-span-2 flex items-center gap-2 text-sm">
                   <input type="checkbox" checked={v.msme_declared} onChange={(e) => set('vendor', 'msme_declared', e.target.checked)} />
                   We are registered as an MSME
                 </label>
-                {v.msme_declared && <Field label="MSME number" value={v.msme_number} onChange={(x) => set('vendor', 'msme_number', x.toUpperCase())} mono />}
+                {v.msme_declared && <Field label="MSME number" value={v.msme_number} changed={ch('vendor', 'msme_number')} onChange={(x) => set('vendor', 'msme_number', x.toUpperCase())} mono />}
               </Section>
 
               <Section title="Registered address">
-                <Field label="Address" value={form.address.line1} onChange={(x) => set('address', 'line1', x)} wide />
-                <Field label="City" value={form.address.city} onChange={(x) => set('address', 'city', x)} />
+                <Field label="Address" value={form.address.line1} changed={ch('address', 'line1')} onChange={(x) => set('address', 'line1', x)} wide />
+                <Field label="City" value={form.address.city} changed={ch('address', 'city')} onChange={(x) => set('address', 'city', x)} />
                 <label className="block">
                   <Label className="mb-1">State</Label>
                   <select
@@ -217,22 +244,22 @@ export default function Apply() {
                     ))}
                   </select>
                 </label>
-                <Field label="PIN code" value={form.address.pincode} onChange={(x) => set('address', 'pincode', x)} mono />
+                <Field label="PIN code" value={form.address.pincode} changed={ch('address', 'pincode')} onChange={(x) => set('address', 'pincode', x)} mono />
               </Section>
 
               <Section title="Contact">
-                <Field label="Name" value={form.contact.name} onChange={(x) => set('contact', 'name', x)} />
-                <Field label="Designation" value={form.contact.designation} onChange={(x) => set('contact', 'designation', x)} />
-                <Field label="Email" value={form.contact.email} onChange={(x) => set('contact', 'email', x)} />
-                <Field label="Phone" value={form.contact.phone} onChange={(x) => set('contact', 'phone', x)} />
+                <Field label="Name" value={form.contact.name} changed={ch('contact', 'name')} onChange={(x) => set('contact', 'name', x)} />
+                <Field label="Designation" value={form.contact.designation} changed={ch('contact', 'designation')} onChange={(x) => set('contact', 'designation', x)} />
+                <Field label="Email" value={form.contact.email} changed={ch('contact', 'email')} onChange={(x) => set('contact', 'email', x)} />
+                <Field label="Phone" value={form.contact.phone} changed={ch('contact', 'phone')} onChange={(x) => set('contact', 'phone', x)} />
               </Section>
 
               <Section title="Bank account for payments">
-                <Field label="Account holder name" value={form.bank.account_holder_name} onChange={(x) => set('bank', 'account_holder_name', x)} wide />
-                <Field label="Account number" value={form.bank.account_number} onChange={(x) => set('bank', 'account_number', x)} mono />
-                <Field label="IFSC" value={form.bank.ifsc} onChange={(x) => set('bank', 'ifsc', x.toUpperCase())} mono />
-                <Field label="Bank" value={form.bank.bank_name} onChange={(x) => set('bank', 'bank_name', x)} />
-                <Field label="Branch" value={form.bank.branch} onChange={(x) => set('bank', 'branch', x)} />
+                <Field label="Account holder name" value={form.bank.account_holder_name} changed={ch('bank', 'account_holder_name')} onChange={(x) => set('bank', 'account_holder_name', x)} wide />
+                <Field label="Account number" value={form.bank.account_number} changed={ch('bank', 'account_number')} onChange={(x) => set('bank', 'account_number', x)} mono />
+                <Field label="IFSC" value={form.bank.ifsc} changed={ch('bank', 'ifsc')} onChange={(x) => set('bank', 'ifsc', x.toUpperCase())} mono />
+                <Field label="Bank" value={form.bank.bank_name} changed={ch('bank', 'bank_name')} onChange={(x) => set('bank', 'bank_name', x)} />
+                <Field label="Branch" value={form.bank.branch} changed={ch('bank', 'branch')} onChange={(x) => set('bank', 'branch', x)} />
               </Section>
 
               <Card className="p-5">
@@ -294,10 +321,26 @@ export default function Apply() {
               </Card>
 
               <Card className="space-y-3 p-5 text-sm">
-                <label className="flex items-start gap-2">
-                  <input type="checkbox" className="mt-0.5" checked={form.related_party} onChange={(e) => setForm({ ...form, related_party: e.target.checked })} />
-                  Someone at Halcyon Retail is related to this business (a director, partner or family member)
-                </label>
+                <div>
+                  <div className="mb-1.5">Is anyone at Halcyon Retail related to this business (a director, partner or family member)?</div>
+                  <div className="flex gap-1 rounded-md bg-bone p-0.5" role="radiogroup" aria-label="Related to someone at Halcyon Retail">
+                    {[
+                      [false, 'No'],
+                      [true, 'Yes'],
+                    ].map(([val, label]) => (
+                      <button
+                        key={String(val)}
+                        type="button"
+                        role="radio"
+                        aria-checked={form.related_party === val}
+                        onClick={() => setForm({ ...form, related_party: val as boolean })}
+                        className={cx('rounded px-4 py-1 text-xs', form.related_party === val ? 'bg-raised font-medium shadow-sm' : 'text-ink-3')}
+                      >
+                        {label as string}
+                      </button>
+                    ))}
+                  </div>
+                </div>
                 <label className="flex items-start gap-2">
                   <input
                     type="checkbox"
@@ -310,6 +353,18 @@ export default function Apply() {
                 </label>
               </Card>
 
+              {test && (
+                <div className={cx('rounded-md px-4 py-2.5 text-sm', changes.length || docsChanged.length ? 'bg-accent-soft text-ink' : 'bg-bone text-ink-2')}>
+                  {changes.length || docsChanged.length ? (
+                    <>
+                      <span className="font-medium">You changed:</span>{' '}
+                      {[...changes, ...docsChanged.map((d) => `${DOCS[d] ?? d} (${slot(d).kind === 'file' ? 'your upload' : 'removed'})`)].join(', ')}
+                    </>
+                  ) : (
+                    <>No changes: this is {test.name} exactly as registered. Change any field or document to see what gets caught.</>
+                  )}
+                </div>
+              )}
               {err && <Card className="p-4 text-sm text-bad">{err}</Card>}
               <div className="flex items-center justify-between">
                 <span className="text-xs text-ink-3">We check only what you send; anything missing gets one clear question.</span>
@@ -334,16 +389,19 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
   )
 }
 
-function Field({ label, value, onChange, mono, wide }: { label: string; value: string; onChange: (v: string) => void; mono?: boolean; wide?: boolean }) {
+function Field({ label, value, onChange, mono, wide, changed }: { label: string; value: string; onChange: (v: string) => void; mono?: boolean; wide?: boolean; changed?: boolean }) {
   return (
     <label className={cx('block', wide && 'col-span-2')}>
-      <Label className="mb-1">{label}</Label>
+      <Label className="mb-1">
+        {label}
+        {changed && <span className="ml-2 rounded bg-accent-soft px-1.5 py-px font-mono text-[10px] text-accent normal-case">changed</span>}
+      </Label>
       <input
         aria-label={label}
         value={value}
         maxLength={200}
         onChange={(e) => onChange(e.target.value)}
-        className={cx('w-full rounded-md border border-line-2 bg-paper px-3 py-2 text-sm outline-none focus:border-accent', mono && 'font-mono')}
+        className={cx('w-full rounded-md border bg-paper px-3 py-2 text-sm outline-none focus:border-accent', changed ? 'border-accent' : 'border-line-2', mono && 'font-mono')}
       />
     </label>
   )

@@ -1,3 +1,4 @@
+import { RoleSwitcher } from '../Layout'
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { api } from '../api'
@@ -77,7 +78,12 @@ export default function FixPage() {
             <span className="flex h-7 w-7 items-center justify-center rounded-md bg-[#1f3a5f] text-[12px] font-semibold text-white">HR</span>
             <div className="text-sm font-medium">Halcyon Retail · Vendor onboarding</div>
           </div>
-          <Link to="/portal" className="mono-label hover:!text-ink">← Supplier portal</Link>
+          <div className="flex items-center gap-4">
+            <Link to="/portal" className="mono-label hover:!text-ink">← Supplier portal</Link>
+            <div className="w-56">
+              <RoleSwitcher compact />
+            </div>
+          </div>
         </div>
       </div>
       <div className="mx-auto max-w-2xl px-6 py-10">

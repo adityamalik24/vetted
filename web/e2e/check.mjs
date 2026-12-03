@@ -406,8 +406,14 @@ await step('apply as a new vendor: a test company with a changed bank account is
   await clickText('Banyan Office Supplies')
   await sleep(300)
   const acct = 'input[aria-label="Account number"]'
-  await page.click(acct, { clickCount: 3 })
+  assert((await seen()).includes('no changes: this is banyan office supplies'), 'an untouched test company should say so')
+  const related = await page.$eval('[aria-label="Related to someone at Halcyon Retail"] [aria-checked="true"]', (b) => b.textContent.trim())
+  assert(related === 'No', 'related party should default to No')
+  await page.$eval(acct, (e) => e.select())
   await page.type(acct, '123456789012')
+  assert((await page.$eval(acct, (e) => e.value)) === '123456789012', 'the account number was not replaced')
+  const t2 = await seen()
+  assert(t2.includes('you changed: account number') && t2.includes('changed'), 'the change is not shown before submitting')
   const submit = () => page.$$eval('button', (bs) => bs.some((b) => b.textContent.trim() === 'Submit application' && !b.disabled))
   assert(!(await submit()), 'Submit should wait for the declaration')
   await page.click('input[aria-label="Information is true"]')
@@ -479,17 +485,32 @@ await step('vendor portal: shows each vendor only its own status and message', a
   await shot('60-portal')
 })
 
-await step('vendor portal: "Viewing as" switches to every internal role and leaves the portal', async () => {
-  for (const [label, home, id] of [['Procurement analyst', '/overview', 'analyst'], ['Finance lead', '/review', 'lead'], ['Head of procurement', '/insights', 'exec']]) {
-    await asRole('vendor')
-    await go('/portal', 1000)
-    await clickText('Viewing as')
-    await sleep(300)
-    await clickText(label)
-    await sleep(1200)
-    const where = new URL(page.url()).pathname
-    const role = await page.evaluate(() => localStorage.getItem('vetted.role'))
-    assert(where === home && role === id, `picked ${label} on the portal, but ended on ${where} as ${role}`)
+await step(`"Viewing as" moves between every pair of roles, from every role's own page, and the server agrees`, async () => {
+  const roles = [
+    ['analyst', 'Procurement analyst', '/overview'], ['lead', 'Finance lead', '/review'],
+    ['exec', 'Head of procurement', '/insights'], ['vendor', 'Vendor', '/portal'],
+  ]
+  const starts = [...roles.map(([id, , home]) => [id, home]), ['vendor', '/apply']]  // the apply form is a vendor page too
+  for (const [from, page0] of starts) {
+    for (const [to, label, home] of roles) {
+      if (to === from) continue
+      await asRole(from)
+      await go(page0, 900)
+      await clickText('Viewing as')
+      await sleep(300)
+      const picked = await page.evaluate((label) => {
+        const b = [...document.querySelectorAll('.z-40 button')].find((x) => x.querySelector('span span')?.textContent.trim() === label)
+        b?.click()
+        return !!b
+      }, label)
+      assert(picked, `no "${label}" in the Viewing as menu on ${page0}`)
+      await sleep(1200)
+      const where = new URL(page.url()).pathname
+      const local = await page.evaluate(() => localStorage.getItem('vetted.role'))
+      const server = (await api('/api/session')).role
+      assert(where === home && local === to && server === to,
+        `from ${from} on ${page0} picked ${label}: ended on ${where}, browser says ${local}, server says ${server}`)
+    }
   }
 })
 

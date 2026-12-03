@@ -17,10 +17,12 @@ export default function Insights() {
   const [cases, setCases] = useState<CaseRow[]>([])
   const [vendors, setVendors] = useState<any[]>([])
   const nav = useNavigate()
-  const { role, setRole } = useRole()
+  const { setRole } = useRole()
+  // Insights is the head of procurement's page: arrive in that view. Only on arrival: switching role from here must
+  // leave the page (an effect that reset the role whenever it changed trapped people in this view).
   useEffect(() => {
-    if (role.id !== 'exec') setRole('exec')
-  }, [role.id, setRole])
+    setRole('exec')
+  }, [setRole])
   useEffect(() => {
     const load = () => {
       api.metrics().then(setM)
