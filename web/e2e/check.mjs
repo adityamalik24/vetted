@@ -424,7 +424,9 @@ await step('apply as a new vendor: a test company with a changed bank account is
   await clickText('watch the checks')
   await waitFor(async () => /cases\/A\d{3}/.test(page.url()), 'the reviewer view to open', 10000)
   const id = page.url().match(/cases\/(A\d{3})/)[1]
-  await waitFor(async () => (await api(`/api/cases/${id}`)).case.status !== 'running', 'the run to finish', 60000)
+  // the switch to the reviewer's view reaches the server asynchronously: wait until the server says so
+  await waitFor(async () => (await api('/api/session')).role === 'analyst', 'the reviewer view to reach the server', 15000)
+  await waitFor(async () => (await api(`/api/cases/${id}`)).case?.status && (await api(`/api/cases/${id}`)).case.status !== 'running', 'the run to finish', 60000)
   const d = await api(`/api/cases/${id}`)
   assert(d.case.status === 'pending' && d.runs.at(-1).decision.vendor_asks[0].ask.includes('Account number'), `expected the account to be questioned, got ${d.case.primary_reason}`)
   await sleep(800)
@@ -450,8 +452,7 @@ await step('apply as a new vendor: an unchanged clean test company is approved i
   assert((await api(`/api/cases/${id}`)).case.status === 'approved', 'a clean test company should be approved')
   assert((await api('/api/vendor-master')).some((v) => v.source_case === id), 'approved applicant missing from the vendor master')
   await clickText('See it in the supplier portal')
-  await sleep(1000)
-  assert((await seen()).includes('noorani bakers'), 'the new vendor is not in the supplier portal')
+  await waitFor(async () => (await seen()).includes('noorani bakers'), 'the new vendor to appear in the supplier portal', 15000)
 })
 
 await step('two-person review: a written reason, the same person cannot confirm, the finance lead confirms', async () => {
@@ -462,8 +463,7 @@ await step('two-person review: a written reason, the same person cannot confirm,
   await page.type('textarea', 'Same owner as VND-0117, confirmed on the phone number on file')
   assert(await proposeEnabled(), 'Propose approve should be available once a reason is written')
   await clickText('Propose approve')
-  await sleep(800)
-  assert((await seen()).includes('reason given by procurement analyst'), 'the second person does not see the reason')
+  await waitFor(async () => (await seen()).includes('reason given by procurement analyst'), 'the second person to see the reason', 15000)
   allowed = ['/review']
   await clickText('Confirm')
   await sleep(800)
